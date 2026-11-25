@@ -17,7 +17,7 @@ public abstract class VTSRequestTemplate : VTSPacket;
 public abstract class VTSRequest<TData> : VTSRequestTemplate where TData : VTSRequestData
 {
     /// <inheritdoc/>
-    [JsonPropertyName("data")] public required TData Data { get; set; }
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.Data)] public required TData Data { get; set; }
 
     /// <inheritdoc/>
     public override void Reset()

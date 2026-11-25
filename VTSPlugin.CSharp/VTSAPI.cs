@@ -2,6 +2,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
@@ -47,11 +48,21 @@ public static class VTSAPI
     {
         public const string APIName = "apiName";
         public const string APIVersion = "apiVersion";
+        public const string Timestamp = "timestamp";
         public const string RequestID = "requestID";
         public const string MessageType = "messageType";
         public const string Data = "data";
         public const string ErrorID = "errorID";
         public const string Message = "message";
+
+        public static readonly byte[] APINameBytes = Encoding.GetBytes(APIName);
+        public static readonly byte[] APIVersionBytes = Encoding.GetBytes(APIVersion);
+        public static readonly byte[] TimestampBytes = Encoding.GetBytes(Timestamp);
+        public static readonly byte[] RequestIDBytes = Encoding.GetBytes(RequestID);
+        public static readonly byte[] MessageTypeBytes = Encoding.GetBytes(MessageType);
+        public static readonly byte[] DataBytes = Encoding.GetBytes(Data);
+        public static readonly byte[] ErrorIDBytes = Encoding.GetBytes(ErrorID);
+        public static readonly byte[] MessageBytes = Encoding.GetBytes(Message);
     }
     /// <summary>
     /// VTube Studio uses UFT8 encoding.
@@ -62,6 +73,14 @@ public static class VTSAPI
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => Encoding.UTF8;
     }
+    /// <summary>
+    /// Which pool to use for constructing/renting/returning VTS Packets.
+    /// </summary>
+    /// <remarks>
+    /// In some cases, you can replace it with a custom pool, using fields with <see cref="ThreadStaticAttribute"/>s.
+    /// It will resolve contengency, if there is any, but will increase workload on <see cref="GC"/>.
+    /// </remarks>
+    public static VTSPool PacketPool { get; set; } = VTSPool.Shared;
     /// <summary>
     /// Options to use for JSON serialization in <see cref="JsonSerializer"/>.
     /// </summary>

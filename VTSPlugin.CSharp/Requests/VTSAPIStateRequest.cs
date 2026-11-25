@@ -15,7 +15,8 @@ namespace VTSPlugin.Requests;
 public sealed class VTSAPIStateRequest : VTSRequest
 {
     /// <inheritdoc/>
-    [JsonPropertyName("messageType")] public override string? MessageType { get; set; } = "APIStateRequest";
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.MessageType)]
+    public override string? MessageType => "APIStateRequest";
 
     /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
     static object JsonConstruct() => Rent();

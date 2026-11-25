@@ -40,7 +40,7 @@ public sealed class VTSExpressionStateResponseData : VTSResponseData
         ModelID = default;
         ModelName = default;
         ModelLoaded = default;
-        Expressions?.Clear();
+        Expressions?.ClearTrim(128);
     }
 
     //public override StringBuilder ToString(StringBuilder b, string prefix = "")

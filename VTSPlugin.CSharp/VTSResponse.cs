@@ -10,7 +10,7 @@ public abstract class VTSResponseTemplate : VTSPacket
     /// <summary>
     /// Time (UNIX millisecond) at which VTube Studio processed your request.
     /// </summary>
-    [JsonPropertyName("timestamp")] public long Timestamp { get; set; }
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.Timestamp)] public long Timestamp { get; set; }
 }
 
 /// <summary>
@@ -21,7 +21,7 @@ public abstract class VTSResponse<TData> : VTSResponseTemplate where TData : VTS
     /// <summary>
     /// Data this response holds.
     /// </summary>
-    [JsonPropertyName("data")] public TData? Data { get; set; }
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.Data)] public TData? Data { get; set; }
 
     /// <inheritdoc/>
     public override void Reset()
@@ -36,16 +36,3 @@ public abstract class VTSResponse<TData> : VTSResponseTemplate where TData : VTS
 /// Base class for all response packets without any data.
 /// </summary>
 public abstract class VTSResponse : VTSResponseTemplate;
-//{
-//    /// <summary>
-//    /// Data this response holds.
-//    /// </summary>
-//    [JsonPropertyName("data")] public VTSResponseData? Data { get; set; }
-
-//    public override void Reset()
-//    {
-//        base.Reset();
-//        // We keep the reference to allow JsonSerializer to populate the existing value.
-//        Data?.Reset();
-//    }
-//}

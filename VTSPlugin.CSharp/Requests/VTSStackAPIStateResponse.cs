@@ -46,41 +46,45 @@
 //    string? Message { get; }
 //}
 
-//[StackOnlyJsonType]
-//internal readonly ref partial struct VTSStackAPIStateResponse : IVTSResponsePacket
-//{
-//    [JsonPropertyName(VTSPackets.APINameJsonPropertyName)] public string? APIName { get; }
-//    [JsonPropertyName(VTSPackets.APIVersionJsonPropertyName)] public string? APIVersion { get; }
-//    [JsonPropertyName(VTSPackets.MessageTypeJsonPropertyName)] public string? MessageType { get; }
-//    [JsonPropertyName(VTSPackets.RequestIDJsonPropertyName)] public string? RequestID { get; }
-//    [JsonPropertyName(VTSPackets.DataJsonPropertyName)] public ResponseData Data { get; }
-//    public VTSStackAPIStateResponse(ErrorID errorID, string? message = null) => Data = new(errorID, message);
-//    public VTSStackAPIStateResponse(ResponseData data,
-//        string? apiName = null, string? apiVersion = null, string? messageType = null, string? requestID = null)
-//    {
-//        APIName = apiName;
-//        APIVersion = apiVersion;
-//        RequestID = requestID;
-//        MessageType = messageType;
-//        Data = data;
-//    }
+using StackOnlyJsonParser;
+using System.Text.Json.Serialization;
+using VTSPlugin;
 
-//    public override string ToString()
-//    {
-//        throw new NotImplementedException("Source generator for serializing ref structs is not implemented yet.");
-//    }
+[StackOnlyJsonType]
+internal readonly ref partial struct VTSStackAPIStateResponse
+{
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.APIName)] public string? APIName { get; }
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.APIVersion)] public string? APIVersion { get; }
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.MessageType)] public string? MessageType { get; }
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.RequestID)] public string? RequestID { get; }
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.Data)] public ResponseData Data { get; }
+    public VTSStackAPIStateResponse(ErrorID errorID, string? message = null) => Data = new(errorID, message);
+    public VTSStackAPIStateResponse(ResponseData data,
+        string? apiName = null, string? apiVersion = null, string? messageType = null, string? requestID = null)
+    {
+        APIName = apiName;
+        APIVersion = apiVersion;
+        RequestID = requestID;
+        MessageType = messageType;
+        Data = data;
+    }
 
-//    [StackOnlyJsonType]
-//    public readonly ref partial struct ResponseData(ErrorID errorID, string? message = null) : IVTSResponsePacketData
-//    {
-//        // Error handling header.
-//        [JsonIgnore] public bool Succeeded => ErrorID == default && Message is null;
-//        [StackOnlyJsonField(VTSPackets.ErrorIDJsonPropertyName)] public ErrorID ErrorID { get; } = errorID;
-//        [StackOnlyJsonField(VTSPackets.MessageJsonPropertyName)] public string? Message { get; } = message;
+    public override string ToString()
+    {
+        throw new NotImplementedException("Source generator for serializing ref structs is not implemented yet.");
+    }
 
-//        // Content of the response.
-//        [StackOnlyJsonField("active")] public bool Active { get; }
-//        [StackOnlyJsonField("vTubeStudioVersion")] public StackOnlyJsonString VTubeStudioVersion { get; }
-//        [StackOnlyJsonField("currentSessionAuthenticated")] public bool CurrentSessionAuthenticated { get; }
-//    }
-//}
+    [StackOnlyJsonType]
+    public readonly ref partial struct ResponseData(ErrorID errorID, string? message = null)
+    {
+        // Error handling header.
+        [JsonIgnore] public bool Succeeded => ErrorID == default && Message is null;
+        [StackOnlyJsonField(VTSAPI.JsonPropertyNames.ErrorID)] public ErrorID ErrorID { get; } = errorID;
+        [StackOnlyJsonField(VTSAPI.JsonPropertyNames.Message)] public string? Message { get; } = message;
+
+        // Content of the response.
+        [StackOnlyJsonField("active")] public bool Active { get; }
+        [StackOnlyJsonField("vTubeStudioVersion")] public StackOnlyJsonString VTubeStudioVersion { get; }
+        [StackOnlyJsonField("currentSessionAuthenticated")] public bool CurrentSessionAuthenticated { get; }
+    }
+}

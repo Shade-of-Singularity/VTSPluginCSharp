@@ -6,3 +6,4 @@
 [assembly: InternalsVisibleTo("VTSPlugin.UnityEditor")]
 [assembly: InternalsVisibleTo("VTSPlugin.Godot")]
 [assembly: InternalsVisibleTo("VTSPlugin.Godot.Editor")]
+[assembly: InternalsVisibleTo("VTSPlugin.Playground")]
