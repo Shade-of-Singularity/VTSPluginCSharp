@@ -7,12 +7,12 @@ using System.Text.Json;
 namespace VTSPlugin;
 
 /// <summary>
-/// Default inheritable implementation for <see cref="IVTSPacketSerializer"/>.
+/// Default inheritable implementation for <see cref="IOldVTSPacketSerializer"/>.
 /// </summary>
 /// <remarks>
 /// Intended to be instantiated only once.
 /// </remarks>
-public abstract class VTSAbstractPacketSerializer : IVTSPacketSerializer, INotifyPropertyChanged
+public abstract class VTSAbstractPacketSerializer : IOldVTSPacketSerializer, INotifyPropertyChanged
 {
     /// <inheritdoc/>
     public bool EnablePrecompute { get; set; }

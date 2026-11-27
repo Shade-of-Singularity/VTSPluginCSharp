@@ -13,7 +13,7 @@ public sealed class VTSDefaultPacketSerializer : VTSAbstractPacketSerializer
     /// <summary>
     /// Default instance of serializer to use.
     /// </summary>
-    /// Note: Referencing this field directly allows JIT to devirtualize calls to <see cref="IVTSPacketSerializer.Default"/>.
+    /// Note: Referencing this field directly allows JIT to devirtualize calls to <see cref="IOldVTSPacketSerializer.Default"/>.
 
     public static readonly VTSDefaultPacketSerializer Instance = new();
     /// <summary>

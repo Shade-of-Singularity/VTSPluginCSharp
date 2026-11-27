@@ -69,7 +69,7 @@ public sealed partial class VTSService : ObservableObject, IVTSService
     {
         var connection = Connection;
         if (connection is null)
-            return UniTask.FromResult(RequestResult.FromFailed<T>(ErrorID.VTubeStudioOffline));
+            return UniTask.FromResult(RequestResult.FromFailed<T>(ErrorID.Disconnected));
         return connection.Request<T>(request, timeout);
     }
 

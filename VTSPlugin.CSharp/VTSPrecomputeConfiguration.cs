@@ -3,7 +3,7 @@
 namespace VTSPlugin;
 
 /// <summary>
-/// Configuration for packet precomputation in <see cref="IVTSPacketSerializer"/>.
+/// Configuration for packet precomputation in <see cref="IOldVTSPacketSerializer"/>.
 /// </summary>
 public readonly struct VTSPrecomputeConfiguration() : IEquatable<VTSPrecomputeConfiguration>
 {

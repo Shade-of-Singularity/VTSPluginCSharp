@@ -7,7 +7,7 @@ namespace VTSPlugin.Packing;
 /// </summary>
 public static class Base64
 {
-    public const int ExpectedSpanLength = 12;
+    public const int MaxSpanLength = 12;
 
 
 
@@ -121,11 +121,11 @@ public static class Base64
     /// Stores variables in chunks.
     /// Uses excess bit you get with Base64 to store if next chunk exist or not.
     /// </summary>
-    /// <exception cref="ArgumentException"><paramref name="chars"/> is smaller than <see cref="ExpectedSpanLength"/></exception>
+    /// <exception cref="ArgumentException"><paramref name="chars"/> is smaller than <see cref="MaxSpanLength"/></exception>
     public static void Pack(ulong value, Span<char> chars, out int writtenLength)
     {
-        if (chars.Length < ExpectedSpanLength)
-            throw new ArgumentException($"{nameof(chars)} should have length of {ExpectedSpanLength} or larger!");
+        if (chars.Length < MaxSpanLength)
+            throw new ArgumentException($"{nameof(chars)} should have length of {MaxSpanLength} or larger!");
 
         // Root defines header.
         byte root = (byte)((value & 0b000000_000000_000000_000000_000000_000000_000000_000000_000000_000000_1111uL) << 2);
@@ -818,7 +818,16 @@ public static class Base64
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Long(long input, Span<char> span, out int writtenLength) => ULong(unchecked((ulong)input), span, out writtenLength);
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string Long(long input)
+    {
+        Span<char> chars = stackalloc char[MaxSpanLength];
+        ULong(unchecked((ulong)input), chars, out int writtenLength);
+        return new string(chars[..writtenLength]);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static long ToLong(ReadOnlySpan<char> span) => unchecked((long)ToULong(span));
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static long ToLong(char n11, char n10, char n9, char n8, char n7, char n6, char n5, char n4, char n3, char n2, char n1)
     {
@@ -829,6 +838,14 @@ public static class Base64
     public static long ToLong(int n11, int n10, int n9, int n8, int n7, int n6, int n5, int n4, int n3, int n2, int n1)
     {
         return unchecked((long)ToULong(n11, n10, n9, n8, n7, n6, n5, n4, n3, n2, n1));
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string ULong(ulong input)
+    {
+        Span<char> chars = stackalloc char[MaxSpanLength];
+        ULong(input, chars, out int writtenLength);
+        return new string(chars[..writtenLength]);
     }
 
     public static void ULong(ulong input, Span<char> span, out int writtenLength)

@@ -7,9 +7,18 @@ public enum ErrorID
 {
     // Plugin errors
     /// <summary>
-    /// Happens when VTube Studio app is closed while you wait for the request, or if it wasn't connected in the first place.
+    /// Happens when received packet was in an invalid format, or for any other reason wasn't able to be deserialized.
     /// </summary>
-    VTubeStudioOffline = -4,
+    DeserializationException = -6,
+    /// <summary>
+    /// Happens when received packet is missing a data field, while it was expected.
+    /// </summary>
+    DataMissing = -5,
+    /// <summary>
+    /// Returned by <see cref="IVTSSocket"/>s.
+    /// In other words - when you try to send a message to VTube Studio while it's offline.
+    /// </summary>
+    Disconnected = -4,
     /// <summary>
     /// Happens when a specified request times-out client-side.
     /// </summary>

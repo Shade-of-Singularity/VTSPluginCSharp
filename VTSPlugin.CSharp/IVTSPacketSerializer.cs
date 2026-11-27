@@ -5,12 +5,12 @@ namespace VTSPlugin;
 /// <summary>
 /// Interface for implementing JSON serializers for VTS packets.
 /// </summary>
-public interface IVTSPacketSerializer : IHasVTSLogger
+public interface IOldVTSPacketSerializer : IHasVTSLogger
 {
     /// <summary>
-    /// Default implementation for <see cref="IVTSPacketSerializer"/>.
+    /// Default implementation for <see cref="IOldVTSPacketSerializer"/>.
     /// </summary>
-    public static IVTSPacketSerializer Default
+    public static IOldVTSPacketSerializer Default
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => VTSDefaultPacketSerializer.Instance;

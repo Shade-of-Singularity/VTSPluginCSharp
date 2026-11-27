@@ -38,7 +38,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Never times out.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAPIState(IVTSRequestManager, TimeSpan)"/>
@@ -53,7 +53,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <remarks>
@@ -81,7 +81,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Never times out.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAuthentication(IVTSRequestManager, IVTSPlugin, IVTSTokenStorage, TimeSpan)"/>
@@ -97,7 +97,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <param name="plugin">Plugin into to use in authentication.</param>
@@ -115,7 +115,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Never times out.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAuthentication(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
@@ -131,7 +131,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <remarks>
@@ -170,7 +170,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Never times out.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAuthenticationToken(IVTSRequestManager, IVTSPlugin, IVTSTokenStorage, TimeSpan)"/>
@@ -187,7 +187,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <param name="plugin">Plugin into to use in authentication.</param>
@@ -207,7 +207,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Never times out.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAuthenticationToken(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
@@ -223,7 +223,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <remarks>
@@ -262,7 +262,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAvailableModels(IVTSRequestManager, TimeSpan)"/>
@@ -277,7 +277,7 @@ public static class VTSRequestManagerExtensions
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
         /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
-        /// See also: <see cref="ErrorID.VTubeStudioOffline"/>.
+        /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <remarks>

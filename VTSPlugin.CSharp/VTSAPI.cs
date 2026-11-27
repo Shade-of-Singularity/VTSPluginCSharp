@@ -65,6 +65,26 @@ public static class VTSAPI
         public static readonly byte[] MessageBytes = Encoding.GetBytes(Message);
     }
     /// <summary>
+    /// Collection of very common message types.
+    /// </summary>
+    public static class MessageTypes
+    {
+        /// <summary>
+        /// Special message type for API errors.
+        /// </summary>
+        public const string APIError = "APIError";
+        /// <summary>
+        /// Appears at the end of every event callback message type.
+        /// </summary>
+        public const string EventSuffix = "Event";
+
+        /// <inheritdoc cref="APIError"/>
+        public static readonly byte[] APIErrorBytes = Encoding.GetBytes(APIError);
+
+        /// <inheritdoc cref="EventSuffix"/>
+        public static readonly byte[] EventSuffixBytes = Encoding.GetBytes(EventSuffix);
+    }
+    /// <summary>
     /// VTube Studio uses UFT8 encoding.
     /// This property serves as a single source of truth for all APIs and plugins to use.
     /// </summary>
@@ -108,7 +128,7 @@ public static class VTSAPI
     /// <summary>
     /// Options to use for Json serialization in <see cref="JsonDocument"/>.
     /// </summary>
-    public static readonly JsonDocumentOptions DocumentOptions = new()
+    public static readonly JsonDocumentOptions JsonDocumentOptions = new()
     {
         AllowTrailingCommas = true,
         CommentHandling = JsonCommentHandling.Skip,
@@ -116,9 +136,16 @@ public static class VTSAPI
     /// <summary>
     /// Options used with internal <see cref="Utf8JsonReader"/>s.
     /// </summary>
-    public static readonly JsonReaderOptions ReaderOptions = new()
+    public static readonly JsonReaderOptions JsonReaderOptions = new()
     {
         AllowTrailingCommas = true,
         CommentHandling = JsonCommentHandling.Skip,
+    };
+    /// <summary>
+    /// Options used with internal <see cref="Utf8JsonWriter"/>s.
+    /// </summary>
+    public static readonly JsonWriterOptions JsonWriterOptions = new()
+    {
+        Indented = false,
     };
 }
