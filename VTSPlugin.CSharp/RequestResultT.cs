@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
+using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -1268,7 +1269,7 @@ public interface IVTSSocket
     /// </summary>
     VTSSocketState State { get; }
     /// <summary>
-    /// Sends <paramref name="utf8json"/> packet to a remote plugin/vts instance.
+    /// Sends <paramref name="utf8json"/> packet to a remote VTube Studio instance.
     /// </summary>
     void Send(ReadOnlySpan<byte> utf8json);
     /// <summary>
@@ -1632,6 +1633,135 @@ public readonly ref struct VTSStackErrorData
                 }
             }
         }
+    }
+}
+
+public readonly ref struct VTSStackRequestHeader
+{
+
+}
+
+/// Notes:
+/// 1. Serialization/Deserialization is assumed to be happening in a background thread, always.
+/// 2. Deserialized data can be preserved. Otherwise automatically disposed after the callback call.
+///    - This can be implemented via stack-only structs and poolable lists.
+public static class HeaderSerializationExamples
+{
+    static readonly byte[] TestATypeBytes = VTSAPI.Encoding.GetBytes("TestA");
+    static readonly byte[] TestBTypeBytes = VTSAPI.Encoding.GetBytes("TestB");
+    static readonly byte[] TestCTypeBytes = VTSAPI.Encoding.GetBytes("TestC");
+
+    sealed class TestData : IVTSPoolable
+    {
+        public void Reset() { }
+    }
+
+    sealed class Sender : ISender
+    {
+        public VTSPool Pool
+        {
+            get;
+            set => field = value ?? VTSPool.Shared;
+        } = VTSPool.Shared;
+
+        public void Send<T>(T packet) where T : IVTSPoolable
+        {
+            // Pre-fetch for all further operations.
+            var pool = Pool;
+        }
+    }
+
+    interface ISender
+    {
+        VTSPool Pool { get; set; }
+        void Send<T>(T packet) where T : IVTSPoolable;
+    }
+
+    public static void Main()
+    {
+        var a = VTSPool.Shared.Rent<PacketState<TestData>>();
+        a.RequestID = (ulong)new Random().Next();
+        a.MessageTypeUTF8 = TestATypeBytes;
+        a.Data = new();
+
+        var b = VTSPool.Shared.Rent<PacketState<TestData>>();
+        b.RequestID = (ulong)new Random().Next();
+        b.MessageTypeUTF8 = TestBTypeBytes;
+        b.Data = new();
+
+        var c = VTSPool.Shared.Rent<PacketState<TestData>>();
+        c.RequestID = (ulong)new Random().Next();
+        c.MessageTypeUTF8 = TestCTypeBytes;
+        c.Data = new();
+
+        // Note: Maybe introduce sheduler in v2.0 or v3.0?
+        UniTask.Run(static s => ((PacketState)s).SerializeAndSend(), a);
+        UniTask.Run(static s => ((PacketState)s).SerializeAndSend(), b);
+        UniTask.Run(static s => ((PacketState)s).SerializeAndSend(), c);
+    }
+
+    static void Request()
+    {
+
+    }
+
+    abstract class PacketState
+    {
+        public VTSPool? Pool { get; set; }
+        public ulong RequestID { get; set; }
+        public ReadOnlyMemory<byte> MessageTypeUTF8 { get; set; }
+        public abstract void SerializeAndSend();
+    }
+    sealed class PacketState<TData>() : PacketState, IVTSPoolable where TData : IVTSPoolable
+    {
+        public TData? Data { get; set; }
+        public void Reset()
+        {
+            if (Pool is not null)
+            {
+                if (Data is not null)
+                    Pool.Return(Data);
+            }
+
+            Pool = default;
+            RequestID = default;
+            MessageTypeUTF8 = default;
+            Data = default;
+        }
+        public override void SerializeAndSend()
+        {
+            ArrayBufferWriter<byte> buffer = new(256);
+            Utf8JsonWriter writer = new(buffer, VTSAPI.JsonWriterOptions);
+
+            // Encodes only as requests.
+            // You are never expected to be able to forge your own responses.
+            // For Unit testing, you can create your own abstract as a regular class - performance is not a consideration with Unit tests.
+            writer.WriteStartObject();
+
+            // Encode the header first.
+            writer.WriteString(VTSAPI.JsonPropertyNames.APINameBytes, VTSAPI.DefaultAPINameBytes);
+            writer.WriteString(VTSAPI.JsonPropertyNames.APIVersionBytes, VTSAPI.DefaultAPIVersionBytes);
+            writer.WriteString(VTSAPI.JsonPropertyNames.RequestIDBytes, "MyRequestID");
+            writer.WriteString(VTSAPI.JsonPropertyNames.MessageTypeBytes, "MyMessageType");
+
+            writer.Flush();
+            if (Data is not null)
+            {
+                writer.WritePropertyName(VTSAPI.JsonPropertyNames.DataBytes);
+                JsonSerializer.Serialize(writer, Data, VTSAPI.JsonOptions);
+            }
+
+            writer.WriteEndObject();
+            writer.Flush();
+
+            Consume(buffer.WrittenSpan);
+            VTSPool.Shared.Return(this);
+        }
+    }
+    static void Consume(ReadOnlySpan<byte> utf8json)
+    {
+        IVTSSocket socket = null!;
+        socket.Send(utf8json);
     }
 }
 

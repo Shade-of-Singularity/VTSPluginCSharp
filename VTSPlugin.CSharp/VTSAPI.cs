@@ -31,6 +31,14 @@ public static class VTSAPI
     /// </remarks>
     public static readonly string DefaultAPIVersion = "1.0";
     /// <summary>
+    /// <see cref="DefaultAPIName"/>, pre-encoded into a set of UTF8 bytes.
+    /// </summary>
+    public static readonly byte[] DefaultAPINameBytes = Encoding.GetBytes(DefaultAPIName);
+    /// <summary>
+    /// <see cref="DefaultAPIVersion"/>, pre-encoded into a set of UTF8 bytes.
+    /// </summary>
+    public static readonly byte[] DefaultAPIVersionBytes = Encoding.GetBytes(DefaultAPIVersion);
+    /// <summary>
     /// Default port used for a discovery service.
     /// </summary>
     /// <remarks>
