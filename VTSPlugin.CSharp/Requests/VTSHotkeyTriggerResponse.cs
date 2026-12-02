@@ -11,14 +11,14 @@ public sealed class VTSHotkeyTriggerResponse : VTSResponse<VTSHotkeyTriggerRespo
     static object JsonConstruct() => Rent();
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <inheritdoc cref="Rent(VTSPool)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSHotkeyTriggerResponse Rent() => Rent(VTSPool.Shared);
+    public static VTSHotkeyTriggerResponse Rent() => Rent(VTSPool.Global);
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.

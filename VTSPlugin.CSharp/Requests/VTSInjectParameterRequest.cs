@@ -15,14 +15,14 @@ public sealed class VTSInjectParameterDataRequest() : VTSRequest<VTSInjectParame
     static object JsonConstruct() => Rent();
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <inheritdoc cref="Rent(VTSPool)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSInjectParameterDataRequest Rent() => Rent(VTSPool.Shared);
+    public static VTSInjectParameterDataRequest Rent() => Rent(VTSPool.Global);
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.
@@ -52,14 +52,14 @@ public sealed class VTSInjectParameterDataRequestData() : VTSRequestData
     static object JsonConstruct() => Rent();
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <inheritdoc cref="Rent(VTSPool)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSInjectParameterDataRequestData Rent() => Rent(VTSPool.Shared);
+    public static VTSInjectParameterDataRequestData Rent() => Rent(VTSPool.Global);
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.
@@ -100,14 +100,14 @@ public sealed class VTSInjectParameterDataResponse : VTSResponse<VTSInjectParame
     static object JsonConstruct() => Rent();
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <inheritdoc cref="Rent(VTSPool)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSInjectParameterDataResponse Rent() => Rent(VTSPool.Shared);
+    public static VTSInjectParameterDataResponse Rent() => Rent(VTSPool.Global);
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.
@@ -123,14 +123,14 @@ public sealed class VTSInjectParameterDataResponseData : VTSResponseData
     static object JsonConstruct() => Rent();
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <inheritdoc cref="Rent(VTSPool)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSInjectParameterDataResponseData Rent() => Rent(VTSPool.Shared);
+    public static VTSInjectParameterDataResponseData Rent() => Rent(VTSPool.Global);
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.

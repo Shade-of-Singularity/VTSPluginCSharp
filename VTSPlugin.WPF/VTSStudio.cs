@@ -2,8 +2,8 @@
 
 namespace VTSPlugin;
 
-/// <inheritdoc cref="IVTSStudio"/>
-public sealed class VTSStudio : IVTSStudio
+/// <inheritdoc cref="IVTSHub"/>
+public sealed class VTSStudio : IVTSHub
 {
     public ObservableCollection<IVTSConnection> Connections => throw new NotImplementedException();
 }

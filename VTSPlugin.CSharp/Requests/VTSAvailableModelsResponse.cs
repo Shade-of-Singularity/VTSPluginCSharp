@@ -14,14 +14,14 @@ public sealed class VTSAvailableModelsResponse : VTSResponse<VTSAvailableModelsR
     static object JsonConstruct() => Rent();
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <inheritdoc cref="Rent(VTSPool)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSAvailableModelsResponse Rent() => Rent(VTSPool.Shared);
+    public static VTSAvailableModelsResponse Rent() => Rent(VTSPool.Global);
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.

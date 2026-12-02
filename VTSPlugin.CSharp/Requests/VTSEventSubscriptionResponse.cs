@@ -11,14 +11,14 @@ public sealed class VTSEventSubscriptionResponse : VTSResponse<VTSEventSubscript
     static object JsonConstruct() => Rent();
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <inheritdoc cref="Rent(VTSPool)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSEventSubscriptionResponse Rent() => Rent(VTSPool.Shared);
+    public static VTSEventSubscriptionResponse Rent() => Rent(VTSPool.Global);
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.

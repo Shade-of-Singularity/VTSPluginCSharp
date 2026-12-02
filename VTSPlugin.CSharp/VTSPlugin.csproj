@@ -28,8 +28,8 @@
 	<!--Godot-->
 	<PropertyGroup Condition="'$(TargetEnvironment)' == 'Godot'">
 		<Title>VTS Plugin (Godot)</Title>
-		<AssemblyName>VTSPlugin.Godot</AssemblyName>
-		<TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>VTSPlugin.Godot</AssemblyName>
 	</PropertyGroup>
 	<ItemGroup Condition="'$(TargetEnvironment)' == 'Godot'">
 		<PackageReference Include="GDTask" Version="3.2.1" />
@@ -42,8 +42,8 @@
 		<When Condition="'$(TargetEnvironment)' == 'Unity'">
 			<PropertyGroup>
 				<Title>VTS Plugin (Unity)</Title>
-				<TargetFramework>netstandard2.1</TargetFramework>
-				<AssemblyName>VTSPlugin.Unity</AssemblyName>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <AssemblyName>VTSPlugin.Unity</AssemblyName>
 			</PropertyGroup>
 			<ItemGroup>
 				<PackageReference Include="UniTask" Version="2.5.11" />
@@ -56,8 +56,8 @@
 		<When Condition="'$(TargetEnvironment)' == 'WPF'">
 			<PropertyGroup>
 				<Title>VTS Plugin (WPF)</Title>
-				<TargetFramework>net9.0</TargetFramework>
-				<AssemblyName>VTSPlugin.WPF</AssemblyName>
+        <TargetFramework>net9.0</TargetFramework>
+        <AssemblyName>VTSPlugin.WPF</AssemblyName>
 				<!--Disabled for now, unless truly needed, so devs won't need to depend WindowsForms-->
 				<!--<UseWindowsForms>true</UseWindowsForms>-->
 				<UseWPF>true</UseWPF>
@@ -74,8 +74,8 @@
 		<When Condition="'$(TargetEnvironment)' == 'Console'">
 			<PropertyGroup>
 				<Title>VTS Plugin (Console)</Title>
-				<TargetFramework>netstandard2.1</TargetFramework>
-				<AssemblyName>VTSPlugin.Console</AssemblyName>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <AssemblyName>VTSPlugin.Console</AssemblyName>
 			</PropertyGroup>
 			<ItemGroup>
 				<PackageReference Include="UniTask" Version="2.5.11" />
@@ -88,8 +88,8 @@
 		<When Condition="'$(TargetEnvironment)' == 'Any'">
 			<PropertyGroup>
 				<Title>VTS Plugin (Any)</Title>
-				<TargetFramework>netstandard2.1</TargetFramework>
-				<AssemblyName>VTSPlugin</AssemblyName>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <AssemblyName>VTSPlugin</AssemblyName>
 			</PropertyGroup>
 			<ItemGroup>
 				<PackageReference Include="UniTask" Version="2.5.11" />
@@ -110,7 +110,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Math\" />
 	  <Folder Include="Unity\" />
 	  <Folder Include="Console\" />
 	  <Folder Include="Godot\" />

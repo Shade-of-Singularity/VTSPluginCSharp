@@ -12,9 +12,9 @@ public static class Construction
 
     public static UniTask<ResponseData> MakeRequest(ReadOnlySpan<RequestData.A> a, ReadOnlySpan<RequestData.B> b, ReadOnlySpan<RequestData.C> c)
     {
-        Instance.Data.ListA.AddRange(a);
-        Instance.Data.ListB.AddRange(b);
-        Instance.Data.ListC.AddRange(c);
+        CollectionExtensions.AddRange(Instance.Data.ListA, a);
+        CollectionExtensions.AddRange(Instance.Data.ListB, b);
+        CollectionExtensions.AddRange(Instance.Data.ListC, c);
         Instance.Reset();
     }
 }

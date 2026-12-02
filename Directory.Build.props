@@ -7,7 +7,23 @@
 		<Configurations>
 			Debug;Release;GodotDebug;GodotRelease;ConsoleDebug;ConsoleRelease;UnityDebug;UnityRelease;WPFDebug;WPFRelease
 		</Configurations>
+    <LangVersion>preview</LangVersion>
 	</PropertyGroup>
+
+  <!--Redefines a task, used for carrying the info-->
+  <PropertyGroup Condition="'$(Configuration)' == 'GodotDebug' Or '$(Configuration)' == 'GodotRelease'">
+    <DefineConstants>GDTask,GODOT</DefineConstants>
+    <TargetEnvironment>Godot</TargetEnvironment>
+    <TargetFramework></TargetFramework>
+    <AsyncTask>GDTask</AsyncTask>
+  </PropertyGroup>
+
+  <!--Defines UI callbacks mostly-->
+  <PropertyGroup Condition="'$(Configuration)' == 'WPFDebug' Or '$(Configuration)' == 'WPFRelease'">
+    <DefineConstants>UniTask,WPF,NOTIFY_CHANGES</DefineConstants>
+    <TargetEnvironment>WPF</TargetEnvironment>
+    <AsyncTask>UniTask</AsyncTask>
+  </PropertyGroup>
 
 	<!--UNITY_2017_1_OR_NEWER is here, because it's the most common UNITY compiler definition-->
 	<!--We can replace it with just UNITY, if we find a way to define it when user imports lib in Unity Editor-->
@@ -15,20 +31,7 @@
 		<DefineConstants>UniTask,UNITY_2017_1_OR_NEWER</DefineConstants>
 		<TargetEnvironment>Unity</TargetEnvironment>
 		<AsyncTask>UniTask</AsyncTask>
-	</PropertyGroup>
-
-	<!--Defines UI callbacks mostly-->
-	<PropertyGroup Condition="'$(Configuration)' == 'WPFDebug' Or '$(Configuration)' == 'WPFRelease'">
-		<DefineConstants>UniTask,WPF,NOTIFY_CHANGES</DefineConstants>
-		<TargetEnvironment>WPF</TargetEnvironment>
-		<AsyncTask>UniTask</AsyncTask>
-	</PropertyGroup>
-
-	<!--Redefines a task, used for carrying the info-->
-	<PropertyGroup Condition="'$(Configuration)' == 'GodotDebug' Or '$(Configuration)' == 'GodotRelease'">
-		<DefineConstants>GDTask,GODOT</DefineConstants>
-		<TargetEnvironment>Godot</TargetEnvironment>
-		<AsyncTask>GDTask</AsyncTask>
+    <TargetFramework></TargetFramework>
 	</PropertyGroup>
 
 	<!--High-performance headless version. As bare-bones as it can get-->
@@ -42,6 +45,6 @@
 	<PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'Release'">
 		<DefineConstants>UniTask</DefineConstants>
 		<TargetEnvironment>Any</TargetEnvironment>
-		<AsyncTask>UniTask</AsyncTask>
+    <AsyncTask>UniTask</AsyncTask>
 	</PropertyGroup>
 </Project>

@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
+using System.Net;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -244,14 +245,14 @@ public sealed class TestRequest() : VTSRequest<TestRequestData>
     static object JsonConstruct() => Rent();
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <inheritdoc cref="Rent(VTSPool)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static TestRequest Rent() => Rent(VTSPool.Shared); // TODO: Add a way to overwrite the pool (?).
+    public static TestRequest Rent() => Rent(VTSPool.Global); // TODO: Add a way to overwrite the pool (?).
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.
@@ -268,14 +269,14 @@ public sealed class TestRequestData() : VTSRequestData
     static object JsonConstruct() => Rent();
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <inheritdoc cref="Rent(VTSPool)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static TestRequestData Rent() => Rent(VTSPool.Shared);
+    public static TestRequestData Rent() => Rent(VTSPool.Global);
 
     /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.
@@ -407,7 +408,16 @@ internal static class ListExtensions
             list.Capacity = capacity;
     }
 
-    public static void Append<T>(this List<T> list, ReadOnlySpan<T> span)
+#if NETSTANDARD
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void EnsureCapacity<T>(this List<T> list, int capacity)
+    {
+        if (list.Capacity < capacity)
+            list.Capacity = BitwiseHelpers.RoundToPoT(capacity);
+    }
+#endif
+
+    public static void AddRange<T>(this List<T> list, ReadOnlySpan<T> span)
     {
         // Makes sure there is enough space from a get-go.
         int count = list.Count + span.Length;
@@ -538,12 +548,12 @@ public static class HandlerUsage
     public static void InjectParameterDataRequest(bool faceFound, string mode, scoped ReadOnlySpan<InjectParameterRequestData.ParameterValue> parameterValues,
         VTSSuccessResultEventHandler? onSuccess = null, VTSErrorResultEventHandler? onError = null, TimeSpan timeout = default)
     {
-        var data = VTSPool.Shared.Rent<InjectParameterRequestData>();
+        var data = VTSPool.Global.Rent<InjectParameterRequestData>();
         data.FaceFound = faceFound;
         data.Mode = mode;
         data.ParameterValues.AddRange(parameterValues);
 
-        var hander = VTSPool.Shared.Rent<VTSResultHandler>();
+        var hander = VTSPool.Global.Rent<VTSResultHandler>();
         hander.OnSuccess = onSuccess;
         hander.OnError = onError;
         _ = timeout;
@@ -554,12 +564,12 @@ public static class HandlerUsage
         bool faceFound, string mode, scoped ReadOnlySpan<InjectParameterRequestData.ParameterValue> parameterValues,
         VTSStatefulSuccessResultEventHandler<TState>? onSuccess = null, VTSStatefulErrorResultEventHandler<TState>? onError = null, TimeSpan timeout = default)
     {
-        var data = VTSPool.Shared.Rent<InjectParameterRequestData>();
+        var data = VTSPool.Global.Rent<InjectParameterRequestData>();
         data.FaceFound = faceFound;
         data.Mode = mode;
         data.ParameterValues.AddRange(parameterValues);
 
-        var hander = VTSPool.Shared.Rent<VTSStatefulResultHandler<TState>>();
+        var hander = VTSPool.Global.Rent<VTSStatefulResultHandler<TState>>();
         hander.State = state;
         hander.OnSuccess = onSuccess;
         hander.OnError = onError;
@@ -570,7 +580,7 @@ public static class HandlerUsage
     public static UniTask<NewResult> InjectParameterDataRequestAsync(
         bool faceFound, string mode, scoped ReadOnlySpan<InjectParameterRequestData.ParameterValue> parameterValues)
     {
-        var data = VTSPool.Shared.Rent<InjectParameterRequestData>();
+        var data = VTSPool.Global.Rent<InjectParameterRequestData>();
         data.FaceFound = faceFound;
         data.Mode = mode;
         data.ParameterValues.AddRange(parameterValues);
@@ -585,12 +595,12 @@ public static class HandlerUsage
         VTSSuccessResultEventHandler? onSuccess = null, VTSErrorResultEventHandler? onError = null,
         TimeSpan timeout = default)
     {
-        var data = VTSPool.Shared.Rent<InjectParameterRequestData>();
+        var data = VTSPool.Global.Rent<InjectParameterRequestData>();
         data.FaceFound = faceFound;
         data.Mode = mode;
         data.ParameterValues.AddRange(parameterValues);
 
-        var hander = VTSPool.Shared.Rent<VTSStackResultHandler>();
+        var hander = VTSPool.Global.Rent<VTSStackResultHandler>();
         hander.OnSuccess = onSuccess;
         hander.OnError = onError;
         _ = timeout;
@@ -607,7 +617,7 @@ public static class HandlerUsage
         data.Mode = mode;
         data.ParameterValues.AddRange(parameterValues);
 
-        var hander = VTSPool.Shared.Rent<VTSStatefulStackResultHandler<TState>>();
+        var hander = VTSPool.Global.Rent<VTSStatefulStackResultHandler<TState>>();
         hander.OnSuccess = onSuccess;
         hander.OnError = onError;
         hander.State = state;
@@ -641,14 +651,14 @@ public static class HandlerUsage
         static object JsonConstruct() => Rent();
 
         /// <summary>
-        /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+        /// Rents new packet instance from <see cref="VTSPool.Global"/>.
         /// </summary>
         /// <inheritdoc cref="Rent(VTSPool)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static InjectParameterRequestData Rent() => Rent(VTSPool.Shared);
+        public static InjectParameterRequestData Rent() => Rent(VTSPool.Global);
 
         /// <summary>
-        /// Rents new packet instance from <see cref="VTSPool.Shared"/>.
+        /// Rents new packet instance from <see cref="VTSPool.Global"/>.
         /// </summary>
         /// <remarks>
         /// Rented members require extra care.
@@ -665,7 +675,7 @@ public static class HandlerUsage
         VTSErrorResultEventHandler? onError = null,
         TimeSpan timeout = default)
     {
-        var handler = VTSPool.Shared.Rent<VTSResultHandler<VTSAPIStateResponseData>>();
+        var handler = VTSPool.Global.Rent<VTSResultHandler<VTSAPIStateResponseData>>();
         handler.OnSuccess = onSuccess;
         handler.OnError = onError;
         _ = timeout;
@@ -677,7 +687,7 @@ public static class HandlerUsage
         VTSStatefulErrorResultEventHandler<TState>? onError = null,
         TimeSpan timeout = default)
     {
-        var handler = VTSPool.Shared.Rent<VTSStatefulResultHandler<TState, VTSAPIStateResponseData>>();
+        var handler = VTSPool.Global.Rent<VTSStatefulResultHandler<TState, VTSAPIStateResponseData>>();
         handler.State = state;
         handler.OnSuccess = onSuccess;
         handler.OnError = onError;
@@ -698,7 +708,7 @@ public static class HandlerUsage
         VTSErrorResultEventHandler? onError = null,
         TimeSpan timeout = default)
     {
-        var handler = VTSPool.Shared.Rent<VTSStackResultHandler>();
+        var handler = VTSPool.Global.Rent<VTSStackResultHandler>();
         handler.OnSuccess = onSuccess;
         handler.OnError = onError;
         _ = timeout;
@@ -710,7 +720,7 @@ public static class HandlerUsage
         VTSStatefulErrorResultEventHandler<TState>? onError = null,
         TimeSpan timeout = default)
     {
-        var handler = VTSPool.Shared.Rent<VTSStatefulStackResultHandler<TState>>();
+        var handler = VTSPool.Global.Rent<VTSStatefulStackResultHandler<TState>>();
         handler.State = state;
         handler.OnSuccess = onSuccess;
         handler.OnError = onError;
@@ -721,30 +731,30 @@ public static class HandlerUsage
     public static void DelegateRequests()
     {
         {
-            var handler = VTSPool.Shared.Rent<VTSResultHandler>();
+            var handler = VTSPool.Global.Rent<VTSResultHandler>();
             handler.OnSuccess = static () => IVTSLogger.Default.LogInfo($"Success!");
             handler.OnError = static (id, message) => IVTSLogger.Default.LogError($"{id}: {message}");
-            VTSPool.Shared.Return(handler);
+            VTSPool.Global.Return(handler);
         }
         {
-            var handler = VTSPool.Shared.Rent<VTSResultHandler<TestRequestData>>();
+            var handler = VTSPool.Global.Rent<VTSResultHandler<TestRequestData>>();
             handler.OnSuccess = static (data) =>
             {
                 IVTSLogger.Default.LogInfo($"Success! {data}");
                 return true;
             };
             handler.OnError = static (id, message) => IVTSLogger.Default.LogError($"{id}: {message}");
-            VTSPool.Shared.Return(handler);
+            VTSPool.Global.Return(handler);
         }
         {
-            var handler = VTSPool.Shared.Rent<VTSStatefulResultHandler<int>>();
+            var handler = VTSPool.Global.Rent<VTSStatefulResultHandler<int>>();
             handler.State = 42;
             handler.OnSuccess = static (state) => IVTSLogger.Default.LogInfo($"Success ({state})!");
             handler.OnError = static (state, id, message) => IVTSLogger.Default.LogInfo($"({state}) {id}: {message}");
-            VTSPool.Shared.Return(handler);
+            VTSPool.Global.Return(handler);
         }
         {
-            var handler = VTSPool.Shared.Rent<VTSStatefulResultHandler<int, TestRequestData>>();
+            var handler = VTSPool.Global.Rent<VTSStatefulResultHandler<int, TestRequestData>>();
             handler.State = 42;
             handler.OnSuccess = static (state, data) =>
             {
@@ -752,7 +762,7 @@ public static class HandlerUsage
                 return true;
             };
             handler.OnError = static (state, id, message) => IVTSLogger.Default.LogInfo($"({state}) {id}: {message}");
-            VTSPool.Shared.Return(handler);
+            VTSPool.Global.Return(handler);
         }
     }
 
@@ -788,30 +798,30 @@ public static class HandlerUsage
     public static void StackOnlyRequests()
     {
         {
-            var handler = VTSPool.Shared.Rent<VTSStackResultHandler>();
+            var handler = VTSPool.Global.Rent<VTSStackResultHandler>();
             handler.OnSuccess = static () => IVTSLogger.Default.LogInfo($"Success!");
             handler.OnError = static (id, message) => IVTSLogger.Default.LogError($"{id}: {message.ToString()}");
-            VTSPool.Shared.Return(handler);
+            VTSPool.Global.Return(handler);
         }
         {
-            var handler = VTSPool.Shared.Rent<VTSStackResultHandler>();
+            var handler = VTSPool.Global.Rent<VTSStackResultHandler>();
             handler.OnSuccess = static (utf8json) =>
             {
                 TestStackData data = new(ref reader);
                 IVTSLogger.Default.LogInfo($"Success! {data.ToString()}");
             };
             handler.OnError = static (id, ref message) => IVTSLogger.Default.LogError($"{id}: {message.GetString()}");
-            VTSPool.Shared.Return(handler);
+            VTSPool.Global.Return(handler);
         }
         {
-            var handler = VTSPool.Shared.Rent<VTSStatefulStackResultHandler<int>>();
+            var handler = VTSPool.Global.Rent<VTSStatefulStackResultHandler<int>>();
             handler.State = 42;
             handler.OnSuccess = static (state) => IVTSLogger.Default.LogInfo($"Success ({state})!");
             handler.OnError = static (state, id, ref message) => IVTSLogger.Default.LogError($"({state}) {id}: {message.GetString()}");
-            VTSPool.Shared.Return(handler);
+            VTSPool.Global.Return(handler);
         }
         {
-            var handler = VTSPool.Shared.Rent<VTSStatefulStackResultHandler<int>>();
+            var handler = VTSPool.Global.Rent<VTSStatefulStackResultHandler<int>>();
             handler.State = 42;
             handler.OnSuccess = static (state, ref reader) =>
             {
@@ -819,7 +829,7 @@ public static class HandlerUsage
                 IVTSLogger.Default.LogInfo($"Success ({state})! {data.ToString()}");
             };
             handler.OnError = static (state, id, ref message) => IVTSLogger.Default.LogError($"({state}) {id}: {message.GetString()}");
-            VTSPool.Shared.Return(handler);
+            VTSPool.Global.Return(handler);
         }
     }
 }
@@ -868,8 +878,22 @@ public sealed class VTSStatefulStackResultHandler<TState> : IVTSResultHandler
     public VTSStatefulErrorResultEventHandler<TState>? OnError { get; set; }
     public TState? State { get; set; }
 
-    public void SetError(ErrorID errorID, ErrorMessage errorMessage) => OnError?.Invoke(State, errorID, errorMessage);
-    public void SetSuccess(ReadOnlySpan<byte> utf8json) => OnSuccess?.Invoke(State, utf8json);
+    public void SetError(ErrorID errorID, ErrorMessage errorMessage)
+    {
+        var onError = OnError;
+        var state = State;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws.
+
+        onError?.Invoke(state, errorID, errorMessage);
+    }
+    public void SetSuccess(ReadOnlySpan<byte> utf8json)
+    {
+        var onSuccess = OnSuccess;
+        var state = State;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws.
+
+        onSuccess?.Invoke(state, utf8json);
+    }
     public void Reset()
     {
         OnSuccess = null;
@@ -883,8 +907,21 @@ public sealed class VTSStackResultHandler : IVTSResultHandler
     public VTSSuccessResultSpanEventHandler? OnSuccess { get; set; }
     public VTSErrorResultEventHandler? OnError { get; set; }
 
-    public void SetError(ErrorID errorID, ErrorMessage errorMessage) => OnError?.Invoke(errorID, errorMessage);
-    public void SetSuccess(ReadOnlySpan<byte> utf8json) => OnSuccess?.Invoke(utf8json);
+    public void SetError(ErrorID errorID, ErrorMessage errorMessage)
+    {
+        var onError = OnError;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws.
+
+        onError?.Invoke(errorID, errorMessage);
+    }
+    public void SetSuccess(ReadOnlySpan<byte> utf8json)
+    {
+        var onSuccess = OnSuccess;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws.
+
+        onSuccess?.Invoke(utf8json);
+    }
+
     public void Reset()
     {
         OnSuccess = null;
@@ -909,7 +946,7 @@ public sealed class VTSUniTaskAutoResetResultHandler<TData> : IVTSResultHandler,
 
     public static VTSUniTaskAutoResetResultHandler<TData> Create()
     {
-        var handler = VTSPool.Shared.Rent<VTSUniTaskAutoResetResultHandler<TData>>(static () => new());
+        var handler = VTSPool.Global.Rent<VTSUniTaskAutoResetResultHandler<TData>>(static () => new());
         handler.Version = handler.Source.Version;
         return handler;
     }
@@ -924,7 +961,7 @@ public sealed class VTSUniTaskAutoResetResultHandler<TData> : IVTSResultHandler,
         }
         finally
         {
-            VTSPool.Shared.Return(this);
+            VTSPool.Global.Return(this);
         }
     }
 
@@ -974,7 +1011,7 @@ public sealed class VTSUniTaskAutoResetResultHandler : IVTSResultHandler, IUniTa
 
     public static VTSUniTaskAutoResetResultHandler Create()
     {
-        var handler = VTSPool.Shared.Rent<VTSUniTaskAutoResetResultHandler>(static () => new());
+        var handler = VTSPool.Global.Rent<VTSUniTaskAutoResetResultHandler>(static () => new());
         handler.Version = handler.Source.Version;
         return handler;
     }
@@ -989,7 +1026,7 @@ public sealed class VTSUniTaskAutoResetResultHandler : IVTSResultHandler, IUniTa
         }
         finally
         {
-            VTSPool.Shared.Return(this);
+            VTSPool.Global.Return(this);
         }
     }
 
@@ -1021,12 +1058,25 @@ public sealed class VTSStatefulResultHandler<TState, TData> : IVTSResultHandler 
     public VTSStatefulErrorResultEventHandler<TState>? OnError { get; set; }
     public TState? State { get; set; }
 
-    public void SetError(ErrorID errorID, ErrorMessage errorMessage) => OnError?.Invoke(State, errorID, errorMessage);
+    public void SetError(ErrorID errorID, ErrorMessage errorMessage)
+    {
+        var onError = OnError;
+        var state = State;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws.
+
+        onError?.Invoke(state, errorID, errorMessage);
+    }
+
     public void SetSuccess(ReadOnlySpan<byte> utf8json)
     {
+        var onError = OnError;
+        var onSuccess = OnSuccess;
+        var state = State;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws.
+
         if (utf8json.IsEmpty)
         {
-            OnError?.Invoke(State, ErrorID.DataMissing, "Packet is missing a data field");
+            onError?.Invoke(state, ErrorID.DataMissing, "Packet is missing a data field");
             return;
         }
 
@@ -1034,13 +1084,13 @@ public sealed class VTSStatefulResultHandler<TState, TData> : IVTSResultHandler 
         try { data = JsonSerializer.Deserialize<TData>(utf8json, VTSAPI.JsonOptions)!; }
         catch (Exception ex)
         {
-            OnError?.Invoke(State, ErrorID.DeserializationException, ex.Message);
+            onError?.Invoke(state, ErrorID.DeserializationException, ex.Message);
             return;
         }
 
-        if (OnSuccess?.Invoke(State, data) == true)
+        if (onSuccess?.Invoke(state, data) == true)
         {
-            VTSPool.Shared.Return(data);
+            VTSPool.Global.Return(data);
         }
     }
 
@@ -1058,8 +1108,24 @@ public sealed class VTSStatefulResultHandler<TState> : IVTSResultHandler
     public VTSStatefulErrorResultEventHandler<TState>? OnError { get; set; }
     public TState? State { get; set; }
 
-    public void SetError(ErrorID errorID, ErrorMessage errorMessage) => OnError?.Invoke(State, errorID, errorMessage);
-    public void SetSuccess(ReadOnlySpan<byte> utf8json) => OnSuccess?.Invoke(State);
+    public void SetError(ErrorID errorID, ErrorMessage errorMessage)
+    {
+        var onError = OnError;
+        var state = State;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws.
+
+        onError?.Invoke(state, errorID, errorMessage);
+    }
+
+    public void SetSuccess(ReadOnlySpan<byte> utf8json)
+    {
+        var onSuccess = OnSuccess;
+        var state = State;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws.
+
+        onSuccess?.Invoke(state);
+    }
+
     public void Reset()
     {
         OnSuccess = null;
@@ -1073,12 +1139,23 @@ public sealed class VTSResultHandler<TData> : IVTSResultHandler where TData : VT
     public VTSSuccessResultEventHandler<TData>? OnSuccess { get; set; }
     public VTSErrorResultEventHandler? OnError { get; set; }
 
-    public void SetError(ErrorID errorID, ErrorMessage errorMessage) => OnError?.Invoke(errorID, errorMessage);
+    public void SetError(ErrorID errorID, ErrorMessage errorMessage)
+    {
+        var onError = OnError;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws..
+
+        onError?.Invoke(errorID, errorMessage);
+    }
+
     public void SetSuccess(ReadOnlySpan<byte> utf8json)
     {
+        var onError = OnError;
+        var onSuccess = OnSuccess;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws..
+
         if (utf8json.IsEmpty)
         {
-            OnError?.Invoke(ErrorID.DataMissing, "Packet is missing a data field");
+            onError?.Invoke(ErrorID.DataMissing, "Packet is missing a data field");
             return;
         }
 
@@ -1086,13 +1163,13 @@ public sealed class VTSResultHandler<TData> : IVTSResultHandler where TData : VT
         try { data = JsonSerializer.Deserialize<TData>(utf8json, VTSAPI.JsonOptions)!; }
         catch (Exception ex)
         {
-            OnError?.Invoke(ErrorID.DeserializationException, ex.Message);
+            onError?.Invoke(ErrorID.DeserializationException, ex.Message);
             return;
         }
 
-        if (OnSuccess?.Invoke(data) == true)
+        if (onSuccess?.Invoke(data) == true)
         {
-            VTSPool.Shared.Return(data);
+            VTSPool.Global.Return(data);
         }
     }
 
@@ -1108,8 +1185,22 @@ public sealed class VTSResultHandler : IVTSResultHandler
     public VTSSuccessResultEventHandler? OnSuccess { get; set; }
     public VTSErrorResultEventHandler? OnError { get; set; }
 
-    public void SetError(ErrorID errorID, ErrorMessage errorMessage) => OnError?.Invoke(errorID, errorMessage);
-    public void SetSuccess(ReadOnlySpan<byte> utf8json) => OnSuccess?.Invoke();
+    public void SetError(ErrorID errorID, ErrorMessage errorMessage)
+    {
+        var onError = OnError;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws..
+
+        onError?.Invoke(errorID, errorMessage);
+    }
+
+    public void SetSuccess(ReadOnlySpan<byte> utf8json)
+    {
+        var onSuccess = OnSuccess;
+        VTSPool.Global.Return(this); // Returns instance even if upcoming callback throws..
+
+        onSuccess?.Invoke();
+    }
+
     public void Reset()
     {
         OnSuccess = null;
@@ -1227,7 +1318,7 @@ public readonly struct NewResult<T> : IDisposable where T : VTSPacketData
     public void Dispose()
     {
         if (Data is not null)
-            VTSPool.Shared.Return(Data);
+            VTSPool.Global.Return(Data);
     }
 }
 
@@ -1382,7 +1473,7 @@ public static class ProcessorUsage
 
         UniTask.Run()
 
-        VTSPool.Shared.Return(packet);
+        VTSPool.Global.Return(packet);
     }
 }
 
@@ -1419,7 +1510,7 @@ public sealed class ConcurrentVTSRequestProcessor : IVTSRequestProcessor
     public void Handle(ReadOnlySpan<byte> utf8json) => Handle(VTSPoolableArray.From(utf8json));
     public void Handle(VTSPoolableArray<byte> utf8json)
     {
-        var state = VTSPool.Shared.Rent<StateHolder>();
+        var state = VTSPool.Global.Rent<StateHolder>();
         state.Processor = this;
         state.UTF8Json = utf8json;
         UniTask.Run(static (s) =>
@@ -1448,7 +1539,7 @@ public sealed class ConcurrentVTSRequestProcessor : IVTSRequestProcessor
                 VTSStackResultHandler
             }
 
-            VTSPool.Shared.Return(state); // Also releases byte buffer back to pool.
+            VTSPool.Global.Return(state); // Also releases byte buffer back to pool.
         }, state);
     }
 
@@ -1477,10 +1568,10 @@ public static class EventHandlingExamples
     // Note: We expect that most of the time, no temporary or stack-only arrays will be used to pass-by the strings.
     public void SubscribeToItemEvent(bool subscribe, ReadOnlySpan<string> itemInstanceIDs, ReadOnlySpan<string> itemFileNames)
     {
-        var config = VTSPool.Shared.Rent<TestVTSECItemEvent>();
+        var config = VTSPool.Global.Rent<TestVTSECItemEvent>();
         config.EventName = "ItemEvent";
-        config.Config.ItemInstanceIDs.Append(itemInstanceIDs);
-        config.Config.ItemFileNames.Append(itemFileNames);
+        config.Config.ItemInstanceIDs.AddRange(itemInstanceIDs);
+        config.Config.ItemFileNames.AddRange(itemFileNames);
     }
 }
 
@@ -1535,6 +1626,7 @@ public interface IVTSPacketHandler
     public abstract void Handle(ReadOnlySpan<byte> utf8json);
 }
 
+// TODO: Use also in discovery system.
 public readonly ref struct VTSStackResponseHeader
 {
     public ReadOnlySpan<byte> APIName { get; }
@@ -1636,9 +1728,362 @@ public readonly ref struct VTSStackErrorData
     }
 }
 
-public readonly ref struct VTSStackRequestHeader
-{
 
+
+/// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===<![CDATA[
+/// .
+/// .                                        Pooling-safe result handling
+/// .
+/// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===]]>
+public interface IVTSStackData
+{
+    /// <summary>
+    /// Disposes all allocated arrays and objects.
+    /// </summary>
+    void Dispose();
+}
+
+public readonly ref struct VTSStackAPIStateData : IVTSStackData
+{
+    [JsonPropertyName(VTSAPIStateData.JsonPropertyNames.Active)] public readonly bool Active { get; }
+    [JsonPropertyName(VTSAPIStateData.JsonPropertyNames.VTubeStudioVersion)] public readonly string? VTubeStudioVersion { get; }
+    [JsonPropertyName(VTSAPIStateData.JsonPropertyNames.CurrentSessionAuthenticated)] public readonly bool CurrentSessionAuthenticated { get; }
+    public VTSStackAPIStateData(bool active, string? vTubeStudioVersion, bool currentSessionAuthenticated)
+    {
+        Active = active;
+        VTubeStudioVersion = vTubeStudioVersion;
+        CurrentSessionAuthenticated = currentSessionAuthenticated;
+    }
+
+    public VTSStackAPIStateData(ReadOnlySpan<byte> utf8json)
+    {
+        if (utf8json.IsEmpty) return;
+
+        Utf8JsonReader reader = new(utf8json, VTSAPI.JsonReaderOptions);
+        while (reader.Read())
+        {
+            if (reader.TokenType == JsonTokenType.PropertyName)
+            {
+                if (reader.ValueTextEquals(VTSAPIStateData.JsonPropertyNames.ActiveBytes.Span))
+                {
+                    reader.Read();
+                    Active = reader.GetBoolean();
+                }
+                if (reader.ValueTextEquals(VTSAPIStateData.JsonPropertyNames.VTubeStudioVersionBytes.Span))
+                {
+                    reader.Read();
+                    VTubeStudioVersion = reader.GetString();
+                }
+                if (reader.ValueTextEquals(VTSAPIStateData.JsonPropertyNames.CurrentSessionAuthenticatedBytes.Span))
+                {
+                    reader.Read();
+                    CurrentSessionAuthenticated = reader.GetBoolean();
+                }
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public VTSAPIStateData Rent() => CopyTo(VTSPool.Global.Rent<VTSAPIStateData>());
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public VTSAPIStateData Preserve() => CopyTo(new());
+
+    /// <returns><paramref name="input"/> itself, so method calls can be chained.</returns>
+    public VTSAPIStateData CopyTo(VTSAPIStateData input)
+    {
+        input.Active = Active;
+        input.VTubeStudioVersion = VTubeStudioVersion;
+        input.CurrentSessionAuthenticated = CurrentSessionAuthenticated;
+        return input;
+    }
+
+    void IVTSStackData.Dispose() { }
+}
+
+[VTSJsonConstructibleWith(nameof(JsonConstruct))]
+public sealed class VTSAPIStateData() : IVTSPoolable
+{
+    [JsonPropertyName(JsonPropertyNames.Active)] public bool Active { get; set; }
+    [JsonPropertyName(JsonPropertyNames.VTubeStudioVersion)] public string? VTubeStudioVersion { get; set; }
+    [JsonPropertyName(JsonPropertyNames.CurrentSessionAuthenticated)] public bool CurrentSessionAuthenticated { get; set; }
+
+    public void Reset()
+    {
+        Active = default;
+        VTubeStudioVersion = default;
+        CurrentSessionAuthenticated = default;
+    }
+
+    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
+    static object JsonConstruct() => VTSPool.Global.Rent<VTSAPIStateData>();
+
+    public static class JsonPropertyNames
+    {
+        public const string Active = "active";
+        public const string VTubeStudioVersion = "vTubeStudioVersion";
+        public const string CurrentSessionAuthenticated = "currentSessionAuthenticated";
+
+        public static readonly ReadOnlyMemory<byte> ActiveBytes = VTSAPI.Encoding.GetBytes(Active);
+        public static readonly ReadOnlyMemory<byte> VTubeStudioVersionBytes = VTSAPI.Encoding.GetBytes(VTubeStudioVersion);
+        public static readonly ReadOnlyMemory<byte> CurrentSessionAuthenticatedBytes = VTSAPI.Encoding.GetBytes(CurrentSessionAuthenticated);
+    }
+}
+
+public ref struct VTSStackArtMeshSelectionData : IVTSStackData
+{
+    [JsonPropertyName(VTSArtMeshSelectionData.JsonPropertyNames.Success)] public bool Success { get; }
+    [JsonPropertyName(VTSArtMeshSelectionData.JsonPropertyNames.ActiveArtMeshes)]
+    public ReadOnlySpan<string> ActiveArtMeshes => m_ActiveArtMeshes.Spa
+    [JsonPropertyName(VTSArtMeshSelectionData.JsonPropertyNames.InactiveArtMeshes)] public ReadOnlySpan<string> InactiveArtMeshes { get; }
+    List<string>? m_MeshBuffer.
+    List<string>? m_ActiveArtMeshes;
+    List<string>? m_InactiveArtMeshes;
+
+    public VTSStackArtMeshSelectionData(bool success, ReadOnlySpan<string> activeArtMeshes, ReadOnlySpan<string> inactiveArtMeshes)
+    {
+        Success = success;
+        ActiveArtMeshes = activeArtMeshes;
+        InactiveArtMeshes = inactiveArtMeshes;
+        MeshBuffer = default;
+    }
+
+    public VTSStackArtMeshSelectionData(ReadOnlySpan<byte> utf8json)
+    {
+        if (utf8json.IsEmpty) return;
+
+        Utf8JsonReader reader = new(utf8json, VTSAPI.JsonReaderOptions);
+        while (reader.Read())
+        {
+            if (reader.TokenType == JsonTokenType.PropertyName)
+            {
+                if (reader.ValueTextEquals(VTSArtMeshSelectionData.JsonPropertyNames.SuccessBytes.Span))
+                {
+                    reader.Read();
+                    Success = reader.GetBoolean();
+                }
+                if (reader.ValueTextEquals(VTSArtMeshSelectionData.JsonPropertyNames.ActiveArtMeshesBytes.Span))
+                {
+                    reader.Read();
+                    ActiveArtMeshes = []; // TODO: Replace with stack-only-json-parser's implementation.
+                }
+                if (reader.ValueTextEquals(VTSArtMeshSelectionData.JsonPropertyNames.InactiveArtMeshesBytes.Span))
+                {
+                    reader.Read();
+                    InactiveArtMeshes = []; // TODO: Same as above.
+                }
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public VTSArtMeshSelectionData Rent() => CopyTo(VTSPool.Global.Rent<VTSArtMeshSelectionData>());
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public VTSArtMeshSelectionData Preserve() => CopyTo(new());
+
+    /// <returns><paramref name="data"/> itself, so method calls can be chained.</returns>
+    public VTSArtMeshSelectionData CopyTo(VTSArtMeshSelectionData data)
+    {
+        data.Success = Success;
+        data.ActiveArtMeshes ??= [];
+        data.ActiveArtMeshes.AddRange(ActiveArtMeshes);
+        data.InactiveArtMeshes ??= [];
+        data.InactiveArtMeshes.AddRange(InactiveArtMeshes);
+        return data;
+    }
+
+    void IVTSStackData.Dispose()
+    {
+
+    }
+}
+
+[VTSJsonConstructibleWith(nameof(JsonConstruct))]
+public sealed class VTSArtMeshSelectionData : IVTSPoolable
+{
+    [JsonPropertyName(JsonPropertyNames.Success)] public bool Success { get; set; }
+    [JsonPropertyName(JsonPropertyNames.ActiveArtMeshes)] public List<string>? ActiveArtMeshes { get; set; }
+    [JsonPropertyName(JsonPropertyNames.InactiveArtMeshes)] public List<string>? InactiveArtMeshes { get; set; }
+
+    public void Reset()
+    {
+        Success = default;
+        ActiveArtMeshes?.ClearTrim(256);
+        InactiveArtMeshes?.ClearTrim(256);
+    }
+
+    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
+    static object JsonConstruct() => VTSPool.Global.Rent<VTSArtMeshSelectionData>();
+
+    public static class JsonPropertyNames
+    {
+        public const string Success = "succes";
+        public const string ActiveArtMeshes = "activeArtMeshes";
+        public const string InactiveArtMeshes = "inactiveArtMeshes";
+
+        public static readonly ReadOnlyMemory<byte> SuccessBytes = VTSAPI.Encoding.GetBytes(Success);
+        public static readonly ReadOnlyMemory<byte> ActiveArtMeshesBytes = VTSAPI.Encoding.GetBytes(ActiveArtMeshes);
+        public static readonly ReadOnlyMemory<byte> InactiveArtMeshesBytes = VTSAPI.Encoding.GetBytes(InactiveArtMeshes);
+    }
+}
+
+public static class GenericListPool<T>
+{
+    static readonly bool ClearList = !typeof(T).IsValueType;
+    static class Handle<THandle>
+    {
+        public static List<T> Rent()
+        {
+            return [];
+        }
+        public static void Return(List<T> list)
+        {
+            _ = list;
+        }
+    }
+
+    public static List<T> Rent<THandle>(int capacity = 32)
+    {
+        var list = Handle<THandle>.Rent();
+        if (list.Capacity < capacity)
+            list.Capacity = capacity;
+        return list;
+    }
+
+    public static void Return<THandle>(List<T> list, int trim = 256)
+    {
+        if (ClearList)
+            list.ClearTrim(256);
+        else
+            list.Trim(trim);
+    }
+}
+
+public static class PreservationExample
+{
+    // Can be poolable.
+    sealed class AsyncState
+    {
+        public Memory<byte> UTF8Json { get; set; } = new byte[256];
+    }
+
+    // Handling pipeline (v1.0):
+    // 1. IVTSSocket produces a memory segment.
+    // 2. IVTSProcessor reads RequestID in a header, and releases a response handler.
+    // 3. IVTSProcessor consults policy: single-threader over multi-threader:
+    //    - Single-threaded:
+    //      1. Processing begins immediately.
+    //      2. No dispatching happens.
+    //      3. Callbacks fire immediately.
+    //    - Multi-threaded:
+    //      1. Memory segment is stored in UniTask/GDTask state object.
+    //      2. Processing begins on a background thread.
+    //      3. Callbacks use processed data.
+    //      4. Invoke happens after dispatching.
+    // 3. VTSResultHandler processes the data.
+    // IVTSDispatcher dispatches .
+
+    public delegate TData JsonHandler<TState, TData>(TState state, ReadOnlySpan<byte> bytes);
+    public delegate void ErrorHandler<TState>(TState state, ErrorID errorID, ErrorMessage errorMessage);
+    public delegate void SuccessHandler<TState, TData>(TState state, TData data);
+    public sealed class ResultHandler<TState, TData>
+    {
+        public ErrorHandler<TState>? OnError { get; set; }
+        public JsonHandler<TState, TData>? OnJson { get; set; }
+        public SuccessHandler<TState, TData>? OnSuccess { get; set; }
+        public TState? State { get; set; }
+
+        // Results:
+        TData? Data { get; set; }
+        ErrorID ErrorID { get; set; }
+        ErrorMessage ErrorMessage { get; set; }
+
+        /// <summary>
+        /// Called by a processor from a background thread.
+        /// Processes <paramref name="utf8json"/> using stack-only methods.
+        /// </summary>
+        public void SetResult(ReadOnlySpan<byte> utf8json)
+        {
+
+        }
+
+        public void SetError(ErrorID errorID, ErrorMessage errorMessage)
+        {
+            TState state = State ?? throw new InvalidOperationException($"{nameof(State)} was not set!");
+            OnError?.Invoke(State, errorID, errorMessage);
+        }
+
+        public void SetSuccess()
+        {
+            TState state = State ?? throw new InvalidOperationException($"{nameof(State)} was not set!");
+            TData data = Data ?? throw new InvalidOperationException($"{nameof(Data)} was not set!");
+            OnSuccess?.Invoke(State, data);
+        }
+
+        public void Invoke()
+        {
+            TState state = State ?? throw new InvalidOperationException($"{nameof(State)} was not set!");
+            if (ErrorID == ErrorID.None)
+            {
+                TData data = Data ?? throw new InvalidOperationException($"{nameof(Data)} was not set!");
+                OnSuccess?.Invoke(state, data);
+            }
+            else
+            {
+                OnError?.Invoke(state, ErrorID, ErrorMessage);
+            }
+        }
+
+        /// <summary>
+        /// Resets data before returning the handler to the pool.
+        /// </summary>
+        public void Reset()
+        {
+            OnJson = default;
+            OnError = default;
+            OnSuccess = default;
+
+            Data = default;
+            State = default;
+            ErrorID = ErrorID.None;
+            ErrorMessage = default;
+        }
+    }
+
+    public void Main()
+    {
+
+    }
+
+    public void Produce(ReadOnlySpan<byte> utf8json)
+    {
+        AsyncState state = new();
+        if (state.UTF8Json.Length < utf8json.Length)
+            state.UTF8Json = new byte[NextPowerOfTwo(utf8json.Length)];
+        utf8json.CopyTo(state.UTF8Json.Span);
+
+
+    }
+
+    static void Process(object s)
+    {
+        AsyncState state = (AsyncState)s;
+
+    }
+
+    static int NextPowerOfTwo(int v)
+    {
+        v--;
+        v |= v >> 1;
+        v |= v >> 2;
+        v |= v >> 4;
+        v |= v >> 8;
+        v |= v >> 16;
+        v++;
+
+        return v;
+    }
 }
 
 /// Notes:
@@ -1647,86 +2092,117 @@ public readonly ref struct VTSStackRequestHeader
 ///    - This can be implemented via stack-only structs and poolable lists.
 public static class HeaderSerializationExamples
 {
+    static readonly byte[] TestMessageTypeBytes = VTSAPI.Encoding.GetBytes("MyMessageType");
     static readonly byte[] TestATypeBytes = VTSAPI.Encoding.GetBytes("TestA");
     static readonly byte[] TestBTypeBytes = VTSAPI.Encoding.GetBytes("TestB");
     static readonly byte[] TestCTypeBytes = VTSAPI.Encoding.GetBytes("TestC");
 
+    [VTSJsonConstructibleWith(nameof(JsonConstruct))]
     sealed class TestData : IVTSPoolable
     {
         public void Reset() { }
+        static object JsonConstruct() => Rent();
+        public static TestData Rent() => VTSPool.Global.Rent<TestData>();
     }
 
     sealed class Sender : ISender
     {
-        public VTSPool Pool
-        {
-            get;
-            set => field = value ?? VTSPool.Shared;
-        } = VTSPool.Shared;
-
         public void Send<T>(T packet) where T : IVTSPoolable
         {
-            // Pre-fetch for all further operations.
-            var pool = Pool;
+
         }
     }
 
     interface ISender
     {
-        VTSPool Pool { get; set; }
         void Send<T>(T packet) where T : IVTSPoolable;
     }
 
+
     public static void Main()
     {
-        var a = VTSPool.Shared.Rent<PacketState<TestData>>();
-        a.RequestID = (ulong)new Random().Next();
-        a.MessageTypeUTF8 = TestATypeBytes;
-        a.Data = new();
 
-        var b = VTSPool.Shared.Rent<PacketState<TestData>>();
-        b.RequestID = (ulong)new Random().Next();
-        b.MessageTypeUTF8 = TestBTypeBytes;
-        b.Data = new();
-
-        var c = VTSPool.Shared.Rent<PacketState<TestData>>();
-        c.RequestID = (ulong)new Random().Next();
-        c.MessageTypeUTF8 = TestCTypeBytes;
-        c.Data = new();
-
-        // Note: Maybe introduce sheduler in v2.0 or v3.0?
-        UniTask.Run(static s => ((PacketState)s).SerializeAndSend(), a);
-        UniTask.Run(static s => ((PacketState)s).SerializeAndSend(), b);
-        UniTask.Run(static s => ((PacketState)s).SerializeAndSend(), c);
     }
 
-    static void Request()
+    sealed class VTSItemRequestData() : IVTSPoolable
     {
-
+        [JsonPropertyName("fullInfo")] public bool Verbose { get; set; }
+        [JsonPropertyName("itemIDs")] public List<string> ItemIDs { get; set; } = [];
+        public void Reset()
+        {
+            Verbose = default;
+            ItemIDs.ClearTrim(64);
+        }
     }
 
+    sealed class VTSItemResponseData() : VTSPacketData, IVTSPoolable
+    {
+        public struct ItemInfo
+        {
+            [JsonPropertyName("name")] public string Name { get; set; }
+            [JsonPropertyName("positionX")] public float PositionX { get; set; }
+            [JsonPropertyName("positionY")] public float PositionY { get; set; }
+            [JsonPropertyName("details")] public bool Details { get; set; }
+        }
+
+        [JsonPropertyName("verbose")] public bool Verbose { get; set; }
+        [JsonPropertyName("items")] public List<ItemInfo> Items { get; set; } = [];
+
+        public override void Reset()
+        {
+            Verbose = default;
+            Items.ClearTrim(64);
+        }
+    }
+
+    static UniTask<NewResult<VTSItemResponseData>> ItemRequest(ReadOnlySpan<string> itemIDs)
+    {
+        var data = VTSPool.Global.Rent<VTSItemRequestData>();
+        data.Verbose = true;
+        data.ItemIDs.AddRange(itemIDs);
+
+        var handler = VTSUniTaskAutoResetResultHandler<VTSItemResponseData>.Create();
+        SendRequest(data, TestMessageTypeBytes, handler, Timeout.InfiniteTimeSpan, preserve: false);
+        return handler.Task;
+    }
+
+    /// <remarks>
+    /// If you want to reuse <paramref name="data"/> in other requests - use <paramref name="preserve"/>.
+    /// </remarks>
+    /// <param name="preserve">Preseriving will prevent <paramref name="data"/> from being returned to <see cref="VTSPool.Global"/>.</param>
+    static void SendRequest<TData>(
+        TData data, ReadOnlyMemory<byte> messageType,
+        IVTSResultHandler handler, TimeSpan timeout, bool preserve = false) where TData : IVTSPoolable
+    {
+        var state = VTSPool.Global.Rent<SerializationState<TData>>();
+        state.RequestID = RegisterRequest(handler, timeout);
+        state.MessageTypeUTF8 = messageType;
+        state.PreserveData = preserve;
+        state.Data = data;
+
+        // Note: Maybe introduce scheduler in v2.0 or v3.0?
+        UniTask.Run(static state => ((PacketState)state).SerializeAndSend(), state);
+    }
+
+    static ulong RegisterRequest(IVTSResultHandler handler, TimeSpan timeout) => (ulong)new Random().Next();
     abstract class PacketState
     {
-        public VTSPool? Pool { get; set; }
         public ulong RequestID { get; set; }
         public ReadOnlyMemory<byte> MessageTypeUTF8 { get; set; }
+        public bool PreserveData { get; set; }
         public abstract void SerializeAndSend();
     }
-    sealed class PacketState<TData>() : PacketState, IVTSPoolable where TData : IVTSPoolable
+    sealed class SerializationState<TData>() : PacketState, IVTSPoolable where TData : IVTSPoolable
     {
         public TData? Data { get; set; }
         public void Reset()
         {
-            if (Pool is not null)
-            {
-                if (Data is not null)
-                    Pool.Return(Data);
-            }
-
-            Pool = default;
             RequestID = default;
             MessageTypeUTF8 = default;
+            if (Data is not null && !PreserveData)
+                VTSPool.Global.Return(Data);
             Data = default;
+            PreserveData = default;
         }
         public override void SerializeAndSend()
         {
@@ -1741,8 +2217,10 @@ public static class HeaderSerializationExamples
             // Encode the header first.
             writer.WriteString(VTSAPI.JsonPropertyNames.APINameBytes, VTSAPI.DefaultAPINameBytes);
             writer.WriteString(VTSAPI.JsonPropertyNames.APIVersionBytes, VTSAPI.DefaultAPIVersionBytes);
-            writer.WriteString(VTSAPI.JsonPropertyNames.RequestIDBytes, "MyRequestID");
-            writer.WriteString(VTSAPI.JsonPropertyNames.MessageTypeBytes, "MyMessageType");
+            Span<char> span = stackalloc char[Base64.MaxSpanLength];
+            Base64.ULong(RequestID, span, out int writtenLength);
+            writer.WriteString(VTSAPI.JsonPropertyNames.RequestIDBytes, span[..writtenLength]);
+            writer.WriteString(VTSAPI.JsonPropertyNames.MessageTypeBytes, MessageTypeUTF8.Span);
 
             writer.Flush();
             if (Data is not null)
@@ -1755,7 +2233,7 @@ public static class HeaderSerializationExamples
             writer.Flush();
 
             Consume(buffer.WrittenSpan);
-            VTSPool.Shared.Return(this);
+            VTSPool.Global.Return(this);
         }
     }
     static void Consume(ReadOnlySpan<byte> utf8json)
@@ -1940,6 +2418,6 @@ public readonly struct RequestResult<T> : IDisposable where T : VTSPacketData
     {
         Memory?.Dispose();
         if (Data is not null)
-            VTSPool.Shared.Return(Data);
+            VTSPool.Global.Return(Data);
     }
 }

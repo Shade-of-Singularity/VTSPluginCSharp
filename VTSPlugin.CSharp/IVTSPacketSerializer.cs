@@ -41,7 +41,7 @@ public interface IOldVTSPacketSerializer : IHasVTSLogger
     /// Deserializes <paramref name="utf8json"/> packet data as <typeparamref name="T"/>.
     /// </summary>
     /// <remarks>
-    /// <typeparamref name="T"/> is likely retrieved from <see cref="Pooling.VTSPool.Shared"/>,
+    /// <typeparamref name="T"/> is likely retrieved from <see cref="Pooling.VTSPool.Global"/>,
     /// so feel free to return it back after use.
     /// </remarks>
     /// <param name="utf8json">Raw JSON packet.</param>

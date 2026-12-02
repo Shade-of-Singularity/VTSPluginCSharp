@@ -62,6 +62,10 @@ public static class VTSAPI
         public const string Data = "data";
         public const string ErrorID = "errorID";
         public const string Message = "message";
+        public const string Active = "active";
+        public const string Port = "port";
+        public const string InstanceID = "instanceID";
+        public const string WindowTitle = "windowTitle";
 
         public static readonly byte[] APINameBytes = Encoding.GetBytes(APIName);
         public static readonly byte[] APIVersionBytes = Encoding.GetBytes(APIVersion);
@@ -71,6 +75,10 @@ public static class VTSAPI
         public static readonly byte[] DataBytes = Encoding.GetBytes(Data);
         public static readonly byte[] ErrorIDBytes = Encoding.GetBytes(ErrorID);
         public static readonly byte[] MessageBytes = Encoding.GetBytes(Message);
+        public static readonly byte[] ActiveBytes = Encoding.GetBytes(Active);
+        public static readonly byte[] PortBytes = Encoding.GetBytes(Port);
+        public static readonly byte[] InstanceIDBytes = Encoding.GetBytes(InstanceID);
+        public static readonly byte[] WindowTitleBytes = Encoding.GetBytes(WindowTitle);
     }
     /// <summary>
     /// Collection of very common message types.
@@ -108,7 +116,7 @@ public static class VTSAPI
     /// In some cases, you can replace it with a custom pool, using fields with <see cref="ThreadStaticAttribute"/>s.
     /// It will resolve contengency, if there is any, but will increase workload on <see cref="GC"/>.
     /// </remarks>
-    public static VTSPool PacketPool { get; set; } = VTSPool.Shared;
+    public static VTSPool PacketPool { get; set; } = VTSPool.Global;
     /// <summary>
     /// Options to use for JSON serialization in <see cref="JsonSerializer"/>.
     /// </summary>

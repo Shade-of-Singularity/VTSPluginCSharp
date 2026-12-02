@@ -3,7 +3,7 @@
 namespace VTSPlugin.Pooling;
 
 /// <summary>
-/// Default implementation for <see cref="VTSPool.Shared"/> based on C#'s generics.
+/// Default implementation for <see cref="VTSPool.Global"/> based on C#'s generics.
 /// </summary>
 /// <remarks>
 /// Uses C#'s application memory mapping directly (a.k.a. generics).
@@ -24,13 +24,12 @@ public sealed class GenericVTSPool : VTSPool
         {
             get
             {
+                int result;
                 bool taken = false;
-                try
-                {
-                    Lock.Enter(ref taken);
-                    return field;
-                }
-                finally { if (taken) Lock.Exit(true); }
+                Lock.Enter(ref taken);
+                result = field;
+                if (taken) Lock.Exit(true);
+                return result;
             }
             set
             {
@@ -98,6 +97,9 @@ public sealed class GenericVTSPool : VTSPool
 
         public static void Return(T instance)
         {
+            if (instance is null) // Should only take 4 instructions with good branch prediction.
+                throw new ArgumentNullException(nameof(instance));
+
             // Note: most memory performant solution will be to reset values after checking if stack has space for the item.
             //  This way, GC will be able to collect the reference with all the fields, without us needing to do extra work.
             //  But doing so requires us resetting the item in the lock scope, which will consume shared resources.

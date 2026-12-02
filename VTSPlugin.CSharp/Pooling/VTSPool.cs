@@ -1,4 +1,4 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Text.Json;
 
 namespace VTSPlugin.Pooling;
 
@@ -8,13 +8,13 @@ namespace VTSPlugin.Pooling;
 public abstract class VTSPool
 {
     /// <summary>
-    /// Shared default implementation for <see cref="VTSPool"/> to be used globally.
+    /// Global implementation for <see cref="VTSPool"/>.
+    /// Used by <see cref="JsonSerializer"/> on types, declaring <see cref="VTSJsonConstructibleWithAttribute"/>.
     /// </summary>
-    public static VTSPool Shared
-    {
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => GenericVTSPool.Instance;
-    }
+    /// <remarks>
+    /// Modifiable, because <see cref="JsonSerializer"/> can only pool from static pool instances.
+    /// </remarks>
+    public static VTSPool Global { get; set; } = GenericVTSPool.Instance;
     /// <summary>
     /// Default capacity (per item type) for the pool to have.
     /// </summary>

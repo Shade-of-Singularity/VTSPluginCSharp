@@ -5,10 +5,10 @@ namespace VTSPlugin;
 /// <summary>
 /// An abstract maintaining connections with all newly found <see cref="IVTSEndPoint"/>s.
 /// </summary>
-public interface IVTSStudio
+public interface IVTSHub
 {
     /// <summary>
-    /// Discovery service this <see cref="IVTSStudio"/> tracks.
+    /// Discovery service this <see cref="IVTSHub"/> tracks.
     /// </summary>
     IVTSDiscoveryService DiscoveryService { get; }
     /// <summary>

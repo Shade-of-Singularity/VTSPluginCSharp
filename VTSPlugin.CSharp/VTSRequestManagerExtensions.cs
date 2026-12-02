@@ -64,7 +64,7 @@ public static class VTSRequestManagerExtensions
         {
             var request = VTSAPIStateRequest.Rent();
             var task = manager.Request<VTSAPIStateResponseData>(request, timeout);
-            VTSPool.Shared.Return(request);
+            VTSPool.Global.Return(request);
             return task;
         }
 
@@ -152,7 +152,7 @@ public static class VTSRequestManagerExtensions
             request.Data.PluginDeveloper = pluginDeveloper;
             request.Data.AuthenticationToken = token;
             var task = manager.Request<VTSAuthenticationResponseData>(request, timeout);
-            VTSPool.Shared.Return(request);
+            VTSPool.Global.Return(request);
             return task;
         }
 
@@ -245,7 +245,7 @@ public static class VTSRequestManagerExtensions
             request.Data.PluginDeveloper = pluginDeveloper;
             request.Data.PluginIcon = pluginBase64Icon;
             var task = manager.Request<VTSAuthenticationTokenResponseData>(request, timeout);
-            VTSPool.Shared.Return(request);
+            VTSPool.Global.Return(request);
             return task;
         }
 
@@ -288,7 +288,7 @@ public static class VTSRequestManagerExtensions
         {
             var request = VTSAvailableModelsRequest.Rent();
             var task = manager.Request<VTSAvailableModelsResponseData>(request, timeout);
-            VTSPool.Shared.Return(request);
+            VTSPool.Global.Return(request);
             return task;
         }
     }

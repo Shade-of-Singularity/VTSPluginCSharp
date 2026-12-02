@@ -7,22 +7,13 @@ public enum ErrorID
 {
     // Plugin errors
     /// <summary>
-    /// Happens when received packet was in an invalid format, or for any other reason wasn't able to be deserialized.
-    /// </summary>
-    DeserializationException = -6,
-    /// <summary>
     /// Happens when received packet is missing a data field, while it was expected.
     /// </summary>
-    DataMissing = -5,
+    //DataMissing = -6,
     /// <summary>
-    /// Returned by <see cref="IVTSSocket"/>s.
-    /// In other words - when you try to send a message to VTube Studio while it's offline.
+    /// Happens when received packet was in an invalid format, or for any other reason wasn't able to be deserialized.
     /// </summary>
-    Disconnected = -4,
-    /// <summary>
-    /// Happens when a specified request times-out client-side.
-    /// </summary>
-    RequestTimeout = -3,
+    DeserializationException = -5,
     /// <summary>
     /// A default error id for request exceptions caused by internal code failures.
     /// </summary>
@@ -30,7 +21,16 @@ public enum ErrorID
     /// Usually the exception itself will be output to the logs.
     /// Error message may or may not be provided - there is no guarantees here, but you can still check if ErrorMessage exists.
     /// </remarks>
-    ClientSideException = -2,
+    ClientSideException = -4,
+    /// <summary>
+    /// Happens when a specified request times-out client-side.
+    /// </summary>
+    RequestTimeout = -3,
+    /// <summary>
+    /// Returned by <see cref="IVTSSocket"/>s.
+    /// In other words - when you try to send a message to VTube Studio while it's offline.
+    /// </summary>
+    Disconnected = -2,
 
     /// <summary>
     /// (<c>-1</c>) Indicates no issues.
