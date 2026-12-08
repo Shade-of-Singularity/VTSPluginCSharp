@@ -1,118 +1,55 @@
-﻿using System.Runtime.CompilerServices;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin.Requests;
 
 [VTSJsonConstructibleWith(nameof(JsonConstruct))]
-public sealed class VTSExpressionStateResponse : VTSResponse<VTSExpressionStateResponseData>
-{
-    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
-    static object JsonConstruct() => Rent();
-
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <inheritdoc cref="Rent(VTSPool)"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSExpressionStateResponse Rent() => Rent(VTSPool.Global);
-
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <remarks>
-    /// Rented members require extra care.
-    /// See <see cref="VTSRequestManagerExtensions"/> for implementation examples.
-    /// </remarks>
-    public static VTSExpressionStateResponse Rent(VTSPool pool) => pool.Rent<VTSExpressionStateResponse>();
-}
-
-public sealed class VTSExpressionStateResponseData : VTSResponseData
+public sealed class VTSExpressionStateResponse : VTSPacketData
 {
     [JsonPropertyName("modelID")] public string? ModelID { get; set; }
     [JsonPropertyName("modelName")] public string? ModelName { get; set; }
     [JsonPropertyName("modelLoaded")] public bool ModelLoaded { get; set; }
     [JsonPropertyName("expressions")] public List<Expression>? Expressions { get; set; }
 
+    /// <inheritdoc/>
     public override void Reset()
     {
-        base.Reset();
         ModelID = default;
         ModelName = default;
         ModelLoaded = default;
-        Expressions?.ClearTrim(128);
+        Expressions?.ClearTrim(256);
     }
 
-    //public override StringBuilder ToString(StringBuilder b, string prefix = "")
-    //{
-    //    AppendLine(b, prefix, ModelLoaded);
-    //    AppendLine(b, prefix, ModelName);
-    //    AppendLine(b, prefix, ModelID);
-    //    AppendList(b, prefix, Expressions, Expression.ToString).AppendLine();
-    //    return base.ToString(b, prefix);
-    //}
+    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
+    static object JsonConstruct() => VTSPool.Rent<VTSExpressionStateResponse>();
 
-    public readonly struct Expression
+    public struct Expression
     {
-        [JsonPropertyName("name")] public string? Name { get; init; }
-        [JsonPropertyName("file")] public string? File { get; init; }
-        [JsonPropertyName("active")] public bool Active { get; init; }
-        [JsonPropertyName("deactivateWhenKeyIsLetGo")] public bool DeactivateWhenKeyIsLetGo { get; init; }
-        [JsonPropertyName("autoDeactivateAfterSeconds")] public bool AutoDeactivateAfterSeconds { get; init; }
-        [JsonPropertyName("secondsRemaining")] public float SecondsRemaining { get; init; }
-        [JsonPropertyName("usedInHotkeys")] public Hotkey[]? UsedInHotkeys { get; init; }
-        [JsonPropertyName("parameters")] public Parameter[]? Parameters { get; init; }
+        [JsonPropertyName("name")] public string? Name { get; set; }
+        [JsonPropertyName("file")] public string? File { get; set; }
+        [JsonPropertyName("active")] public bool Active { get; set; }
+        [JsonPropertyName("deactivateWhenKeyIsLetGo")] public bool DeactivateWhenKeyIsLetGo { get; set; }
+        [JsonPropertyName("autoDeactivateAfterSeconds")] public bool AutoDeactivateAfterSeconds { get; set; }
+        [JsonPropertyName("secondsRemaining")] public float SecondsRemaining { get; set; }
+        [JsonPropertyName("usedInHotkeys")] public Hotkey[]? UsedInHotkeys { get; set; }
+        [JsonPropertyName("parameters")] public Parameter[]? Parameters { get; set; }
 
-        public override string ToString() => this.ToLoggingString();
-        //public override string? ToString() => ToString(VTSHelpers.DefaultPrefix);
-        //public string? ToString(string prefix) => ToString(b: new(), prefix).ToString();
-        //public static StringBuilder ToString(Expression ex, StringBuilder b, string prefix = VTSHelpers.DefaultPrefix) => ex.ToString(b, prefix);
-        //public StringBuilder ToString(StringBuilder b, string prefix = VTSHelpers.DefaultPrefix)
-        //{
-        //    VTSHelpers.AppendLine(b, prefix, Name);
-        //    VTSHelpers.AppendLine(b, prefix, File);
-        //    VTSHelpers.AppendLine(b, prefix, Active);
-        //    VTSHelpers.AppendLine(b, prefix, DeactivateWhenKeyIsLetGo);
-        //    VTSHelpers.AppendLine(b, prefix, AutoDeactivateAfterSeconds);
-        //    VTSHelpers.AppendLine(b, prefix, SecondsRemaining);
-        //    VTSHelpers.AppendLine(b, prefix, DeactivateWhenKeyIsLetGo);
-        //    VTSHelpers.AppendList(b, prefix, UsedInHotkeys, Hotkey.ToString).AppendLine();
-        //    VTSHelpers.AppendList(b, prefix, Parameters, Parameter.ToString);
-        //    return b;
-        //}
+        public override readonly string ToString() => this.ToLoggingString();
 
-        public readonly struct Hotkey
+        public struct Hotkey
         {
-            [JsonPropertyName("name")] public string? Name { get; init; }
-            [JsonPropertyName("id")] public string? ID { get; init; }
+            [JsonPropertyName("name")] public string? Name { get; set; }
+            [JsonPropertyName("id")] public string? ID { get; set; }
 
-            public override string ToString() => this.ToLoggingString();
-            //public override string? ToString() => ToString(VTSHelpers.DefaultPrefix);
-            //public string? ToString(string prefix) => ToString(b: new(), prefix).ToString();
-            //public static StringBuilder ToString(Hotkey h, StringBuilder b, string prefix = VTSHelpers.DefaultPrefix) => h.ToString(b, prefix);
-            //public StringBuilder ToString(StringBuilder b, string prefix = VTSHelpers.DefaultPrefix)
-            //{
-            //    VTSHelpers.AppendLine(b, prefix, Name);
-            //    VTSHelpers.Append(b, prefix, ID);
-            //    return b;
-            //}
+            public override readonly string ToString() => this.ToLoggingString();
         }
 
-        public readonly struct Parameter
+        public struct Parameter
         {
-            [JsonPropertyName("name")] public string? Name { get; init; }
-            [JsonPropertyName("value")] public float Value { get; init; }
+            [JsonPropertyName("name")] public string? Name { get; set; }
+            [JsonPropertyName("value")] public float Value { get; set; }
 
-            public override string ToString() => this.ToLoggingString();
-            //public override string? ToString() => ToString(VTSHelpers.DefaultPrefix);
-            //public string? ToString(string prefix) => ToString(b: new(), prefix).ToString();
-            //public static StringBuilder ToString(Parameter p, StringBuilder b, string prefix = VTSHelpers.DefaultPrefix) => p.ToString(b, prefix);
-            //public StringBuilder ToString(StringBuilder b, string prefix = VTSHelpers.DefaultPrefix)
-            //{
-            //    VTSHelpers.AppendLine(b, prefix, Name);
-            //    VTSHelpers.Append(b, prefix, Value);
-            //    return b;
-            //}
+            public override readonly string ToString() => this.ToLoggingString();
         }
     }
 }

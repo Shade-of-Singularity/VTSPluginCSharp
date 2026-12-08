@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin.Requests;
@@ -8,70 +7,29 @@ namespace VTSPlugin.Requests;
 /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#getting-a-list-of-available-vts-models"/>
 /// </remarks>
 [VTSJsonConstructibleWith(nameof(JsonConstruct))]
-public sealed class VTSAvailableModelsResponse : VTSResponse<VTSAvailableModelsResponseData>
-{
-    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
-    static object JsonConstruct() => Rent();
-
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <inheritdoc cref="Rent(VTSPool)"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSAvailableModelsResponse Rent() => Rent(VTSPool.Global);
-
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <remarks>
-    /// Rented members require extra care.
-    /// See <see cref="VTSRequestManagerExtensions"/> for implementation examples.
-    /// </remarks>
-    public static VTSAvailableModelsResponse Rent(VTSPool pool) => pool.Rent<VTSAvailableModelsResponse>();
-}
-
-/// <remarks>
-/// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#getting-a-list-of-available-vts-models"/>
-/// </remarks>
-public sealed class VTSAvailableModelsResponseData : VTSResponseData
+public sealed class VTSAvailableModelsResponse : VTSPacketData
 {
     [JsonPropertyName("numberOfModels")] public int NumberOfModels { get; set; }
     [JsonPropertyName("availableModels")] public List<Model>? AvailableModels { get; set; }
 
+    /// <inheritdoc/>
     public override void Reset()
     {
-        base.Reset();
         NumberOfModels = default;
-        AvailableModels?.Clear();
+        AvailableModels?.ClearTrim(128);
     }
 
-    public readonly struct Model
+    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
+    static object JsonConstruct() => VTSPool.Rent<VTSAvailableModelsResponse>();
+
+    public struct Model
     {
-        [JsonPropertyName("modelLoaded")] public bool ModelLoaded { get; init; }
-        [JsonPropertyName("modelName")] public string? ModelName { get; init; }
-        [JsonPropertyName("modelID")] public string? ModelID { get; init; }
-        [JsonPropertyName("vtsModelName")] public string? VTSModelName { get; init; }
-        [JsonPropertyName("vtsModelIconName")] public string? VTSModelIconName { get; init; }
+        [JsonPropertyName("modelLoaded")] public bool ModelLoaded { get; set; }
+        [JsonPropertyName("modelName")] public string? ModelName { get; set; }
+        [JsonPropertyName("modelID")] public string? ModelID { get; set; }
+        [JsonPropertyName("vtsModelName")] public string? VTSModelName { get; set; }
+        [JsonPropertyName("vtsModelIconName")] public string? VTSModelIconName { get; set; }
 
-        public override string ToString() => this.ToLoggingString();
-        //public override string? ToString() => ToString(VTSHelpers.DefaultPrefix);
-        //public string? ToString(string prefix) => ToString(b: new(), prefix).ToString();
-        //public static StringBuilder ToString(Model model, StringBuilder b, string prefix = VTSHelpers.DefaultPrefix) => model.ToString(b, prefix);
-        //public StringBuilder ToString(StringBuilder b, string prefix = VTSHelpers.DefaultPrefix)
-        //{
-        //    VTSHelpers.AppendLine(b, prefix, ModelLoaded);
-        //    VTSHelpers.AppendLine(b, prefix, ModelName);
-        //    VTSHelpers.AppendLine(b, prefix, ModelID);
-        //    VTSHelpers.AppendLine(b, prefix, VTSModelName);
-        //    VTSHelpers.Append(b, prefix, VTSModelIconName);
-        //    return b;
-        //}
+        public override readonly string ToString() => this.ToLoggingString();
     }
-
-    //public override StringBuilder ToString(StringBuilder b, string prefix = "")
-    //{
-    //    AppendLine(b, prefix, NumberOfModels);
-    //    AppendList(b, prefix, AvailableModels, Model.ToString).AppendLine();
-    //    return base.ToString(b, prefix);
-    //}
 }

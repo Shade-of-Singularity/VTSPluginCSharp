@@ -17,14 +17,6 @@ public interface IVTSServiceInitializationOptions : IVTSInitializationOptions
     /// Initial discovery service to use for tracking new VTube Studio app instances.
     /// </summary>
     IVTSDiscoveryService DiscoveryService { get; }
-    /// <summary>
-    /// Preference for treating new VTube Studio instances.
-    /// </summary>
-    VTSConnectionPreference ConnectionPreference { get; }
-    /// <summary>
-    /// Whether to authenticate new connections, even if <see cref="ConnectionPreference"/> will otherwise ignore it.
-    /// </summary>
-    bool MaintainNewConnections { get; }
 }
 
 /// <summary>
@@ -51,4 +43,12 @@ public interface IVTSService : IVTSSubSystem<IVTSServiceInitializationOptions>, 
     /// Initially provided by <see cref="IVTSServiceInitializationOptions.DiscoveryService"/>.
     /// </summary>
     IVTSDiscoveryService? DiscoveryService { get; }
+    /// <summary>
+    /// Preference for treating new VTube Studio instances.
+    /// </summary>
+    VTSConnectionPreference ConnectionPreference { get; set; }
+    /// <summary>
+    /// Whether to authenticate new connections, even if <see cref="ConnectionPreference"/> will otherwise ignore it.
+    /// </summary>
+    bool MaintainNewConnections { get; set; }
 }

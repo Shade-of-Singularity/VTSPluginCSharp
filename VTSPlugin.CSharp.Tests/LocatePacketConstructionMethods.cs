@@ -10,7 +10,7 @@ public sealed class LocatePacketConstructionMethods
     {
         List<Type> missing = [];
 
-        foreach (var type in typeof(VTSPacketTemplate).Assembly.GetTypes()
+        foreach (var type in typeof(VTSPacketData).Assembly.GetTypes()
             .Where(static t => t.IsSealed &&
             (t.IsAssignableFrom(typeof(VTSPacket)) || t.IsAssignableFrom(typeof(VTSPacketData)))))
         {
@@ -29,7 +29,7 @@ public sealed class LocatePacketConstructionMethods
     {
         List<Type> invalid = [];
 
-        foreach (var type in typeof(VTSPacketTemplate).Assembly.GetTypes()
+        foreach (var type in typeof(VTSPacketData).Assembly.GetTypes()
             .Where(static t => t.IsDefined(typeof(VTSJsonConstructibleWithAttribute), inherit: false)))
         {
             var attribute = type.GetCustomAttribute<VTSJsonConstructibleWithAttribute>(inherit: false)!;
@@ -49,7 +49,7 @@ public sealed class LocatePacketConstructionMethods
         List<Type> invalid = [];
         BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
 
-        foreach (var type in typeof(VTSPacketTemplate).Assembly.GetTypes()
+        foreach (var type in typeof(VTSPacketData).Assembly.GetTypes()
             .Where(static t => t.IsSealed &&
             (t.IsAssignableFrom(typeof(VTSPacket)) || t.IsAssignableFrom(typeof(VTSPacketData)))))
         {

@@ -1,3 +1,3 @@
 ﻿namespace VTSPlugin;
 
-public abstract class VTSEventConfig : VTSPacketTemplate;
+public abstract class VTSEventConfig : VTSPacketData;

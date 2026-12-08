@@ -27,7 +27,7 @@ public sealed class VTSHotkeyTriggerResponse : VTSResponse<VTSHotkeyTriggerRespo
     public static VTSHotkeyTriggerResponse Rent(VTSPool pool) => pool.Rent<VTSHotkeyTriggerResponse>();
 }
 
-public sealed class VTSHotkeyTriggerResponseData : VTSResponseData
+public sealed class VTSHotkeyTriggerResponseData : VTSPacketData
 {
     [JsonPropertyName("hotkeyID")] public string? HotkeyID { get; set; }
 

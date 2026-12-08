@@ -7,9 +7,9 @@ public enum ErrorID
 {
     // Plugin errors
     /// <summary>
-    /// Happens when received packet is missing a data field, while it was expected.
+    /// Happens when a built-in or custom serialization handler throws an exception.
     /// </summary>
-    //DataMissing = -6,
+    SerializationException = -6,
     /// <summary>
     /// Happens when received packet was in an invalid format, or for any other reason wasn't able to be deserialized.
     /// </summary>

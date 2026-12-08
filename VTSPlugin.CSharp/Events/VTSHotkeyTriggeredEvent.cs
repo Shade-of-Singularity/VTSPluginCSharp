@@ -3,7 +3,7 @@
 namespace VTSPlugin.Events;
 
 public sealed class VTSHotkeyTriggeredEvent : VTSResponse<VTSHotkeyTriggeredEventData>;
-public sealed class VTSHotkeyTriggeredEventData : VTSResponseData
+public sealed class VTSHotkeyTriggeredEventData : VTSPacketData
 {
     [JsonPropertyName("hotkeyID")] public required string? HotkeyID { get; set; }
     [JsonPropertyName("hotkeyName")] public required string? HotkeyName { get; set; }

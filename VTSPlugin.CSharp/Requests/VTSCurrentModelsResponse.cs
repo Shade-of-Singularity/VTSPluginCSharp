@@ -1,34 +1,10 @@
-﻿using System.Runtime.CompilerServices;
-using System.Text.Json.Serialization;
-using VTSPlugin;
+﻿using System.Text.Json.Serialization;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin.Requests;
 
 [VTSJsonConstructibleWith(nameof(JsonConstruct))]
-public sealed class VTSCurrentModelResponse : VTSResponse<VTSCurrentModelsResponseData>
-{
-    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
-    static object JsonConstruct() => Rent();
-
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <inheritdoc cref="Rent(VTSPool)"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSCurrentModelResponse Rent() => Rent(VTSPool.Global);
-
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <remarks>
-    /// Rented members require extra care.
-    /// See <see cref="VTSRequestManagerExtensions"/> for implementation examples.
-    /// </remarks>
-    public static VTSCurrentModelResponse Rent(VTSPool pool) => pool.Rent<VTSCurrentModelResponse>();
-}
-
-public sealed class VTSCurrentModelsResponseData : VTSResponseData
+public sealed class VTSCurrentModelsResponse : VTSPacketData
 {
     [JsonPropertyName("modelLoaded")] public bool ModelLoaded { get; set; }
     [JsonPropertyName("modelName")] public string? ModelName { get; set; }
@@ -45,9 +21,9 @@ public sealed class VTSCurrentModelsResponseData : VTSResponseData
     [JsonPropertyName("textureResolution")] public int TextureResolution { get; set; }
     [JsonPropertyName("modelPosition")] public Position ModelPosition { get; set; }
 
+    /// <inheritdoc/>
     public override void Reset()
     {
-        base.Reset();
         ModelLoaded = default;
         ModelID = default;
         VTSModelName = default;
@@ -63,43 +39,16 @@ public sealed class VTSCurrentModelsResponseData : VTSResponseData
         ModelPosition = default;
     }
 
-    //public override StringBuilder ToString(StringBuilder b, string prefix = "")
-    //{
-    //    AppendLine(b, prefix, ModelLoaded);
-    //    AppendLine(b, prefix, ModelName);
-    //    AppendLine(b, prefix, ModelID);
-    //    AppendLine(b, prefix, VTSModelName);
-    //    AppendLine(b, prefix, VTSModelIconName);
-    //    AppendLine(b, prefix, Live2DModelName);
-    //    AppendLine(b, prefix, ModelLoadTime);
-    //    AppendLine(b, prefix, TimeSinceModelLoaded);
-    //    AppendLine(b, prefix, NumberOfLive2DParameters);
-    //    AppendLine(b, prefix, NumberOfLive2DArtmeshes);
-    //    AppendLine(b, prefix, HasPhysicsFile);
-    //    AppendLine(b, prefix, NumberOfTextures);
-    //    AppendLine(b, prefix, TextureResolution);
-    //    AppendData(b, prefix, ModelPosition);
-    //    return base.ToString(b, prefix);
-    //}
+    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
+    static object JsonConstruct() => VTSPool.Rent<VTSAvailableModelsResponse>();
 
-    public readonly struct Position
+    public struct Position
     {
-        [JsonPropertyName("positionX")] public float PositionX { get; init; }
-        [JsonPropertyName("positionY")] public float PositionY { get; init; }
-        [JsonPropertyName("rotation")] public float Rotation { get; init; }
-        [JsonPropertyName("size")] public float Size { get; init; }
+        [JsonPropertyName("positionX")] public float PositionX { get; set; }
+        [JsonPropertyName("positionY")] public float PositionY { get; set; }
+        [JsonPropertyName("rotation")] public float Rotation { get; set; }
+        [JsonPropertyName("size")] public float Size { get; set; }
 
-        public override string ToString() => this.ToLoggingString();
-        //public override string? ToString() => ToString(VTSHelpers.DefaultPrefix);
-        //public string? ToString(string prefix) => ToString(b: new(), prefix).ToString();
-        //public static StringBuilder ToString(Position pos, StringBuilder b, string prefix = VTSHelpers.DefaultPrefix) => pos.ToString(b, prefix);
-        //public StringBuilder ToString(StringBuilder b, string prefix = VTSHelpers.DefaultPrefix)
-        //{
-        //    VTSHelpers.AppendLine(b, prefix, PositionX);
-        //    VTSHelpers.AppendLine(b, prefix, PositionY);
-        //    VTSHelpers.AppendLine(b, prefix, Rotation);
-        //    VTSHelpers.Append(b, prefix, Size);
-        //    return b;
-        //}
+        public override readonly string ToString() => this.ToLoggingString();
     }
 }

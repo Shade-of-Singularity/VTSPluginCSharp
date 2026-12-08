@@ -3,7 +3,7 @@
 namespace VTSPlugin.Events;
 
 public sealed class VTSModelLoadedEvent : VTSResponse<VTSModelLoadedEventData>;
-public sealed class VTSModelLoadedEventData : VTSResponseData
+public sealed class VTSModelLoadedEventData : VTSPacketData
 {
     [JsonPropertyName("modelLoaded")] public required bool ModelLoaded { get; set; }
     [JsonPropertyName("modelName")] public required string? ModelName { get; set; }

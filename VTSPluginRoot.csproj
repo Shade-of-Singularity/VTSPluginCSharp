@@ -12,6 +12,7 @@
     <Compile Remove="VTSPlugin.GodotEditor\**" />
     <Compile Remove="VTSPlugin.Godot\**" />
     <Compile Remove="VTSPlugin.Playground\**" />
+    <Compile Remove="VTSPlugin.SourceGen\**" />
     <Compile Remove="VTSPlugin.Unity\**" />
     <Compile Remove="VTSPlugin.UnityEditor\**" />
     <Compile Remove="VTSPlugin.UniTask\**" />
@@ -23,6 +24,7 @@
     <EmbeddedResource Remove="VTSPlugin.GodotEditor\**" />
     <EmbeddedResource Remove="VTSPlugin.Godot\**" />
     <EmbeddedResource Remove="VTSPlugin.Playground\**" />
+    <EmbeddedResource Remove="VTSPlugin.SourceGen\**" />
     <EmbeddedResource Remove="VTSPlugin.Unity\**" />
     <EmbeddedResource Remove="VTSPlugin.UnityEditor\**" />
     <EmbeddedResource Remove="VTSPlugin.UniTask\**" />
@@ -34,6 +36,7 @@
     <None Remove="VTSPlugin.GodotEditor\**" />
     <None Remove="VTSPlugin.Godot\**" />
     <None Remove="VTSPlugin.Playground\**" />
+    <None Remove="VTSPlugin.SourceGen\**" />
     <None Remove="VTSPlugin.Unity\**" />
     <None Remove="VTSPlugin.UnityEditor\**" />
     <None Remove="VTSPlugin.UniTask\**" />

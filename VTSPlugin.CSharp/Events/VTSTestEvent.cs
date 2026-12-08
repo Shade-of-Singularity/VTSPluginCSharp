@@ -3,7 +3,7 @@
 namespace VTSPlugin.Events;
 
 public sealed class VTSTestEvent : VTSResponse<VTSTestEventData>;
-public sealed class VTSTestEventData : VTSResponseData
+public sealed class VTSTestEventData : VTSPacketData
 {
     [JsonPropertyName("yourTestMessage")] public required string? YourTestMessage { get; set; }
     [JsonPropertyName("counter")] public required int Counter { get; set; }

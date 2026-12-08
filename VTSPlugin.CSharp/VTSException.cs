@@ -1,6 +1,4 @@
-﻿using System.Runtime.Serialization;
-
-namespace VTSPlugin;
+﻿namespace VTSPlugin;
 
 /// <summary>
 /// Base exception class for all <see cref="VTSPlugin"/> exceptions.
@@ -31,10 +29,4 @@ public class VTSException : Exception
     /// <paramref name="message"/> and a reference to the <paramref name="innerException"/> that is the cause of this exception.
     /// <inheritdoc/>
     public VTSException(string message, Exception innerException) : base(message, innerException) { }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="VTSException"/> class with serialized data.
-    /// </summary>
-    /// <inheritdoc/>
-    protected VTSException(SerializationInfo info, StreamingContext context) : base(info, context) { }
 }

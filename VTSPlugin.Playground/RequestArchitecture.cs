@@ -14,14 +14,14 @@ public readonly struct PooledArray<T>(ArrayPool<T> pool, T[] array, int count) :
 
 public interface IVTSRequestSender
 {
-    ErrorID Send(VTSPacketTemplate packet, IVTSResultHandler handler);
+    ErrorID Send(VTSPacketData packet, IVTSResultHandler handler);
 }
 
 public abstract class AbstractVTSRequestProcessor : IVTSRequestSender
 {
     /// <param name="utf8json">VTubeStudio's raw packet, usually in UTF8 Json format.</param>
     public abstract void Handle(ref readonly PooledArray<byte> utf8json);
-    public abstract ErrorID Send(VTSPacketTemplate packet, IVTSResultHandler handler);
+    public abstract ErrorID Send(VTSPacketData packet, IVTSResultHandler handler);
 }
 
 public sealed class VTSRequestProcessor : AbstractVTSRequestProcessor
@@ -29,7 +29,7 @@ public sealed class VTSRequestProcessor : AbstractVTSRequestProcessor
     readonly ConcurrentDictionary<ulong, IVTSResultHandler> Handlers = new();
     ulong NextRequestID;
 
-    public override bool TrySend(VTSPacketTemplate packet, IVTSResultHandler handler)
+    public override bool TrySend(VTSPacketData packet, IVTSResultHandler handler)
     {
         const int Repeats = 100000;
         for (int i = 0; i < Repeats; i++)

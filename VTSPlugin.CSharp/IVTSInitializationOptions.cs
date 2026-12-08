@@ -12,7 +12,7 @@ namespace VTSPlugin;
 /// </remarks>
 public interface IVTSInitializationOptions
 #if WPF
-	: IVTSPoolable, IVTSFreezable, INotifyPropertyChanged
+	: Pooling.IVTSPoolable, IVTSFreezable, INotifyPropertyChanged
 #else
 	: IVTSPoolable, IVTSFreezable
 #endif

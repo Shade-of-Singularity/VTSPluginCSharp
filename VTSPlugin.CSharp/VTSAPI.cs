@@ -2,7 +2,6 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
@@ -110,21 +109,17 @@ public static class VTSAPI
         get => Encoding.UTF8;
     }
     /// <summary>
-    /// Which pool to use for constructing/renting/returning VTS Packets.
-    /// </summary>
-    /// <remarks>
-    /// In some cases, you can replace it with a custom pool, using fields with <see cref="ThreadStaticAttribute"/>s.
-    /// It will resolve contengency, if there is any, but will increase workload on <see cref="GC"/>.
-    /// </remarks>
-    public static VTSPool PacketPool { get; set; } = VTSPool.Global;
-    /// <summary>
     /// Options to use for JSON serialization in <see cref="JsonSerializer"/>.
     /// </summary>
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
+#if DEBUG
         WriteIndented = true,
+#else
+        WriteIndented = false,
+#endif
         AllowTrailingCommas = true,
-        TypeInfoResolver = VTSJsonTypeInfoResolver.Instance,
+        TypeInfoResolver = VTSPoolableJsonTypeInfoResolver.Instance,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip,
         PreferredObjectCreationHandling = JsonObjectCreationHandling.Populate,
         UnknownTypeHandling = JsonUnknownTypeHandling.JsonElement,
@@ -134,9 +129,12 @@ public static class VTSAPI
     /// </summary>
     public static readonly JsonSerializerOptions JsonLoggingOptions = new()
     {
+#if DEBUG
         WriteIndented = true,
+#else
+        WriteIndented = false,
+#endif
         AllowTrailingCommas = true,
-        TypeInfoResolver = VTSJsonTypeInfoResolver.Instance,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip,
         PreferredObjectCreationHandling = JsonObjectCreationHandling.Populate,
         UnknownTypeHandling = JsonUnknownTypeHandling.JsonElement,

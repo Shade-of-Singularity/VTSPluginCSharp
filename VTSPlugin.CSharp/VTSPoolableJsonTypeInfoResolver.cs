@@ -1,43 +1,41 @@
 ﻿using System.Reflection;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
-using VTSPlugin;
+using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
 /// <summary>
-/// Implementation extending <see cref="DefaultJsonTypeInfoResolver"/>,
-/// to skip any fields marked with <see langword="required"/> keyword.
+/// Implementation that will use object instances pooled from <see cref="VTSPool"/> for any object with <see cref="VTSJsonConstructibleWithAttribute"/>.
 /// </summary>
-/// <remarks>
-/// Provided, as for manual packet construction, the <see langword="required"/> keyword is quite useful.
-/// But it should be skipped during deserialization, because it throws <see cref="JsonException"/> if VTS returns an API error message.
-/// </remarks>
-public sealed class VTSJsonTypeInfoResolver : DefaultJsonTypeInfoResolver
+public sealed class VTSPoolableJsonTypeInfoResolver : DefaultJsonTypeInfoResolver
 {
     /// <summary>
     /// Static instance to use in all serializers.
     /// </summary>
-    public static readonly VTSJsonTypeInfoResolver Instance = new();
+    public static readonly VTSPoolableJsonTypeInfoResolver Instance = new();
+
+    /// <summary>
+    /// .ctor is private because <see cref="Instance"/> should always be used instead.
+    /// </summary>
+    private VTSPoolableJsonTypeInfoResolver() { }
 
     /// <inheritdoc/>
     public override JsonTypeInfo GetTypeInfo(Type type, JsonSerializerOptions options)
     {
         JsonTypeInfo info = base.GetTypeInfo(type, options);
-        foreach (JsonPropertyInfo property in info.Properties)
-        {
-            // Skip only if there is no JsonRequiredAttribute defined.
-            if (!property.PropertyType.IsDefined(typeof(JsonRequiredAttribute), false))
-                property.IsRequired = false;
-        }
         if (type.IsDefined(typeof(VTSJsonConstructibleWithAttribute), false))
         {
             try
             {
-                var attribute = type.GetCustomAttribute<VTSJsonConstructibleWithAttribute>(inherit: false);
+                var attribute = type.GetCustomAttribute<VTSJsonConstructibleWithAttribute>(inherit: false)!;
                 var method = type.GetMethod(attribute.MethodName, VTSJsonConstructibleWithAttribute.MethodBindingFlags);
-                if (method.ReturnType != typeof(object))
+                if (method is null)
+                {
+                    if (IVTSLogger.Default.ShouldLogError())
+                        IVTSLogger.Default.LogError($"Type {type.Name} has {nameof(VTSJsonConstructibleWithAttribute)}, but no method can be found!");
+                }
+                else if (method.ReturnType != typeof(object))
                 {
                     if (IVTSLogger.Default.ShouldLogError())
                         IVTSLogger.Default.LogError($"JSON constructor method '{method.Name}' should have 'object' as its return value!");
@@ -54,12 +52,16 @@ public sealed class VTSJsonTypeInfoResolver : DefaultJsonTypeInfoResolver
                 }
                 else
                 {
+#if NET5_0_OR_GREATER
+                    info.CreateObject = method.CreateDelegate<Func<object>>();
+#else
                     info.CreateObject = (Func<object>)method.CreateDelegate(typeof(Func<object>));
+#endif
                 }
             }
             catch (Exception ex)
             {
-                IVTSLogger.Default.LogException(ex, $"[{nameof(VTSJsonTypeInfoResolver)}]");
+                IVTSLogger.Default.LogException(ex, $"[{nameof(VTSPoolableJsonTypeInfoResolver)}]");
             }
         }
         return info;

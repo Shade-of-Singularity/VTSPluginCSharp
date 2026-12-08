@@ -20,7 +20,7 @@ public static class VTSRequestManagerExtensions
         /// </remarks>
         /// <seealso cref="Timeout.InfiniteTimeSpan"/>
         public UniTask<RequestResult<T>> Request<T>(VTSRequestTemplate request)
-            where T : VTSResponseData
+            where T : VTSPacketData
         {
             return manager.Request<T>(request, Timeout.InfiniteTimeSpan);
         }
@@ -43,7 +43,7 @@ public static class VTSRequestManagerExtensions
         /// </summary>
         /// <inheritdoc cref="RequestAPIState(IVTSRequestManager, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAPIStateResponseData>> RequestAPIState()
+        public UniTask<RequestResult<VTSAPIStateResponse>> RequestAPIState()
         {
             return RequestAPIState(manager, Timeout.InfiniteTimeSpan);
         }
@@ -60,11 +60,11 @@ public static class VTSRequestManagerExtensions
         /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#api-details"/>
         /// </remarks>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
-        public UniTask<RequestResult<VTSAPIStateResponseData>> RequestAPIState(TimeSpan timeout)
+        public UniTask<RequestResult<VTSAPIStateResponse>> RequestAPIState(TimeSpan timeout)
         {
             var request = VTSAPIStateRequest.Rent();
-            var task = manager.Request<VTSAPIStateResponseData>(request, timeout);
-            VTSPool.Global.Return(request);
+            var task = manager.Request<VTSAPIStateResponse>(request, timeout);
+            VTSPool.Return(request);
             return task;
         }
 
@@ -86,7 +86,7 @@ public static class VTSRequestManagerExtensions
         /// </summary>
         /// <inheritdoc cref="RequestAuthentication(IVTSRequestManager, IVTSPlugin, IVTSTokenStorage, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationResponseData>> RequestAuthentication
+        public UniTask<RequestResult<VTSAuthenticationResponse>> RequestAuthentication
             (IVTSPlugin plugin, IVTSTokenStorage storage)
         {
             return RequestAuthentication(manager, plugin.Name, plugin.Developer, storage.GetToken(plugin));
@@ -104,7 +104,7 @@ public static class VTSRequestManagerExtensions
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
         /// <inheritdoc cref="RequestAuthentication(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationResponseData>> RequestAuthentication
+        public UniTask<RequestResult<VTSAuthenticationResponse>> RequestAuthentication
             (IVTSPlugin plugin, IVTSTokenStorage storage, TimeSpan timeout)
         {
             return RequestAuthentication(manager, plugin.Name, plugin.Developer, storage.GetToken(plugin), timeout);
@@ -120,7 +120,7 @@ public static class VTSRequestManagerExtensions
         /// </summary>
         /// <inheritdoc cref="RequestAuthentication(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationResponseData>> RequestAuthentication
+        public UniTask<RequestResult<VTSAuthenticationResponse>> RequestAuthentication
             (string? pluginName, string? pluginDeveloper, string? token)
         {
             return RequestAuthentication(manager, pluginName, pluginDeveloper, token, Timeout.InfiniteTimeSpan);
@@ -141,7 +141,7 @@ public static class VTSRequestManagerExtensions
         /// <param name="pluginDeveloper">Developer(s), who created this plugin.</param>
         /// <param name="token">Authentication token for authenticating previous sessions.</param>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
-        public UniTask<RequestResult<VTSAuthenticationResponseData>> RequestAuthentication
+        public UniTask<RequestResult<VTSAuthenticationResponse>> RequestAuthentication
             (string? pluginName, string? pluginDeveloper, string? token, TimeSpan timeout)
         {
             pluginName ??= IVTSPlugin.DefaultName;
@@ -151,8 +151,8 @@ public static class VTSRequestManagerExtensions
             request.Data.PluginName = pluginName;
             request.Data.PluginDeveloper = pluginDeveloper;
             request.Data.AuthenticationToken = token;
-            var task = manager.Request<VTSAuthenticationResponseData>(request, timeout);
-            VTSPool.Global.Return(request);
+            var task = manager.Request<VTSAuthenticationResponse>(request, timeout);
+            VTSPool.Return(request);
             return task;
         }
 
@@ -175,7 +175,7 @@ public static class VTSRequestManagerExtensions
         /// </summary>
         /// <inheritdoc cref="RequestAuthenticationToken(IVTSRequestManager, IVTSPlugin, IVTSTokenStorage, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationTokenResponseData>> RequestAuthenticationToken
+        public UniTask<RequestResult<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
             (IVTSPlugin plugin, IVTSTokenStorage storage)
         {
             return RequestAuthenticationToken(manager, plugin, storage, Timeout.InfiniteTimeSpan);
@@ -193,7 +193,7 @@ public static class VTSRequestManagerExtensions
         /// <param name="plugin">Plugin into to use in authentication.</param>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
         /// <inheritdoc cref="RequestAuthenticationToken(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
-        public async UniTask<RequestResult<VTSAuthenticationTokenResponseData>> RequestAuthenticationToken
+        public async UniTask<RequestResult<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
             (IVTSPlugin plugin, IVTSTokenStorage storage, TimeSpan timeout)
         {
             var result = await RequestAuthenticationToken(manager, plugin.Name, plugin.Developer, plugin.Icon, timeout);
@@ -212,7 +212,7 @@ public static class VTSRequestManagerExtensions
         /// </summary>
         /// <inheritdoc cref="RequestAuthenticationToken(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationTokenResponseData>> RequestAuthenticationToken
+        public UniTask<RequestResult<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
             (string? pluginName, string? pluginDeveloper, string? pluginBase64Icon)
         {
             return RequestAuthenticationToken(manager, pluginName, pluginDeveloper, pluginBase64Icon, Timeout.InfiniteTimeSpan);
@@ -233,7 +233,7 @@ public static class VTSRequestManagerExtensions
         /// <param name="pluginDeveloper">Developer(s), who created this plugin.</param>
         /// <param name="pluginBase64Icon">Icon, encoded as Base64.</param>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
-        public UniTask<RequestResult<VTSAuthenticationTokenResponseData>> RequestAuthenticationToken
+        public UniTask<RequestResult<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
             (string? pluginName, string? pluginDeveloper, string? pluginBase64Icon, TimeSpan timeout)
         {
             pluginName ??= IVTSPlugin.DefaultName;
@@ -244,8 +244,8 @@ public static class VTSRequestManagerExtensions
             request.Data.PluginName = pluginName;
             request.Data.PluginDeveloper = pluginDeveloper;
             request.Data.PluginIcon = pluginBase64Icon;
-            var task = manager.Request<VTSAuthenticationTokenResponseData>(request, timeout);
-            VTSPool.Global.Return(request);
+            var task = manager.Request<VTSAuthenticationTokenResponse>(request, timeout);
+            VTSPool.Return(request);
             return task;
         }
 
@@ -267,7 +267,7 @@ public static class VTSRequestManagerExtensions
         /// </summary>
         /// <inheritdoc cref="RequestAvailableModels(IVTSRequestManager, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAvailableModelsResponseData>> RequestAvailableModels()
+        public UniTask<RequestResult<VTSAvailableModelsResponse>> RequestAvailableModels()
         {
             return RequestAvailableModels(manager, Timeout.InfiniteTimeSpan);
         }
@@ -284,11 +284,11 @@ public static class VTSRequestManagerExtensions
         /// API guide: https://github.com/DenchiSoft/VTubeStudio#getting-a-list-of-available-vts-models
         /// </remarks>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
-        public UniTask<RequestResult<VTSAvailableModelsResponseData>> RequestAvailableModels(TimeSpan timeout)
+        public UniTask<RequestResult<VTSAvailableModelsResponse>> RequestAvailableModels(TimeSpan timeout)
         {
             var request = VTSAvailableModelsRequest.Rent();
-            var task = manager.Request<VTSAvailableModelsResponseData>(request, timeout);
-            VTSPool.Global.Return(request);
+            var task = manager.Request<VTSAvailableModelsResponse>(request, timeout);
+            VTSPool.Return(request);
             return task;
         }
     }

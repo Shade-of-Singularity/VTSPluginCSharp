@@ -33,5 +33,5 @@ public interface IVTSRequestManager
     /// <see cref="RequestResult{T}.FromFailed(ErrorID, ReadOnlyMemory{byte})"/> otherwise.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/></exception>
-    UniTask<RequestResult<T>> Request<T>(VTSRequestTemplate request, TimeSpan timeout) where T : VTSResponseData;
+    UniTask<RequestResult<T>> Request<T>(VTSRequestTemplate request, TimeSpan timeout) where T : VTSPacketData;
 }

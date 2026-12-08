@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin.Requests;
@@ -8,44 +7,16 @@ namespace VTSPlugin.Requests;
 /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#authentication"/>
 /// </remarks>
 [VTSJsonConstructibleWith(nameof(JsonConstruct))]
-public sealed class VTSAuthenticationTokenResponse : VTSResponse<VTSAuthenticationTokenResponseData>
-{
-    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
-    static object JsonConstruct() => Rent();
-
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <inheritdoc cref="Rent(VTSPool)"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSAuthenticationTokenResponse Rent() => Rent(VTSPool.Global);
-
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <remarks>
-    /// Rented members require extra care.
-    /// See <see cref="VTSRequestManagerExtensions"/> for implementation examples.
-    /// </remarks>
-    public static VTSAuthenticationTokenResponse Rent(VTSPool pool) => pool.Rent<VTSAuthenticationTokenResponse>();
-}
-
-/// <remarks>
-/// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#authentication"/>
-/// </remarks>
-public sealed class VTSAuthenticationTokenResponseData : VTSResponseData
+public sealed class VTSAuthenticationTokenResponse : VTSPacketData
 {
     [JsonPropertyName("authenticationToken")] public string? AuthenticationToken { get; set; }
 
+    /// <inheritdoc/>
     public override void Reset()
     {
-        base.Reset();
         AuthenticationToken = default;
     }
 
-    //public override StringBuilder ToString(StringBuilder b, string prefix = DefaultPrefix)
-    //{
-    //    AppendLine(b, prefix, AuthenticationToken);
-    //    return base.ToString(b, prefix);
-    //}
+    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
+    static object JsonConstruct() => VTSPool.Rent<VTSAuthenticationTokenResponse>();
 }

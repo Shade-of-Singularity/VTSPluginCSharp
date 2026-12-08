@@ -36,7 +36,7 @@ public interface IOldVTSPacketSerializer : IHasVTSLogger
     /// Both this value and <see cref="EnablePrecompute"/> should be <see langword="true"/> for the precompute to happen.
     /// </param>
     /// <returns>Packet, serialized as JSON.</returns>
-    string Serialize<T>(T instance, bool allowPrecompute = true) where T : VTSPacketTemplate;
+    string Serialize<T>(T instance, bool allowPrecompute = true) where T : VTSPacketData;
     /// <summary>
     /// Deserializes <paramref name="utf8json"/> packet data as <typeparamref name="T"/>.
     /// </summary>
@@ -48,5 +48,5 @@ public interface IOldVTSPacketSerializer : IHasVTSLogger
     /// <returns>
     /// <typeparamref name="T"/>, deserialized from provided <paramref name="utf8json"/> JSON data.
     /// </returns>
-    T Deserialize<T>(ReadOnlySpan<byte> utf8json) where T : VTSPacketTemplate;
+    T Deserialize<T>(ReadOnlySpan<byte> utf8json) where T : VTSPacketData;
 }

@@ -361,155 +361,7 @@ internal interface IVTSPacketProcessor
     void Handle(IMemoryOwner<byte> packet);
 }
 
-internal readonly struct MemoryErrorMessage(string? message, ReadOnlyMemory<byte> utf8)
-{
-    private readonly string? message = message;
-    private readonly ReadOnlyMemory<byte> utf8 = utf8;
-    public readonly override string ToString() => message ?? Encoding.UTF8.GetString(utf8.Span);
-    public static implicit operator MemoryErrorMessage(ReadOnlyMemory<byte> utf8) => new(default, utf8);
-    public static implicit operator MemoryErrorMessage(string message) => new(message, ReadOnlyMemory<byte>.Empty);
-    public static implicit operator ErrorMessage(MemoryErrorMessage m) => new(m.message, m.utf8.Span);
-}
 
-internal interface IVTSResultHandler : IVTSPoolable
-{
-    /// <summary>
-    /// Provides handler with information about a specific packet, and describes its location in memory.
-    /// </summary>
-    /// <param name="packet">Memory describing the entire packet.</param>
-    /// <param name="jsonData">Memory covering UTF8 encoded Data field of a packet, if any.</param>
-    void SetPacket(IMemoryOwner<byte> packet, ReadOnlyMemory<byte> jsonData);
-    /// <summary>
-    /// Deserializes packet data, previously provided with <see cref="SetPacket(IMemoryOwner{byte}, ReadOnlyMemory{byte})"/>.
-    /// </summary>
-    /// <exception cref="Exception">
-    /// Any exception thrown by <see cref="Utf8JsonReader"/> exceptions in <see cref="Deserializer"/>.
-    /// </exception>
-    void Deserialize();
-    /// <remarks>
-    /// Standardized, so exceptions in <see cref="Deserialize"/> can be reported by a caller as <see cref="ErrorID.DeserializationException"/>.
-    /// </remarks>
-    void SetError(ErrorID errorID, MemoryErrorMessage errorMessage);
-    /// <summary>
-    /// Sets result to a default result.
-    /// </summary>
-    void SetSuccess();
-    /// <summary>
-    /// Fires success/error callbacks based on inputs.
-    /// </summary>
-    /// <remarks>
-    /// Returns instance to <see cref="VTSPool.Global"/> immediately after a call.
-    /// </remarks>
-    void InvokeAndReturn();
-}
-
-internal delegate TData VTSDataDeserializer<TData>(ReadOnlyMemory<byte> utf8json);
-internal delegate void VTSErrorResultEventHandler<TState>(TState state, ErrorID errorID, ErrorMessage message);
-internal delegate void VTSSuccessResultEventHandler<TState, TData>(TState state, bool hasData, scoped ref readonly TData data);
-internal sealed class VTSResultHandler<TState, TData> : IVTSResultHandler where TData : struct
-{
-    public VTSDataDeserializer<TData>? Deserializer { get; set; }
-    public VTSErrorResultEventHandler<TState>? OnError { get; set; }
-    public VTSSuccessResultEventHandler<TState, TData>? OnSuccess { get; set; }
-    public TState? State { get; set; }
-
-    // Deserialization:
-    private TData Data;
-    private bool HasData;
-    private ErrorID ErrorID;
-    private MemoryErrorMessage ErrorMessage;
-    private IMemoryOwner<byte>? Packet;
-    private ReadOnlyMemory<byte> JsonData;
-
-    public void SetPacket(IMemoryOwner<byte> packet, ReadOnlyMemory<byte> jsonData)
-    {
-        if (packet is null)
-            throw new ArgumentNullException(nameof(packet));
-
-        Packet = packet;
-        JsonData = jsonData;
-    }
-
-    public void Deserialize()
-    {
-        if (Deserializer is null)
-            throw new ArgumentNullException(nameof(Deserializer));
-
-        var data = JsonData;
-        if (data.IsEmpty)
-        {
-            SetSuccess();
-            return;
-        }
-
-        // Errors here have to be handled by the caller (usually IVTSPacketProcessor).
-        // This is because IVTSProcessor will also have a logger attached to it.
-        SetSuccess(Deserializer(data));
-    }
-
-    public void SetError(ErrorID errorID, MemoryErrorMessage errorMessage)
-    {
-        Data = default;
-        HasData = false;
-        ErrorID = errorID;
-        ErrorMessage = errorMessage;
-    }
-
-    public void SetSuccess()
-    {
-        Data = default;
-        HasData = false;
-        ErrorID = ErrorID.None;
-        ErrorMessage = default;
-    }
-
-    public void SetSuccess(TData data)
-    {
-        Data = data;
-        HasData = true;
-        ErrorID = ErrorID.None;
-        ErrorMessage = default;
-    }
-
-    public void InvokeAndReturn()
-    {
-        if (Packet is null)
-            throw new InvalidOperationException($"Result handler ({GetType().Name}) doesn't contain a packet!");
-
-        var onSuccess = OnSuccess;
-        var onError = OnError;
-        var data = Data;
-        var hasData = HasData;
-        var errorID = ErrorID;
-        var errorMessage = ErrorMessage;
-        var state = State ?? throw new InvalidOperationException($"{nameof(State)} was not provided!");
-        VTSPool.Global.Return(this); // Returns and resets before any exceptions can be thrown.
-
-        if (errorID == ErrorID.None)
-        {
-            onSuccess?.Invoke(state, hasData, in data);
-        }
-        else
-        {
-            onError?.Invoke(state, errorID, errorMessage);
-        }
-    }
-
-    public void Reset()
-    {
-        Deserializer = null;
-        OnSuccess = null;
-        OnError = null;
-        Data = default;
-        HasData = default;
-        State = default;
-        ErrorID = ErrorID.None;
-        ErrorMessage = default;
-        Packet?.Dispose();
-        Packet = default;
-        JsonData = default;
-    }
-}
 
 public sealed class VTSExampleRequest : IVTSPoolable
 {
@@ -522,7 +374,7 @@ public sealed class VTSExampleRequest : IVTSPoolable
     }
 }
 
-internal readonly struct VTSStackExampleResponse
+internal readonly struct VTSStackExampleResponse : IDisposable
 {
     [JsonPropertyName(VTSExampleResponse.JsonPropertyNames.Flag)] public bool Flag { get; init; }
     [JsonPropertyName(VTSExampleResponse.JsonPropertyNames.Float)] public float Float { get; init; }
@@ -556,7 +408,7 @@ internal readonly struct VTSStackExampleResponse
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public VTSExampleResponse Rent() => CopyTo(VTSPool.Global.Rent<VTSExampleResponse>());
+    public VTSExampleResponse Rent() => CopyTo(VTSPool.Rent<VTSExampleResponse>());
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VTSExampleResponse Preserve() => CopyTo(new());
@@ -567,6 +419,8 @@ internal readonly struct VTSStackExampleResponse
         data.String = String;
         return data;
     }
+
+    public void Reset() { }
 }
 
 internal sealed class VTSExampleResponse : IVTSPoolable
@@ -669,23 +523,35 @@ internal static class Compose
                     IVTSLogger.Default.LogInfo($"String: {data.String}");
                 }
             },
-            static (state, id, message) => IVTSLogger.Default.LogError($"State: {state}. ErrorID #{id}: {message.ToString()}"));
+            static (state, id, message) => IVTSLogger.Default.LogError($"State: {state}. ErrorID #{id}: {message.ToString()}"),
+            Timeout.InfiniteTimeSpan);
+    }
+
+    public static UniTask<RequestResult<VTSStackExampleResponse>> ExampleRequest(string identifier, TimeSpan timeout)
+    {
+        var handler = VTSUniTaskAutoResetResultHandler<VTSStackExampleResponse>.Create();
+        ExampleRequest(identifier, handler, timeout)
     }
 
     public static void ExampleRequest<TState>(
         TState state, string identifier,
-        VTSSuccessResultEventHandler<TState, VTSStackExampleResponse>? onSuccess,
-        VTSErrorResultEventHandler<TState> onError)
+        VTSStatefulSuccessResultEventHandler<TState, VTSStackExampleResponse>? onSuccess,
+        VTSStatefulErrorResultEventHandler<TState> onError, TimeSpan timeout)
     {
-        var handler = VTSPool.Global.Rent<VTSResultHandler<TState, VTSStackExampleResponse>>();
-        handler.Deserializer = static (memory) => new(memory.Span);
+        var handler = VTSPool.Rent<VTSResultHandler<TState, VTSStackExampleResponse>>();
+        handler.Deserializer = static (memory, ref result) => result = new(memory.Span);
         handler.OnSuccess = onSuccess;
         handler.OnError = onError;
         handler.State = state;
 
-        var data = VTSPool.Global.Rent<VTSExampleRequest>();
+        ExampleRequest(identifier, handler, timeout);
+    }
+
+    public static void ExampleRequest(string identifier, IVTSResultHandler handler, TimeSpan timeout)
+    {
+        var data = VTSPool.Rent<VTSExampleRequest>();
         data.Identifier = identifier;
-        Processor.Send(data, handler, Timeout.InfiniteTimeSpan);
+        Processor.Send("ExampleMessage", data, handler, timeout);
 
         // TODO: Store in processor itself.
         ResultHandler = handler;

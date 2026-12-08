@@ -1,87 +1,93 @@
 ﻿using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin.Requests;
 
+//[VTSGenerateJsonPropertyNames(typeof(VTSAPIStateResponse))]
+public readonly partial struct VTSStructAPIStateResponse : IVTSPreservable<VTSAPIStateResponse>, IDisposable
+{
+    [JsonPropertyName(VTSAPIStateResponse.JsonPropertyNames.Active)] public bool Active { get; init; }
+    [JsonPropertyName(VTSAPIStateResponse.JsonPropertyNames.VTubeStudioVersion)] public string? VTubeStudioVersion { get; init; }
+    [JsonPropertyName(VTSAPIStateResponse.JsonPropertyNames.CurrentSessionAuthenticated)] public bool CurrentSessionAuthenticated { get; init; }
+    public VTSStructAPIStateResponse(ReadOnlySpan<byte> utf8json)
+    {
+        if (utf8json.IsEmpty) return;
+
+        Utf8JsonReader reader = new(utf8json);
+        while (reader.Read())
+        {
+            if (reader.TokenType != JsonTokenType.PropertyName)
+                return;
+
+            if (reader.ValueTextEquals(VTSAPIStateResponse.JsonPropertyNames.ActiveBytes.Span))
+            {
+                reader.Read();
+                Active = reader.GetBoolean();
+            }
+            if (reader.ValueTextEquals(VTSAPIStateResponse.JsonPropertyNames.VTubeStudioVersionBytes.Span))
+            {
+                reader.Read();
+                VTubeStudioVersion = reader.GetString();
+            }
+            if (reader.ValueTextEquals(VTSAPIStateResponse.JsonPropertyNames.CurrentSessionAuthenticatedBytes.Span))
+            {
+                reader.Read();
+                CurrentSessionAuthenticated = reader.GetBoolean();
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public VTSAPIStateResponse Rent() => CopyTo(VTSPool.Rent<VTSAPIStateResponse>());
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public VTSAPIStateResponse Preserve() => CopyTo(new());
+    public VTSAPIStateResponse CopyTo(VTSAPIStateResponse value)
+    {
+        value.Active = Active;
+        value.VTubeStudioVersion = VTubeStudioVersion;
+        value.CurrentSessionAuthenticated = CurrentSessionAuthenticated;
+        return value;
+    }
+
+    public void Dispose() { }
+}
+
 /// <summary>
-/// Response packet for <see cref="VTSAPIStateRequest"/>.
 /// Describes a state of a currently connected VTube Studio app.
 /// </summary>
 /// <remarks>
 /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#api-details"/>
 /// </remarks>
+//[VTSGenerateJsonPropertyNames]
 [VTSJsonConstructibleWith(nameof(JsonConstruct))]
-public sealed class VTSAPIStateResponse : VTSResponse<VTSAPIStateResponseData>
+public sealed partial class VTSAPIStateResponse : VTSPacketData
 {
-    /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
-    static object JsonConstruct() => Rent();
+    public bool Active { get; set; }
+    public string? VTubeStudioVersion { get; set; }
+    public bool CurrentSessionAuthenticated { get; set; }
 
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <inheritdoc cref="Rent(VTSPool)"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSAPIStateResponse Rent() => Rent(VTSPool.Global);
-
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <remarks>
-    /// Rented members require extra care.
-    /// See <see cref="VTSRequestManagerExtensions"/> for implementation examples.
-    /// </remarks>
-    public static VTSAPIStateResponse Rent(VTSPool pool) => pool.Rent<VTSAPIStateResponse>();
-}
-
-/// <remarks>
-/// <para>
-/// This class specifically is a data holder for <see cref="VTSAPIStateResponse"/>.
-/// </para>
-/// <para>
-/// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#api-details"/>
-/// </para>
-/// </remarks>
-/// <inheritdoc cref="VTSAPIStateResponse"/>
-[VTSJsonConstructibleWith(nameof(JsonConstruct))]
-public sealed class VTSAPIStateResponseData : VTSResponseData
-{
-    [JsonPropertyName("active")] public bool Active { get; set; }
-    [JsonPropertyName("vTubeStudioVersion")] public string? VTubeStudioVersion { get; set; }
-    [JsonPropertyName("currentSessionAuthenticated")] public bool CurrentSessionAuthenticated { get; set; }
-
+    /// <inheritdoc/>
     public override void Reset()
     {
-        base.Reset();
         Active = default;
         VTubeStudioVersion = default;
         CurrentSessionAuthenticated = default;
     }
 
-    //public override StringBuilder ToString(StringBuilder b, string prefix = DefaultPrefix)
-    //{
-    //    AppendLine(b, prefix, Active);
-    //    AppendLine(b, prefix, VTubeStudioVersion);
-    //    AppendLine(b, prefix, CurrentSessionAuthenticated);
-    //    return base.ToString(b, prefix);
-    //}
-
     /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
-    static object JsonConstruct() => Rent();
+    static object JsonConstruct() => VTSPool.Rent<VTSAuthenticationRequest>();
 
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <inheritdoc cref="Rent(VTSPool)"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSAPIStateResponseData Rent() => Rent(VTSPool.Global);
+    public static class JsonPropertyNames
+    {
+        public const string Active = "active";
+        public const string VTubeStudioVersion = "vTubeStudioVersion";
+        public const string CurrentSessionAuthenticated = "currentSessionAuthenticated";
 
-    /// <summary>
-    /// Rents new packet instance from <see cref="VTSPool.Global"/>.
-    /// </summary>
-    /// <remarks>
-    /// Rented members require extra care.
-    /// See <see cref="VTSRequestManagerExtensions"/> for implementation examples.
-    /// </remarks>
-    public static VTSAPIStateResponseData Rent(VTSPool pool) => pool.Rent<VTSAPIStateResponseData>();
+        public static readonly ReadOnlyMemory<byte> ActiveBytes = VTSAPI.Encoding.GetBytes(Active);
+        public static readonly ReadOnlyMemory<byte> VTubeStudioVersionBytes = VTSAPI.Encoding.GetBytes(VTubeStudioVersion);
+        public static readonly ReadOnlyMemory<byte> CurrentSessionAuthenticatedBytes = VTSAPI.Encoding.GetBytes(CurrentSessionAuthenticated);
+    }
 }
