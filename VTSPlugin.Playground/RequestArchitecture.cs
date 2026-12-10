@@ -1,7 +1,7 @@
 ﻿using System.Buffers;
 using System.Collections.Concurrent;
 using System.Text.Json;
-using VTSPlugin.Packing;
+using VTSPlugin.Parsing;
 
 namespace VTSPlugin.Playground;
 
@@ -14,22 +14,22 @@ public readonly struct PooledArray<T>(ArrayPool<T> pool, T[] array, int count) :
 
 public interface IVTSRequestSender
 {
-    ErrorID Send(VTSPacketData packet, IVTSResultHandler handler);
+    ErrorID Send(VTSPacketData packet, IVTSResponseHandler handler);
 }
 
 public abstract class AbstractVTSRequestProcessor : IVTSRequestSender
 {
     /// <param name="utf8json">VTubeStudio's raw packet, usually in UTF8 Json format.</param>
     public abstract void Handle(ref readonly PooledArray<byte> utf8json);
-    public abstract ErrorID Send(VTSPacketData packet, IVTSResultHandler handler);
+    public abstract ErrorID Send(VTSPacketData packet, IVTSResponseHandler handler);
 }
 
 public sealed class VTSRequestProcessor : AbstractVTSRequestProcessor
 {
-    readonly ConcurrentDictionary<ulong, IVTSResultHandler> Handlers = new();
+    readonly ConcurrentDictionary<ulong, IVTSResponseHandler> Handlers = new();
     ulong NextRequestID;
 
-    public override bool TrySend(VTSPacketData packet, IVTSResultHandler handler)
+    public override bool TrySend(VTSPacketData packet, IVTSResponseHandler handler)
     {
         const int Repeats = 100000;
         for (int i = 0; i < Repeats; i++)
@@ -49,7 +49,7 @@ public sealed class VTSRequestProcessor : AbstractVTSRequestProcessor
         VTSStackResponseHeader response = new(utf8json.Span);
 
         ulong requestID = Base64.ToULong(response.RequestID);
-        if (Handlers.TryRemove(requestID, out IVTSResultHandler? handler))
+        if (Handlers.TryRemove(requestID, out IVTSResponseHandler? handler))
         {
             // Handle request.
             handler.TargetType

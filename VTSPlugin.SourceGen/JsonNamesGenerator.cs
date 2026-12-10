@@ -13,7 +13,7 @@ public sealed partial class JsonPropertyNamesGenerator : IIncrementalGenerator
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var provider = context.SyntaxProvider.ForAttributeWithMetadataName(typeof(VTSGenerateJsonPropertyNames).FullName,
-            predicate: static (node, token) => node is ClassDeclarationSyntax or StructDeclarationSyntax,
+            predicate: static (node, token) => node is ClassDeclarationSyntax,
             transform: static (ctx, token) => new Value(ctx.Attributes, ctx.TargetNode, ctx.TargetSymbol));
         context.RegisterSourceOutput(provider, Generate);
     }

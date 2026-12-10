@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using VTSPlugin.Packing;
+using VTSPlugin.Parsing;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin.Playground.Processing3;
@@ -353,7 +353,7 @@ internal interface IVTSPacketProcessor
     /// <summary>
     /// Sends <paramref name="data"/> using a standard VTS Request packet format.
     /// </summary>
-    void Send<TData>(string messageType, TData data, IVTSResultHandler handler, TimeSpan timeout) where TData : IVTSPoolable;
+    void Send<TData>(string messageType, TData data, IVTSResponseHandler handler, TimeSpan timeout) where TData : IVTSPoolable;
     /// <summary>
     /// Deserializes a UTF8 Json <paramref name="packet"/>, and invokes a request handler associated with it.
     /// </summary>
@@ -504,7 +504,7 @@ internal static class Compose
 {
     static readonly IVTSSocket Socket = default!;
     static readonly IVTSPacketProcessor Processor = default!;
-    static IVTSResultHandler ResultHandler = default!;
+    static IVTSResponseHandler ResultHandler = default!;
 
     public static void Main()
     {
@@ -527,7 +527,7 @@ internal static class Compose
             Timeout.InfiniteTimeSpan);
     }
 
-    public static UniTask<RequestResult<VTSStackExampleResponse>> ExampleRequest(string identifier, TimeSpan timeout)
+    public static UniTask<Response<VTSStackExampleResponse>> ExampleRequest(string identifier, TimeSpan timeout)
     {
         var handler = VTSUniTaskAutoResetResultHandler<VTSStackExampleResponse>.Create();
         ExampleRequest(identifier, handler, timeout)
@@ -547,7 +547,7 @@ internal static class Compose
         ExampleRequest(identifier, handler, timeout);
     }
 
-    public static void ExampleRequest(string identifier, IVTSResultHandler handler, TimeSpan timeout)
+    public static void ExampleRequest(string identifier, IVTSResponseHandler handler, TimeSpan timeout)
     {
         var data = VTSPool.Rent<VTSExampleRequest>();
         data.Identifier = identifier;
@@ -561,7 +561,7 @@ internal static class Compose
     static void HandlePacket(IMemoryOwner<byte> packet)
     {
         VTSMemoryResponseHeader header = new(packet.Memory);
-        IVTSResultHandler handler = GetHandler(Base64.ToULong(header.RequestID.Span));
+        IVTSResponseHandler handler = GetHandler(Base64.ToULong(header.RequestID.Span));
         handler.SetPacket(packet, header.Data);
 
         if (Processor.Singlethreaded)
@@ -570,11 +570,11 @@ internal static class Compose
         }
         else
         {
-            UniTask.Run(static state => DeserializeProcess((IVTSResultHandler)state), handler);
+            UniTask.Run(static state => DeserializeProcess((IVTSResponseHandler)state), handler);
         }
     }
 
-    static void DeserializeProcess(IVTSResultHandler handler)
+    static void DeserializeProcess(IVTSResponseHandler handler)
     {
         try { handler.Deserialize(); }
         catch (Exception ex)
@@ -593,7 +593,7 @@ internal static class Compose
         }
     }
 
-    static IVTSResultHandler GetHandler(ulong requestID)
+    static IVTSResponseHandler GetHandler(ulong requestID)
     {
         _ = requestID;
         return ResultHandler;

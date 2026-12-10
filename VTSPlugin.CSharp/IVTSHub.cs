@@ -3,14 +3,14 @@
 namespace VTSPlugin;
 
 /// <summary>
-/// An abstract maintaining connections with all newly found <see cref="IVTSEndPoint"/>s.
+/// An abstract for communicating with multiple VTube Studio instances at once.
 /// </summary>
-public interface IVTSHub
+public interface IVTSHUB
 {
     /// <summary>
-    /// Discovery service this <see cref="IVTSHub"/> tracks.
+    /// Discovery service this <see cref="IVTSHUB"/> tracks.
     /// </summary>
-    IVTSDiscoveryService DiscoveryService { get; }
+    IVTSDiscoveryService? DiscoveryService { get; }
     /// <summary>
     /// All active VTube Studio connections.
     /// </summary>

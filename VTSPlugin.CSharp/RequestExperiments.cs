@@ -11,9 +11,9 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using VTSPlugin.Packing;
+using VTSPlugin.Parsing;
 using VTSPlugin.Pooling;
-using VTSPlugin.Requests;
+using VTSPlugin.Responses;
 
 /// Notes:
 /// 1. VTSPlugin will use INotifyPropertyChanged in WPF.
@@ -358,7 +358,7 @@ public static class HandlerUsage
         data.Mode = mode;
         data.ParameterValues.AddRange(parameterValues);
 
-        var hander = VTSPool.Rent<VTSResultHandler>();
+        var hander = VTSPool.Rent<VTSResponseHandler>();
         hander.OnSuccess = onSuccess;
         hander.OnError = onError;
         _ = timeout;
@@ -374,7 +374,7 @@ public static class HandlerUsage
         data.Mode = mode;
         data.ParameterValues.AddRange(parameterValues);
 
-        var hander = VTSPool.Rent<VTSResultHandler<TState>>();
+        var hander = VTSPool.Rent<VTSResponseHandler<TState>>();
         hander.State = state;
         hander.OnSuccess = onSuccess;
         hander.OnError = onError;
@@ -382,7 +382,7 @@ public static class HandlerUsage
         // Send request somewhere here.
     }
 
-    public static UniTask<RequestResult> InjectParameterDataRequestAsync(
+    public static UniTask<Response> InjectParameterDataRequestAsync(
         bool faceFound, string mode, scoped ReadOnlySpan<InjectParameterRequestData.ParameterValue> parameterValues)
     {
         var data = VTSPool.Rent<InjectParameterRequestData>();
@@ -390,7 +390,7 @@ public static class HandlerUsage
         data.Mode = mode;
         data.ParameterValues.AddRange(parameterValues);
 
-        var handler = VTSUniTaskAutoResetResultHandler.Create();
+        var handler = VTSUniTaskAutoResetResponseHandler.Create();
         // Send request somewhere here.
         return handler.Task;
     }
@@ -405,7 +405,7 @@ public static class HandlerUsage
         data.Mode = mode;
         data.ParameterValues.AddRange(parameterValues);
 
-        var hander = VTSPool.Rent<VTSStackResultHandler>();
+        var hander = VTSPool.Rent<VTSStackResponseHandler>();
         hander.OnSuccess = onSuccess;
         hander.OnError = onError;
         _ = timeout;
@@ -480,7 +480,7 @@ public static class HandlerUsage
         VTSErrorResultEventHandler? onError = null,
         TimeSpan timeout = default)
     {
-        var handler = VTSPool.Rent<VTSResultHandler<VTSAPIStateResponse>>();
+        var handler = VTSPool.Rent<VTSResponseHandler<VTSAPIStateResponse>>();
         handler.OnSuccess = onSuccess;
         handler.OnError = onError;
         _ = timeout;
@@ -500,7 +500,7 @@ public static class HandlerUsage
         // Send request somewhere here.
     }
 
-    public static UniTask<RequestResult<VTSAPIStateResponse>> APIRequestAsync(TimeSpan timeout = default)
+    public static UniTask<Response<VTSAPIStateResponse>> APIRequestAsync(TimeSpan timeout = default)
     {
         var hander = VTSUniTaskAutoResetResultHandler<VTSAPIStateResponse>.Create();
         _ = timeout;
@@ -513,7 +513,7 @@ public static class HandlerUsage
         VTSErrorResultEventHandler? onError = null,
         TimeSpan timeout = default)
     {
-        var handler = VTSPool.Rent<VTSStackResultHandler>();
+        var handler = VTSPool.Rent<VTSStackResponseHandler>();
         handler.OnSuccess = onSuccess;
         handler.OnError = onError;
         _ = timeout;
@@ -536,13 +536,13 @@ public static class HandlerUsage
     public static void DelegateRequests()
     {
         {
-            var handler = VTSPool.Rent<VTSResultHandler>();
+            var handler = VTSPool.Rent<VTSResponseHandler>();
             handler.OnSuccess = static () => IVTSLogger.Default.LogInfo($"Success!");
             handler.OnError = static (id, message) => IVTSLogger.Default.LogError($"{id}: {message}");
             VTSPool.Return(handler);
         }
         {
-            var handler = VTSPool.Rent<VTSResultHandler<TestRequestData>>();
+            var handler = VTSPool.Rent<VTSResponseHandler<TestRequestData>>();
             handler.OnSuccess = static (data) =>
             {
                 IVTSLogger.Default.LogInfo($"Success! {data}");
@@ -552,7 +552,7 @@ public static class HandlerUsage
             VTSPool.Return(handler);
         }
         {
-            var handler = VTSPool.Rent<VTSResultHandler<int>>();
+            var handler = VTSPool.Rent<VTSResponseHandler<int>>();
             handler.State = 42;
             handler.OnSuccess = static (state) => IVTSLogger.Default.LogInfo($"Success ({state})!");
             handler.OnError = static (state, id, message) => IVTSLogger.Default.LogInfo($"({state}) {id}: {message}");
@@ -574,7 +574,7 @@ public static class HandlerUsage
     public static async UniTaskVoid UniTaskRequests()
     {
         {
-            var handler = VTSUniTaskAutoResetResultHandler.Create();
+            var handler = VTSUniTaskAutoResetResponseHandler.Create();
             var result = await handler.Task;
             if (result.IsSuccessful())
             {
@@ -603,13 +603,13 @@ public static class HandlerUsage
     public static void StackOnlyRequests()
     {
         {
-            var handler = VTSPool.Rent<VTSStackResultHandler>();
+            var handler = VTSPool.Rent<VTSStackResponseHandler>();
             handler.OnSuccess = static () => IVTSLogger.Default.LogInfo($"Success!");
             handler.OnError = static (id, message) => IVTSLogger.Default.LogError($"{id}: {message.ToString()}");
             VTSPool.Return(handler);
         }
         {
-            var handler = VTSPool.Rent<VTSStackResultHandler>();
+            var handler = VTSPool.Rent<VTSStackResponseHandler>();
             handler.OnSuccess = static (utf8json) =>
             {
                 TestStackData data = new(ref reader);
@@ -730,7 +730,7 @@ public sealed class VTSRequestProcessor : IVTSRequestProcessor
         }
     }
 
-    readonly Dictionary<long, IVTSResultHandler> Handlers = [];
+    readonly Dictionary<long, IVTSResponseHandler> Handlers = [];
     long NextRequestID;
 
     private void HandleSocketStateChange(VTSSocketState state)
@@ -750,7 +750,7 @@ public sealed class VTSRequestProcessor : IVTSRequestProcessor
     }
 
     // TODO: Use timeout. Potentially with IVTSTickManager
-    public ErrorID Send<TPacket>(TPacket packet, IVTSResultHandler handler, TimeSpan timeout) where TPacket : VTSPacket
+    public ErrorID Send<TPacket>(TPacket packet, IVTSResponseHandler handler, TimeSpan timeout) where TPacket : VTSPacket
     {
         IVTSSocket? socket = Socket;
         if (socket is null || socket.State == VTSSocketState.Disconnected)
@@ -789,7 +789,7 @@ public static class ProcessorUsage
     {
         VTSRequestProcessor processor = new();
         var packet = TestRequest.Rent();
-        var handler = VTSUniTaskAutoResetResultHandler.Create();
+        var handler = VTSUniTaskAutoResetResponseHandler.Create();
         ErrorID id = processor.Send(packet, handler, Timeout.InfiniteTimeSpan);
         if (id == ErrorID.None)
             ;
@@ -859,21 +859,21 @@ public sealed class ConcurrentVTSRequestProcessor : IVTSRequestProcessor
             else if (header.MessageType.EndsWith(VTSAPI.MessageTypes.EventSuffixBytes))
             {
                 // It's an event.
-                VTSStackResultHandler
+                VTSStackResponseHandler
             }
 
             VTSPool.Return(state); // Also releases byte buffer back to pool.
         }, state);
     }
 
-    bool TryGetRequestHandler(ulong requestID, [NotNullWhen(true)] out IVTSResultHandler handler)
+    bool TryGetRequestHandler(ulong requestID, [NotNullWhen(true)] out IVTSResponseHandler handler)
     {
         // TODO: Implement.
         handler = default!;
         return true;
     }
 
-    public ErrorID Send(VTSPacket packet, IVTSResultHandler handler, TimeSpan timeout)
+    public ErrorID Send(VTSPacket packet, IVTSResponseHandler handler, TimeSpan timeout)
     {
         Interlocked.Increment(ref NextRequestID);
         throw new NotImplementedException();
@@ -925,7 +925,7 @@ public interface IVTSPacketSender
     /// <remarks>
     /// Overwrites <see cref="VTSPacket.RequestID"/> with its own internal ID.
     /// </remarks>
-    public abstract ErrorID Send<TData>(TData data, IVTSResultHandler handler, TimeSpan timeout) where TData : VTSPacketData;
+    public abstract ErrorID Send<TData>(TData data, IVTSResponseHandler handler, TimeSpan timeout) where TData : VTSPacketData;
 }
 
 public interface IVTSPacketReceiver
@@ -1092,7 +1092,7 @@ public static class HeaderSerializationExamples
         }
     }
 
-    static UniTask<RequestResult<VTSItemResponseData>> ItemRequest(ReadOnlySpan<string> itemIDs)
+    static UniTask<Response<VTSItemResponseData>> ItemRequest(ReadOnlySpan<string> itemIDs)
     {
         var data = VTSPool.Rent<VTSItemRequestData>();
         data.Verbose = true;
@@ -1109,7 +1109,7 @@ public static class HeaderSerializationExamples
     /// <param name="preserve">Preseriving will prevent <paramref name="data"/> from being returned to <see cref="VTSPool.Global"/>.</param>
     static void SendRequest<TData>(
         TData data, ReadOnlyMemory<byte> messageType,
-        IVTSResultHandler handler, TimeSpan timeout, bool preserve = false) where TData : Pooling.IVTSPoolable
+        IVTSResponseHandler handler, TimeSpan timeout, bool preserve = false) where TData : Pooling.IVTSPoolable
     {
         var state = VTSPool.Rent<SerializationState<TData>>();
         state.RequestID = RegisterRequest(handler, timeout);
@@ -1121,7 +1121,7 @@ public static class HeaderSerializationExamples
         UniTask.Run(static state => ((PacketState)state).SerializeAndSend(), state);
     }
 
-    static ulong RegisterRequest(IVTSResultHandler handler, TimeSpan timeout) => (ulong)new Random().Next();
+    static ulong RegisterRequest(IVTSResponseHandler handler, TimeSpan timeout) => (ulong)new Random().Next();
     abstract class PacketState
     {
         public ulong RequestID { get; set; }

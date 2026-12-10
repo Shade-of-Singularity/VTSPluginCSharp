@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using VTSPlugin.Pooling;
 using VTSPlugin.Requests;
+using VTSPlugin.Responses;
 
 namespace VTSPlugin;
 
@@ -19,7 +20,7 @@ public static class VTSRequestManagerExtensions
         /// Request will have an infinite timeout.
         /// </remarks>
         /// <seealso cref="Timeout.InfiniteTimeSpan"/>
-        public UniTask<RequestResult<T>> Request<T>(VTSRequestTemplate request)
+        public UniTask<Response<T>> Request<T>(VTSRequestTemplate request)
             where T : VTSPacketData
         {
             return manager.Request<T>(request, Timeout.InfiniteTimeSpan);
@@ -37,13 +38,13 @@ public static class VTSRequestManagerExtensions
         /// Requests API state from currently connected VTube Studio app.
         /// <para>
         /// Never times out.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAPIState(IVTSRequestManager, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAPIStateResponse>> RequestAPIState()
+        public UniTask<Response<VTSAPIStateResponse>> RequestAPIState()
         {
             return RequestAPIState(manager, Timeout.InfiniteTimeSpan);
         }
@@ -52,7 +53,7 @@ public static class VTSRequestManagerExtensions
         /// Requests API state from currently connected VTube Studio app.
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
@@ -60,7 +61,7 @@ public static class VTSRequestManagerExtensions
         /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#api-details"/>
         /// </remarks>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
-        public UniTask<RequestResult<VTSAPIStateResponse>> RequestAPIState(TimeSpan timeout)
+        public UniTask<Response<VTSAPIStateResponse>> RequestAPIState(TimeSpan timeout)
         {
             var request = VTSAPIStateRequest.Rent();
             var task = manager.Request<VTSAPIStateResponse>(request, timeout);
@@ -80,13 +81,13 @@ public static class VTSRequestManagerExtensions
         /// Requests authentication of an old session using info from provided <see cref="IVTSPlugin"/>.
         /// <para>
         /// Never times out.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAuthentication(IVTSRequestManager, IVTSPlugin, IVTSTokenStorage, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationResponse>> RequestAuthentication
+        public UniTask<Response<VTSAuthenticationResponse>> RequestAuthentication
             (IVTSPlugin plugin, IVTSTokenStorage storage)
         {
             return RequestAuthentication(manager, plugin.Name, plugin.Developer, storage.GetToken(plugin));
@@ -96,7 +97,7 @@ public static class VTSRequestManagerExtensions
         /// Requests authentication of an old session using info from provided <see cref="IVTSPlugin"/>.
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
@@ -104,7 +105,7 @@ public static class VTSRequestManagerExtensions
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
         /// <inheritdoc cref="RequestAuthentication(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationResponse>> RequestAuthentication
+        public UniTask<Response<VTSAuthenticationResponse>> RequestAuthentication
             (IVTSPlugin plugin, IVTSTokenStorage storage, TimeSpan timeout)
         {
             return RequestAuthentication(manager, plugin.Name, plugin.Developer, storage.GetToken(plugin), timeout);
@@ -114,13 +115,13 @@ public static class VTSRequestManagerExtensions
         /// Requests authentication of an old session using provided <paramref name="token"/> and plugin info.
         /// <para>
         /// Never times out.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAuthentication(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationResponse>> RequestAuthentication
+        public UniTask<Response<VTSAuthenticationResponse>> RequestAuthentication
             (string? pluginName, string? pluginDeveloper, string? token)
         {
             return RequestAuthentication(manager, pluginName, pluginDeveloper, token, Timeout.InfiniteTimeSpan);
@@ -130,7 +131,7 @@ public static class VTSRequestManagerExtensions
         /// Requests authentication of an old session using provided <paramref name="token"/> and plugin info.
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
@@ -141,7 +142,7 @@ public static class VTSRequestManagerExtensions
         /// <param name="pluginDeveloper">Developer(s), who created this plugin.</param>
         /// <param name="token">Authentication token for authenticating previous sessions.</param>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
-        public UniTask<RequestResult<VTSAuthenticationResponse>> RequestAuthentication
+        public UniTask<Response<VTSAuthenticationResponse>> RequestAuthentication
             (string? pluginName, string? pluginDeveloper, string? token, TimeSpan timeout)
         {
             pluginName ??= IVTSPlugin.DefaultName;
@@ -169,13 +170,13 @@ public static class VTSRequestManagerExtensions
         /// Newly generated token will be automatically stored in a provided <paramref name="storage"/>.
         /// <para>
         /// Never times out.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAuthenticationToken(IVTSRequestManager, IVTSPlugin, IVTSTokenStorage, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
+        public UniTask<Response<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
             (IVTSPlugin plugin, IVTSTokenStorage storage)
         {
             return RequestAuthenticationToken(manager, plugin, storage, Timeout.InfiniteTimeSpan);
@@ -186,14 +187,14 @@ public static class VTSRequestManagerExtensions
         /// Newly generated token will be automatically stored in a provided <paramref name="storage"/>.
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <param name="plugin">Plugin into to use in authentication.</param>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
         /// <inheritdoc cref="RequestAuthenticationToken(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
-        public async UniTask<RequestResult<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
+        public async UniTask<Response<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
             (IVTSPlugin plugin, IVTSTokenStorage storage, TimeSpan timeout)
         {
             var result = await RequestAuthenticationToken(manager, plugin.Name, plugin.Developer, plugin.Icon, timeout);
@@ -206,13 +207,13 @@ public static class VTSRequestManagerExtensions
         /// Requests new authentication token using provided plugin info.
         /// <para>
         /// Never times out.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAuthenticationToken(IVTSRequestManager, string?, string?, string?, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
+        public UniTask<Response<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
             (string? pluginName, string? pluginDeveloper, string? pluginBase64Icon)
         {
             return RequestAuthenticationToken(manager, pluginName, pluginDeveloper, pluginBase64Icon, Timeout.InfiniteTimeSpan);
@@ -222,7 +223,7 @@ public static class VTSRequestManagerExtensions
         /// Requests new authentication token using provided plugin info.
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
@@ -233,7 +234,7 @@ public static class VTSRequestManagerExtensions
         /// <param name="pluginDeveloper">Developer(s), who created this plugin.</param>
         /// <param name="pluginBase64Icon">Icon, encoded as Base64.</param>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
-        public UniTask<RequestResult<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
+        public UniTask<Response<VTSAuthenticationTokenResponse>> RequestAuthenticationToken
             (string? pluginName, string? pluginDeveloper, string? pluginBase64Icon, TimeSpan timeout)
         {
             pluginName ??= IVTSPlugin.DefaultName;
@@ -261,13 +262,13 @@ public static class VTSRequestManagerExtensions
         /// Requests a list of all available VTube Studio models.
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
         /// <inheritdoc cref="RequestAvailableModels(IVTSRequestManager, TimeSpan)"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UniTask<RequestResult<VTSAvailableModelsResponse>> RequestAvailableModels()
+        public UniTask<Response<VTSAvailableModelsResponse>> RequestAvailableModels()
         {
             return RequestAvailableModels(manager, Timeout.InfiniteTimeSpan);
         }
@@ -276,7 +277,7 @@ public static class VTSRequestManagerExtensions
         /// Requests a list of all available VTube Studio models.
         /// <para>
         /// Times out after a given <paramref name="timeout"/> duration, unless the request is satisfied.
-        /// Returns <see cref="RequestResult.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
+        /// Returns <see cref="Response.FromFailed{T}(ErrorID)"/> if VTube Studio disconnects.
         /// See also: <see cref="ErrorID.Disconnected"/>.
         /// </para>
         /// </summary>
@@ -284,7 +285,7 @@ public static class VTSRequestManagerExtensions
         /// API guide: https://github.com/DenchiSoft/VTubeStudio#getting-a-list-of-available-vts-models
         /// </remarks>
         /// <param name="timeout">Maximum waiting time until the request times out.</param>
-        public UniTask<RequestResult<VTSAvailableModelsResponse>> RequestAvailableModels(TimeSpan timeout)
+        public UniTask<Response<VTSAvailableModelsResponse>> RequestAvailableModels(TimeSpan timeout)
         {
             var request = VTSAvailableModelsRequest.Rent();
             var task = manager.Request<VTSAvailableModelsResponse>(request, timeout);

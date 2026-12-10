@@ -1,60 +1,88 @@
-﻿using Cysharp.Threading.Tasks;
-using System.Buffers;
-using System.Text.Json;
+﻿using System.Text.Json;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
 /// <summary>
-/// Interface contract for all possible request result handlers.
+/// Interface contract for all possible request handlers for serializing and sending packets.
 /// </summary>
-/// TODO: Review in all handlers, how and where try-catch blocks are used.
-///  For example, in <see cref="VTSStackResultHandler{TState, TData}"/>, Deserialization and result handling should be in different try-catch blocks,
-///  such as we can report <see cref="ErrorID.DeserializationException"/> to the error output, instead of not firing neither events.
-public interface IVTSResultHandler : IVTSPoolable
+public interface IVTSRequestHandler : IVTSPoolable
+{
+    IVTSSocket? Socket { get; set; }
+    IVTSRequestProcessor? Processor { get; set; }
+    /// <summary>
+    /// Serializes the data into a <paramref name="writer"/>, and immediately releases any unmanaged resources.
+    /// </summary>
+    /// <remarks>
+    /// If this method throws - caller is expected to automatically use <see cref="IVTSResponseHandler.SetError(ErrorID, string)"/>
+    ///  on a response handler, associated with a RequestID, provided in a <paramref name="header"/>.
+    /// </remarks>
+    /// <exception cref="Exception">Literally any serialization exception.</exception>
+    /// <param name="header">Information about a header, which has to be written right.</param>
+    /// <param name="writer">An empty UTF8 Json writer.</param>
+    void SerializeAndReturn(scoped ref readonly VTSRequestHeader header, Utf8JsonWriter writer);
+}
+
+/// <summary>
+/// Interface for standardizing struct serialization.
+/// </summary>
+public interface IVTSJsonSerializable
 {
     /// <summary>
-    /// Whether <see cref="InvokeAndReturn"/> can be dispatched with <see cref="IVTSDispatcher"/>.
+    /// Serializes this instance into a <paramref name="writer"/>.
     /// </summary>
-    /// <remarks>
-    /// When set to <see langword="false"/>, or when caller is missing <see cref="IVTSDispatcher"/> -
-    ///  <see cref="InvokeAndReturn"/> will run right after <see cref="Deserialize"/> on the same thread..
-    /// </remarks>
-    bool AllowDispatching { get; }
-    /// <summary>
-    /// Provides handler with information about a specific packet, and describes its location in memory.
-    /// </summary>
-    /// <param name="jsonDataPacket">UTF8-encoded JSON Data packet from the request. It has to be disposed as soon as possible.</param>
-    void SetPacket(ReadOnlyPoolableMemory<byte> jsonDataPacket);
-    /// <summary>
-    /// Deserializes packet data, previously provided with <see cref="SetPacket(IMemoryOwner{byte}, ReadOnlyMemory{byte})"/>.
-    /// </summary>
-    /// <exception cref="Exception">
-    /// Any exception thrown by <see cref="Utf8JsonReader"/> exceptions in <see cref="Deserializer"/>.
-    /// </exception>
-    void Deserialize();
-    /// <summary>
-    /// Sets result to an error.
-    /// </summary>
-    /// <remarks>
-    /// <paramref name="errorID"/> has to be non-<see cref="ErrorID.None"/>.
-    /// Otherwise, <see langword="delegate"/>-based result handlers will treat it as a successful result instead.
-    /// <para>
-    /// <paramref name="errorMessage"/> is a string, so the message can be safely used in <see cref="UniTask"/>-based result handlers.
-    /// Previously, hybrid between <see cref="ReadOnlyMemory{T}"/> and <see langword="string"/> were used,
-    /// but it could point to an invalid memory location after packet disposal.
-    /// </para>
-    /// </remarks>
-    void SetError(ErrorID errorID, string errorMessage);
-    /// <summary>
-    /// Sets result to a default result.
-    /// </summary>
-    void SetSuccess();
-    /// <summary>
-    /// Fires success/error callbacks based on inputs.
-    /// </summary>
-    /// <remarks>
-    /// Returns instance to <see cref="VTSPool"/> immediately after a call.
-    /// </remarks>
-    void InvokeAndReturn();
+    void Serialize(Utf8JsonWriter writer);
+}
+
+public sealed class VTSRequestHandler<TData> : IVTSRequestHandler where TData : IVTSJsonSerializable
+{
+    public IVTSSocket? Socket { get; set; }
+    public IVTSRequestProcessor? Processor { get; set; }
+
+    // Serialization:
+    TData? Data;
+    bool HasData;
+    public void SetData<Y>(Y data) where Y : class, TData
+    {
+        Data = data;
+        HasData = data is not null;
+    }
+    public void SetData(bool hasData, TData data)
+    {
+        Data = data;
+        HasData = hasData && data is not null;
+    }
+
+    public void SerializeAndReturn(scoped ref readonly VTSRequestHeader header, Utf8JsonWriter writer)
+    {
+        header.Begin(writer);
+        if (HasData)
+            Data!.Serialize(writer);
+        header.End(writer);
+    }
+
+    public void Reset()
+    {
+        Socket = null;
+        Processor = null;
+        Data = default;
+        HasData = default;
+    }
+}
+
+public sealed class VTSRequestHandler : IVTSRequestHandler
+{
+    public IVTSSocket? Socket { get; set; }
+    public IVTSRequestProcessor? Processor { get; set; }
+    public void SerializeAndReturn(scoped ref readonly VTSRequestHeader header, Utf8JsonWriter writer)
+    {
+        header.Begin(writer);
+        header.End(writer);
+    }
+
+    public void Reset()
+    {
+        Socket = null;
+        Processor = null;
+    }
 }

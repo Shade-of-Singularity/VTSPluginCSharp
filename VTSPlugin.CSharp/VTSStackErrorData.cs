@@ -7,7 +7,7 @@ namespace VTSPlugin;
 /// </summary>
 public readonly ref struct VTSStackErrorData
 {
-    public ErrorID ErrorID { get; init; }
+    public ErrorID ErrorID { get; init; } = ErrorID.None;
     public string? Message { get; init; }
     public VTSStackErrorData(ReadOnlySpan<byte> utf8json)
     {
@@ -19,13 +19,12 @@ public readonly ref struct VTSStackErrorData
             if (reader.TokenType != JsonTokenType.PropertyName)
                 continue;
 
-            if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.ErrorIDBytes))
+            if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.ErrorIDBytes.Span))
             {
                 reader.Read();
-                reader.TryGetInt32(out int value);
-                ErrorID = (ErrorID)value;
+                ErrorID = reader.TryGetInt32(out int value) ? (ErrorID)value : ErrorID.None;
             }
-            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.MessageBytes))
+            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.MessageBytes.Span))
             {
                 reader.Read();
                 Message = reader.GetString();

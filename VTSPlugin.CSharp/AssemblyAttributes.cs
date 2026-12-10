@@ -7,3 +7,4 @@
 [assembly: InternalsVisibleTo("VTSPlugin.Godot")]
 [assembly: InternalsVisibleTo("VTSPlugin.Godot.Editor")]
 [assembly: InternalsVisibleTo("VTSPlugin.Playground")]
+[assembly: InternalsVisibleTo("VTSPlugin.Tooling")]

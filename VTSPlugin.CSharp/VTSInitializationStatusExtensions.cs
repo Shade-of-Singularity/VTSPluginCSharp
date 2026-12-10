@@ -33,7 +33,7 @@ public static class VTSInitializationStatusExtensions
 
     /// <summary>
     /// Maps to any state which are stable,
-    /// and require additional input to change (i.e. <see cref="IVTSSubSystem.Initialize"/>, etc.).
+    /// and require additional input to change (i.e. <see cref="IVTSSystem.Initialize"/>, etc.).
     /// </summary>
     /// <remarks>
     /// <paramref name="status"/> <see langword="is"/> <see cref="Initialized"/> <see langword="or"/> <see cref="Terminated"/>

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.IO;
 
 namespace VTSPlugin;
 
@@ -6,7 +7,7 @@ namespace VTSPlugin;
 /// Interface for associating <see cref="IVTSLogger"/> with specific <see cref="IVTSLoggerInitializationOptions"/>.
 /// </summary>
 /// <typeparam name="T"><see cref="IVTSLogger"/> initialization options.</typeparam>
-public interface IVTSLogger<T> : IVTSLogger, IVTSSubSystem<T> where T : IVTSLoggerInitializationOptions
+public interface IVTSLogger<T> : IVTSLogger, IVTSSystem<T> where T : IVTSLoggerInitializationOptions
 {
     /// <inheritdoc cref="IVTSLogger.Options"/>
     public new T Options { get; }
@@ -26,27 +27,8 @@ public interface IVTSLogger<T> : IVTSLogger, IVTSSubSystem<T> where T : IVTSLogg
 /// 4. Settings for controlling the max log load.
 /// 5. Optimization via custom UniTask/GDTask bounded channel
 ///  (can be implemented by forcing a wait after an N amount of records pending)
-public interface IVTSLogger : IVTSSubSystem
+public interface IVTSLogger : IVTSSystem
 {
-    /// <remarks>
-    /// Default value is declared in its own strongly-typed field, so the JIT can "see"
-    /// the underlying type of <see cref="Default"/> property and devirtualize all the calls to it.
-    /// (Note: this has a weaker effect now, since you can overwrite default field).
-    /// </remarks>
-    static readonly VTSConsoleLogger m_DefaultLogger = new()
-    {
-#if TRACE
-        LogLevel = VTSLoggingLevel.Trace
-#elif DEBUG
-        LogLevel = VTSLoggingLevel.Debug
-#else
-        LogLevel = VTSLoggingLevel.Info
-#endif
-    };
-    /// <summary>
-    /// Backing field for <see cref="IVTSLogger"/>.
-    /// </summary>
-    static IVTSLogger m_DefaultBackingField = m_DefaultLogger;
     /// <summary>
     /// Default instance to use when none is provided.
     /// </summary>
@@ -61,20 +43,83 @@ public interface IVTSLogger : IVTSSubSystem
     /// </para>
     /// </remarks>
     public static IVTSLogger Default
+#if UNITY
+    { get; set => throw new System.NotImplementedException(); } = VTSConsoleLogger.Instance;
+#elif GODOT
+    { get; set => throw new System.NotImplementedException(); } = VTSConsoleLogger.Instance;
+#else
+    { get; set => field = value ?? VTSConsoleLogger.Instance; } = VTSConsoleLogger.Instance;
+#endif
+    /// <summary>
+    /// Default value for <see cref="LogFileName"/>.
+    /// </summary>
+    public const string DefaultLogFileName = "";
+    /// <summary>
+    /// Default value for <see cref="LogFileNameSeparator"/>.
+    /// </summary>
+    public const string DefaultLogFileNameSeparator = "-";
+    /// <summary>
+    /// Default value for <see cref="LogFileNameDateTimeFormat"/>.
+    /// </summary>
+    public const string DefaultFileNameDateTimeFormat = "yyyy-MM-dd-HH-mm-ss-fff";
+    /// <summary>
+    /// Default value for <see cref="LogFileExtension"/>.
+    /// </summary>
+    public const string DefaultLogFileExtension = ".log";
+    /// <summary>
+    /// Default value for <see cref="LogDirectory"/>.
+    /// </summary>
+    public static readonly string DefaultLogDirectory;
+    static IVTSLogger()
     {
-        get => m_DefaultBackingField;
-        set => m_DefaultBackingField = value ?? m_DefaultLogger;
+#if UNITY_2017_1_OR_NEWER
+		// Logs should be stored at %UserProfile%/AppData/LocalLow/{CompanyName}/{Product}/Logs.
+		// In other words: Application.perstistentDataPath, etc.
+		throw new NotImplementedException($"UNITY is not added as a dependency yet.");
+#else
+        // TODO: Define a better logging directory.
+        DefaultLogDirectory = Path.Combine(AppContext.BaseDirectory, "Logs");
+#endif
     }
+    /// <summary>
+    /// Logging level to use by a logger.
+    /// </summary>
     /// <remarks>
-    /// Implementation might use <see cref="Interlocked"/> members for reading and writing!
+    /// Due to high-frequency of access to this field in <see cref="VTSLoggerExtensions"/>, field don't use <see cref="Interlocked"/>.
+    /// This might lead to race conditions, so it is recommended to modify this value only from the main or UI threads.
     /// </remarks>
-    /// Note: I wonder if using interlocked here is even a good idea, actually.
-    ///  LogLevel is accessed very frequently to be honest... <see cref="VTSLoggerExtensions"/>
     VTSLoggingLevel LogLevel { get; set; }
     /// <summary>
-    /// Options, used when initializing the logger.
+    /// Directory path to where all the logs should be stored.
     /// </summary>
-    IVTSLoggerInitializationOptions Options { get; }
+    string LogDirectory { get; set; }
+    /// <summary>
+    /// Default file name to use.
+    /// </summary>
+    /// <remarks>
+    /// File name is combine with <see cref="DateTime.Now"/> using format: {filename}{separator}{datetime}{extension}.
+    /// If <see cref="LogFileName"/> is <see cref="string.IsNullOrEmpty(string)"/> - <see cref="LogFileNameSeparator"/> will be omitted.
+    /// </remarks>
+    string LogFileName { get; set; }
+    /// <summary>
+    /// Separator to use between <see cref="LogFileName"/> and <see cref="DateTime.Now"/>,
+    /// formatted with <see cref="LogFileNameDateTimeFormat"/>
+    /// </summary>
+    /// <remarks>
+    /// Omitted if <see cref="LogFileName"/> is <see cref="string.IsNullOrEmpty(string)"/>.
+    /// </remarks>
+    string LogFileNameSeparator { get; set; }
+    /// <summary>
+    /// Format to use with <see cref="DateTime.Now"/>.
+    /// </summary>
+    string LogFileNameDateTimeFormat { get; set; }
+    /// <summary>
+    /// Extension for log files.
+    /// </summary>
+    /// <remarks>
+    /// MUST have a '.' at the beginning!
+    /// </remarks>
+    string LogFileExtension { get; set; }
     /// <summary>
     /// Logs at a provided <paramref name="level"/>.
     /// If current <see cref="LogLevel"/> is higher than a provided <paramref name="level"/> - nothing is logged.
@@ -83,7 +128,7 @@ public interface IVTSLogger : IVTSSubSystem
     /// <para>
     /// For non-concurrent scenarios:
     /// For performance, you can use extension methods, for checking if <see cref="LogLevel"/> allows your <paramref name="level"/>.
-    /// (For example: <see cref="VTSLoggerExtensions.ShouldLogTrace{T}(T)"/>)
+    /// (For example: <see cref="VTSLoggerExtensions.ShouldLog{T}(T, VTSLoggingLevel)"/>)
     /// This can help avoid boxing or allocating a string, if it will be discarded anyway.
     /// See also: <seealso cref="VTSLoggerExtensions"/>
     /// </para>
@@ -102,9 +147,16 @@ public interface IVTSLogger : IVTSSubSystem
     /// <param name="prefix">Prefix to add before the message. See <see cref="VTSConsoleLogger"/> for implementation example.</param>
     void Log(object? input, object? prefix, VTSLoggingLevel level = VTSLoggingLevel.Info);
 
+    /// <summary>
+    /// Known properties for rising <see cref="PropertyChangedEventHandler"/>s.
+    /// </summary>
     public static new class KnownPropertyChangedArgs
     {
         public static readonly PropertyChangedEventArgs LogLevel = new(nameof(IVTSLogger.LogLevel));
-        public static readonly PropertyChangedEventArgs Options = new(nameof(IVTSLogger.Options));
-	}
+        public static readonly PropertyChangedEventArgs LogDirectory = new(nameof(IVTSLogger.LogDirectory));
+        public static readonly PropertyChangedEventArgs LogFileName = new(nameof(IVTSLogger.LogFileName));
+        public static readonly PropertyChangedEventArgs LogFileNameSeparator = new(nameof(IVTSLogger.LogFileNameSeparator));
+        public static readonly PropertyChangedEventArgs LogFileNameDateTimeFormat = new(nameof(IVTSLogger.LogFileNameDateTimeFormat));
+        public static readonly PropertyChangedEventArgs LogFileExtension = new(nameof(IVTSLogger.LogFileExtension));
+    }
 }

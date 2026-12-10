@@ -1,7 +1,7 @@
 ﻿namespace VTSPlugin;
 
 /// <summary>
-/// All known Error IDs for <see cref="RequestResult{T}.ErrorID"/>.
+/// All known Error IDs for <see cref="Response{T}.ErrorID"/>.
 /// </summary>
 public enum ErrorID
 {

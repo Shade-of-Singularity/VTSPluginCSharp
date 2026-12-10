@@ -10,7 +10,7 @@ public delegate void TickServiceEventHandler(IVTSTickService service, double tim
 /// <summary>
 /// Service, responsible for ticking/periodically updating <see cref="IVTSTickHandler"/>s.
 /// </summary>
-public interface IVTSTickService : IVTSSubSystem<IVTSTickServiceInitializationOptions>, IHasVTSLogger
+public interface IVTSTickService : IVTSSystem<IVTSTickServiceInitializationOptions>, IHasVTSLogger
 {
     /// <summary>
     /// Periodic tick event for this tick service.

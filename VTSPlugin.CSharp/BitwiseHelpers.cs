@@ -4,8 +4,10 @@ namespace VTSPlugin;
 
 internal static class BitwiseHelpers
 {
+#if !NETSTANDARD
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int RoundToPoT(int v)
+#endif
+    public static int RoundUpToPoT(int v)
     {
 #if NETSTANDARD
         if (v < 2) return 2;

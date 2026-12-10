@@ -4,6 +4,10 @@ using System.ComponentModel;
 namespace VTSPlugin;
 
 /// <summary>
+/// Handler for a change in <see cref="VTSConnectionStatus"/>
+/// </summary>
+public delegate void VTSConnectionStatusChangedEventHandler(VTSConnectionStatus status);
+/// <summary>
 /// Connection instance, actively communicating with <see cref="IVTSEndPoint"/>.
 /// </summary>
 /// Note #1: Try methods were moved from extensions to here, to allow us to optimize try-catch block usages.
@@ -11,12 +15,12 @@ namespace VTSPlugin;
 /// Note #2: API is kept more or less standardized, so it can be used in Consoles as well.
 ///  We will see how far it goes, but for now, it means we will just avoid adding <see cref="INotifyPropertyChanging"/>
 ///  and <see cref="INotifyPropertyChanged"/>, and instead will implement them in the class you will have to reference.
-public interface IVTSConnection : IVTSRequestManager, IHasVTSLogger
+public interface IVTSConnection : IVTSRequestProcessor, IHasVTSLogger
 {
     /// <summary>
-    /// Current, or last known <see cref="IVTSEndPoint"/> to which this <see cref="IVTSConnection"/> should connect to.
+    /// Callback for when <see cref="Status"/> changes.
     /// </summary>
-    IVTSEndPoint EndPoint { get; }
+    event VTSConnectionStatusChangedEventHandler? OnStatusChanged;
     /// <summary>
     /// Status of this <see cref="IVTSConnection"/>.
     /// </summary>

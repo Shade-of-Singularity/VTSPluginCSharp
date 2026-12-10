@@ -1,7 +1,7 @@
 ﻿namespace VTSPlugin;
 
 /// <summary>
-/// Status of an <see cref="IVTSSubSystem"/>.
+/// Status of an <see cref="IVTSSystem"/>.
 /// </summary>
 /// <remarks>
 /// Optimized for both jump-table and binary operations with no compromises.

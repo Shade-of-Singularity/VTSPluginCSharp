@@ -13,7 +13,7 @@ public enum VTSConnectionPreference
     /// Normally, connection remains active until it times out, or if VTube Studio explicitly closes the connection.
     /// Changing to <see cref="Recent"/> can be beneficial, if your plugin will never (!) work on a device with multiple VTube Studios.
     /// </remarks>
-    Active,
+    Current,
     /// <summary>
     /// Prefers to switch to the most recent VTube Studio instance, even if another active connection already exist.
     /// </summary>
