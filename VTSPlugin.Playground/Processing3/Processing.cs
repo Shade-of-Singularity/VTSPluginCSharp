@@ -529,7 +529,7 @@ internal static class Compose
 
     public static UniTask<Response<VTSStackExampleResponse>> ExampleRequest(string identifier, TimeSpan timeout)
     {
-        var handler = VTSUniTaskAutoResetResultHandler<VTSStackExampleResponse>.Create();
+        var handler = VTSUniTaskAutoResetResponseHandler<VTSStackExampleResponse>.Create();
         ExampleRequest(identifier, handler, timeout)
     }
 
@@ -538,7 +538,7 @@ internal static class Compose
         VTSStatefulSuccessResultEventHandler<TState, VTSStackExampleResponse>? onSuccess,
         VTSStatefulErrorResultEventHandler<TState> onError, TimeSpan timeout)
     {
-        var handler = VTSPool.Rent<VTSResultHandler<TState, VTSStackExampleResponse>>();
+        var handler = VTSPool.Rent<VTSResponseHandler<TState, VTSStackExampleResponse>>();
         handler.Deserializer = static (memory, ref result) => result = new(memory.Span);
         handler.OnSuccess = onSuccess;
         handler.OnError = onError;

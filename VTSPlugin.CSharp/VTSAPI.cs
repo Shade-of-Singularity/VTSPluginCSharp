@@ -47,6 +47,10 @@ public static partial class VTSAPI
     /// </summary>
     public static readonly ReadOnlyMemory<byte> DefaultAPIVersionBytes = Encoding.GetBytes(DefaultAPIVersion);
     /// <summary>
+    /// How many characters any JSON packet data field should be to be parsed.
+    /// </summary>
+    internal const int MinimumJSONPacketDataLength = 2; // Corresponds to: "{}"
+    /// <summary>
     /// Default port used for a discovery service.
     /// </summary>
     /// <remarks>
@@ -128,4 +132,34 @@ public static partial class VTSAPI
         RuntimeHelpers.RunClassConstructor(typeof(JsonPropertyNames).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(MessageTypes).TypeHandle);
     }
+
+    /// <summary>
+    /// Whether <paramref name="timeout"/>, specifically in VTS Requests timeout context, is effectively infinite.
+    /// </summary>
+    /// <remarks>
+    /// This API should NOT be used outside of request timeout definition!
+    /// The only reason it exists is because making timeout have the same signature of <see langword="default"/>(<see cref="TimeSpan"/>)
+    ///  *halves* the API contact surface.
+    /// </remarks>
+    /// <returns>
+    /// <see langword="true"/> - if <paramref name="timeout"/> equals to <see langword="default"/>(<see cref="TimeSpan"/>) (see method remarks as to why).
+    /// <see langword="false"/> - if <paramref name="timeout"/> is finite.
+    /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsInfinite(TimeSpan timeout) => timeout.Ticks == default;
+
+    /// <summary>
+    /// Whether <paramref name="timeout"/>, specifically in VTS Requests timeout context, is finite and a request should start a timeout timer.
+    /// </summary>
+    /// <remarks>
+    /// This API should NOT be used outside of request timeout definition!
+    /// The only reason it exists is because making timeout have the same signature of <see langword="default"/>(<see cref="TimeSpan"/>)
+    ///  *halves* the API contact surface.
+    /// </remarks>
+    /// <returns>
+    /// <see langword="true"/> - if <paramref name="timeout"/> is finite.
+    /// <see langword="false"/> - if <paramref name="timeout"/> equals to <see langword="default"/>(<see cref="TimeSpan"/>) (see method remarks as to why).
+    /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsFinite(TimeSpan timeout) => timeout.Ticks != default;
 }

@@ -64,6 +64,7 @@ static partial class VTSAPI
         public const string ItemPinRequest = "ItemPinRequest";
         public const string PostProcessingListRequest = "PostProcessingListRequest";
         public const string PostProcessingUpdateRequest = "PostProcessingUpdateRequest";
+        public const string APIStateRequest = "APIStateRequest";
         public const string APIStateResponse = "APIStateResponse";
         public const string AuthenticationTokenResponse = "AuthenticationTokenResponse";
         public const string AuthenticationResponse = "AuthenticationResponse";
@@ -178,6 +179,9 @@ static partial class VTSAPI
 
         /// <inheritdoc cref="PostProcessingUpdateRequest"/>
         public static readonly ReadOnlyMemory<byte> PostProcessingUpdateRequestBytes = Encoding.GetBytes(PostProcessingUpdateRequest);
+
+        /// <inheritdoc cref="APIStateRequest"/>
+        public static readonly ReadOnlyMemory<byte> APIStateRequestBytes = Encoding.GetBytes(APIStateRequest);
 
         /// <inheritdoc cref="APIStateResponse"/>
         public static readonly ReadOnlyMemory<byte> APIStateResponseBytes = Encoding.GetBytes(APIStateResponse);

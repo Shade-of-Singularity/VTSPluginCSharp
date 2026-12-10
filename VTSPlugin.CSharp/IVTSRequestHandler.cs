@@ -20,7 +20,7 @@ public interface IVTSRequestHandler : IVTSPoolable
     /// <exception cref="Exception">Literally any serialization exception.</exception>
     /// <param name="header">Information about a header, which has to be written right.</param>
     /// <param name="writer">An empty UTF8 Json writer.</param>
-    void SerializeAndReturn(scoped ref readonly VTSRequestHeader header, Utf8JsonWriter writer);
+    void SerializeAndReturn(scoped ref readonly VTSMemoryRequestHeader header, Utf8JsonWriter writer);
 }
 
 /// <summary>
@@ -53,7 +53,7 @@ public sealed class VTSRequestHandler<TData> : IVTSRequestHandler where TData : 
         HasData = hasData && data is not null;
     }
 
-    public void SerializeAndReturn(scoped ref readonly VTSRequestHeader header, Utf8JsonWriter writer)
+    public void SerializeAndReturn(scoped ref readonly VTSMemoryRequestHeader header, Utf8JsonWriter writer)
     {
         header.Begin(writer);
         if (HasData)
@@ -74,7 +74,7 @@ public sealed class VTSRequestHandler : IVTSRequestHandler
 {
     public IVTSSocket? Socket { get; set; }
     public IVTSRequestProcessor? Processor { get; set; }
-    public void SerializeAndReturn(scoped ref readonly VTSRequestHeader header, Utf8JsonWriter writer)
+    public void SerializeAndReturn(scoped ref readonly VTSMemoryRequestHeader header, Utf8JsonWriter writer)
     {
         header.Begin(writer);
         header.End(writer);

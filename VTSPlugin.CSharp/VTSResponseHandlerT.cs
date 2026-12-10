@@ -7,7 +7,7 @@ namespace VTSPlugin;
 /// </summary>
 /// <typeparam name="TState">State to provide to delegates.</typeparam>
 /// <typeparam name="TData">Data, deserialized from a received packed.</typeparam>
-public sealed class VTSResultHandler<TState, TData> : IVTSResponseHandler where TData : struct, IDisposable
+public sealed class VTSResponseHandler<TState, TData> : IVTSResponseHandler where TData : struct, IDisposable
 {
     public bool AllowDispatching => true;
     public VTSDataDeserializer<TData>? Deserializer { get; set; }

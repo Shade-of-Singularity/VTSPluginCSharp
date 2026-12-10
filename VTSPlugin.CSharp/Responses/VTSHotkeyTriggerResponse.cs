@@ -22,7 +22,7 @@ public sealed class VTSHotkeyTriggerResponse : VTSResponse<VTSHotkeyTriggerRespo
     /// </summary>
     /// <remarks>
     /// Rented members require extra care.
-    /// See <see cref="VTSRequestManagerExtensions"/> for implementation examples.
+    /// See <see cref="VTSPacketSenderExtensions"/> for implementation examples.
     /// </remarks>
     public static VTSHotkeyTriggerResponse Rent(VTSPool pool) => pool.Rent<VTSHotkeyTriggerResponse>();
 }

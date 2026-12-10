@@ -156,10 +156,10 @@ public sealed partial class JsonPropertyNamesGenerator : IIncrementalGenerator
                 var id = p.ChildTokens().First(static t => t.IsKind(SyntaxKind.IdentifierToken));
                 string name = id.ToString();
 
-                w.WriteLine($"public const string {id} = \"{id.ToString()}\"")
+                w.WriteLine($"public const string {id} = \"{id.ToString()}\"");
             }
 
-            w.WriteLine()
+            w.WriteLine();
 
             w.Indent--;
             w.Write('}');

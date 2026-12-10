@@ -6,13 +6,13 @@ namespace VTSPlugin;
 /// <summary>
 /// Stores information about a request header.
 /// </summary>
-public readonly struct VTSRequestHeader
+public readonly struct VTSMemoryRequestHeader
 {
     public ReadOnlyMemory<byte> APINameBytes { get; init; }
     public ReadOnlyMemory<byte> APIVersionBytes { get; init; }
     public ReadOnlyMemory<byte> RequestIDBytes { get; init; }
     public ReadOnlyMemory<byte> MessageTypeBytes { get; init; }
-    public VTSRequestHeader(ReadOnlyMemory<byte> memory)
+    public VTSMemoryRequestHeader(ReadOnlyMemory<byte> memory)
     {
         if (memory.IsEmpty) return;
 
@@ -22,22 +22,22 @@ public readonly struct VTSRequestHeader
             if (reader.TokenType != JsonTokenType.PropertyName)
                 return;
 
-            if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.APINameBytes))
+            if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.APINameBytes.Span))
             {
                 reader.Read();
                 APINameBytes = reader.ValueMemory(memory);
             }
-            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.APIVersionBytes))
+            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.APIVersionBytes.Span))
             {
                 reader.Read();
                 APIVersionBytes = reader.ValueMemory(memory);
             }
-            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.RequestIDBytes))
+            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.RequestIDBytes.Span))
             {
                 reader.Read();
                 RequestIDBytes = reader.ValueMemory(memory);
             }
-            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.MessageTypeBytes))
+            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.MessageTypeBytes.Span))
             {
                 reader.Read();
                 MessageTypeBytes = reader.ValueMemory(memory);

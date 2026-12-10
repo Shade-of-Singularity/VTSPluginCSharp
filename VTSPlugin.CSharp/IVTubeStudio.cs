@@ -5,9 +5,9 @@
 /// </summary>
 /// <remarks>
 /// This service will automatically connect to the latest found <see cref="IVTSEndPoint"/>, and authenticate.
-/// For simplicity, implements <see cref="IVTSPacketSender"/>, which routes send requests via an internal <see cref="IVTSConnection"/>.
+/// For simplicity, implements <see cref="IVTSRequestSender"/>, which routes send requests via an internal <see cref="IVTSConnection"/>.
 /// </remarks>
-public interface IVTubeStudio : IVTSSystem, IHasVTSLogger, IVTSPacketSender
+public interface IVTubeStudio : IVTSSystem, IHasVTSLogger, IVTSRequestSender
 {
     /// <summary>
     /// Plugin info to use when communicating with remote VTube Studio app.

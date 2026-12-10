@@ -4,7 +4,7 @@ using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
-public sealed class VTSUniTaskAutoResetResultHandler<TData> : IUniTaskSource<Response<TData>>, IVTSResponseHandler where TData : IDisposable
+public sealed class VTSUniTaskAutoResetResponseHandler<TData> : IUniTaskSource<Response<TData>>, IVTSResponseHandler where TData : IDisposable
 {
     public bool AllowDispatching => false; // UniTask doesn't use Dispatcher and relies on SyncronizationContext to dispatch await yields instead.
     public UniTask<Response<TData>> Task => new(this, Source.Version);
@@ -19,17 +19,17 @@ public sealed class VTSUniTaskAutoResetResultHandler<TData> : IUniTaskSource<Res
     /// <summary>
     /// .ctor is private, because <see cref="Create"/> should always be used instead.
     /// </summary>
-    private VTSUniTaskAutoResetResultHandler() { }
+    private VTSUniTaskAutoResetResponseHandler() { }
 
     /// <summary>
-    /// Retrieves instance of <see cref="VTSUniTaskAutoResetResultHandler{TData}"/> from a pool.
+    /// Retrieves instance of <see cref="VTSUniTaskAutoResetResponseHandler{TData}"/> from a pool.
     /// </summary>
     /// <remarks>
     /// Provided instance will be automatically returned back to pool after <see cref="Task"/> yields a result.
     /// </remarks>
-    public static VTSUniTaskAutoResetResultHandler<TData> Create()
+    public static VTSUniTaskAutoResetResponseHandler<TData> Create()
     {
-        var handler = VTSPool.Rent<VTSUniTaskAutoResetResultHandler<TData>>(static () => new());
+        var handler = VTSPool.Rent<VTSUniTaskAutoResetResponseHandler<TData>>(static () => new());
         handler.Version = handler.Source.Version;
         return handler;
     }
