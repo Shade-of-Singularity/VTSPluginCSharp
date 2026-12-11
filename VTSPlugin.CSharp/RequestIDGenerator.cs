@@ -12,7 +12,7 @@ public struct RequestIDGenerator
     /// Starts at 0, so we can use default(RequestIDGenerator) as initializer.
     /// But to comply with <see cref="RequestID.IsInvalid"/>
     /// </remarks>
-    private int m_NextID;
+    private long m_NextID;
     /// <summary>
     /// <summary>
     /// Acquires next global <see cref="RequestID"/>.
@@ -21,7 +21,7 @@ public struct RequestIDGenerator
     /// Does not handle conflict resolution!
     /// It has to be handled locally, by each caller.
     /// </remarks>
-    public RequestID GetNext() => new(unchecked((uint)Interlocked.Add(ref m_NextID, 2) - 1));
+    public RequestID GetNext() => new(unchecked((ulong)Interlocked.Add(ref m_NextID, 2) - 1));
     /// <summary>
     /// <summary>
     /// Acquires next global <see cref="RequestID"/>.
@@ -30,5 +30,5 @@ public struct RequestIDGenerator
     /// Does not handle conflict resolution!
     /// It has to be handled locally, by each caller.
     /// </remarks>
-    public uint GetNextRaw() => unchecked((uint)Interlocked.Add(ref m_NextID, 2) - 1);
+    public ulong GetNextRaw() => unchecked((ulong)Interlocked.Add(ref m_NextID, 2) - 1);
 }

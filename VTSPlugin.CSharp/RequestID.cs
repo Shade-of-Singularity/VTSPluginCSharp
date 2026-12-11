@@ -6,7 +6,7 @@ namespace VTSPlugin;
 /// <summary>
 /// Identifier for a request.
 /// </summary>
-public readonly struct RequestID(uint raw) : IEquatable<RequestID>
+public readonly struct RequestID(ulong id) : IEquatable<RequestID>
 {
     /// <summary>
     /// Whether this <see cref="RequestID"/> is not <see langword="default"/>.
@@ -29,7 +29,7 @@ public readonly struct RequestID(uint raw) : IEquatable<RequestID>
     /// <summary>
     /// Underlying <see langword="uint"/> identifier.
     /// </summary>
-    public readonly uint ID { get; } = raw;
+    public readonly ulong ID { get; } = id;
 
     /// <summary>
     /// Generator for global <see cref="RequestID"/>s.
@@ -42,7 +42,7 @@ public readonly struct RequestID(uint raw) : IEquatable<RequestID>
 
     /// <inheritdoc cref="RequestIDGenerator.GetNextRaw"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static uint NextRaw() => m_IDGenerator.GetNextRaw();
+    public static ulong NextRaw() => m_IDGenerator.GetNextRaw();
 
     public bool Equals(RequestID other) => other.ID == ID;
     public override bool Equals(object? obj) => obj is RequestID id && Equals(id);
@@ -60,8 +60,8 @@ public readonly struct RequestID(uint raw) : IEquatable<RequestID>
     public static bool operator !=(RequestID left, RequestID right) => left.ID != right.ID;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static explicit operator uint(RequestID requestID) => requestID.ID;
+    public static explicit operator ulong(RequestID requestID) => requestID.ID;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static explicit operator RequestID(uint raw) => new(raw);
+    public static explicit operator RequestID(ulong raw) => new(raw);
 }

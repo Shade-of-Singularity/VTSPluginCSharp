@@ -14,7 +14,7 @@ public static class RequestIDExtensions
     /// </summary>
     /// <exception cref="InvalidOperationException">Cannot read <see cref="RequestID"/> from current <see cref="Utf8JsonReader.ValueSpan"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static RequestID GetRequestID(ref this Utf8JsonReader reader) => new(QuickEncode.GetUInt32(reader.ValueSpan));
+    public static RequestID GetRequestID(ref this Utf8JsonReader reader) => new(QuickEncode.GetUInt64(reader.ValueSpan));
 
     /// <summary>
     /// Writes <see cref="RequestID"/> value to the <see cref="Utf8JsonWriter"/>.
@@ -22,9 +22,9 @@ public static class RequestIDExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void WriteRequestIDValue(this Utf8JsonWriter writer, RequestID requestID)
     {
-        Span<byte> bytes = stackalloc byte[QuickEncode.Int32EncodedLength + 2];
+        Span<byte> bytes = stackalloc byte[QuickEncode.Int64EncodedLength + 2];
         bytes[0] = (byte)'"';
-        bytes[^0] = (byte)'"';
+        bytes[QuickEncode.Int64EncodedLength + 1] = (byte)'"';
         QuickEncode.Encode(requestID.ID, bytes[1..^1]);
         writer.WriteRawValue(bytes, skipInputValidation: true);
     }
