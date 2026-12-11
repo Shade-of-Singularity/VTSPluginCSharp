@@ -15,7 +15,9 @@ public delegate void VTSConnectionStatusChangedEventHandler(VTSConnectionStatus 
 /// Note #2: API is kept more or less standardized, so it can be used in Consoles as well.
 ///  We will see how far it goes, but for now, it means we will just avoid adding <see cref="INotifyPropertyChanging"/>
 ///  and <see cref="INotifyPropertyChanged"/>, and instead will implement them in the class you will have to reference.
-public interface IVTSConnection : IVTSRequestProcessor, IHasVTSLogger
+/// TODO: Review API. Connect and Disconnect is more suitable for IVTSSocket, which has to stay, in case UDP changes for something else.
+///  Or in case someone wants to support packet fragmentation for UDPs.
+public interface IVTSConnection : IVTSRequestSender, IVTSResponseHandler, IHasVTSLogger
 {
     /// <summary>
     /// Callback for when <see cref="Status"/> changes.

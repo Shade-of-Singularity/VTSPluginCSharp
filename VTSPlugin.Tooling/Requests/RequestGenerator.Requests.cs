@@ -1,16 +1,21 @@
 ﻿namespace VTSPlugin.Tooling.Requests;
 
-public static partial class RequestGenerator
+partial class RequestGenerator
 {
     public static readonly List<RequestInfo> Requests = [
+        new() {
+            Name = "APIStateRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#available-examples",
+            JsonAPI = ""
+        },
         new() {
             Name = "AuthenticationTokenRequest",
             DocsLink = "https://github.com/DenchiSoft/VTubeStudio#authentication",
             JsonAPI = """
             {
-            	"pluginName": "My Cool Plugin",
-            	"pluginDeveloper": "My Name",
-            	"pluginIcon": "iVBORw0.........KGgoA="
+                "pluginName": "My Cool Plugin",
+                "pluginDeveloper": "My Name",
+                "pluginIcon": "iVBORw0.........KGgoA="
             }
             """,
         },
@@ -24,6 +29,26 @@ public static partial class RequestGenerator
                 "authenticationToken": "adcd-123-ef09-some-token-string-abcd"
             }
             """,
+        },
+        new() {
+            Name = "StatisticsRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#getting-current-vts-statistics",
+            JsonAPI = ""
+        },
+        new() {
+            Name = "VTSFolderInfoRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#getting-list-of-vts-folders",
+            JsonAPI = ""
+        },
+        new() {
+            Name = "CurrentModelRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#getting-the-currently-loaded-model",
+            JsonAPI = ""
+        },
+        new() {
+            Name = "AvailableModelsRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#getting-a-list-of-available-vts-models",
+            JsonAPI = ""
         },
         new() {
             Name = "ModelLoadRequest",
@@ -90,7 +115,12 @@ public static partial class RequestGenerator
             """,
         },
         new() {
-            Name = "ArtMeshAtPositionRequestBETA",
+            Name = "ArtMeshListRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#requesting-list-of-artmeshes-in-current-model",
+            JsonAPI = ""
+        },
+        new() {
+            Name = "ArtMeshAtPositionRequest",
             DocsLink = "https://github.com/DenchiSoft/VTubeStudio#requesting-list-of-artmeshes-at-position",
             JsonAPI = """
             {
@@ -106,32 +136,52 @@ public static partial class RequestGenerator
             JsonAPI = """
             {
                 "colorTint": {
-            	    "colorR": 255,
-            	    "colorG": 150,
-            	    "colorB": 0,
-            	    "colorA": 255,
-            	    "mixWithSceneLightingColor": 1
+                    "colorR": 255,
+                    "colorG": 150,
+                    "colorB": 0,
+                    "colorA": 255,
+                    "mixWithSceneLightingColor": 1,
                 },
                 "artMeshMatcher": {
-            	    "tintAll": false,
-            	    "artMeshNumber": [1, 3, 5],
-            	    "nameExact": ["eye_white_left", "eye_white_right"],
-            	    "nameContains": ["mouth"],
-            	    "tagExact": [],
-            	    "tagContains": ["MyTag"],
-            	    "artMeshGroupIDExact": ["5c1dc47c3b7447efa3cdd1bca56f4c27"]
+                    "tintAll": false,
+                    "artMeshNumber": [1, 3, 5],
+                    "nameExact": ["eye_white_left", "eye_white_right"],
+                    "nameContains": ["mouth"],
+                    "tagExact": ["MyExactTag"],
+                    "tagContains": ["MyTag"],
+                    "artMeshGroupIDExact": ["5c1dc47c3b7447efa3cdd1bca56f4c27"]
                 }
             }
             """,
         },
         new() {
+            Name = "SceneColorOverlayInfoRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#getting-scene-lighting-overlay-color",
+            JsonAPI = ""
+        },
+        new() {
+            Name = "FaceFoundRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#checking-if-face-is-currently-found-by-tracker",
+            JsonAPI = ""
+        },
+        new() {
+            Name = "InputParameterListRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#requesting-list-of-available-tracking-parameters",
+            JsonAPI = ""
+        },
+        new() {
             Name = "ParameterValueRequest",
-            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#get-the-value-for-one-specific-parameter-default-or-custom",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#get-the-value-for-one-specific-parameter,-default-or-custom",
             JsonAPI = """
             {
                 "name": "MyCustomParamName1"
             }
             """,
+        },
+        new() {
+            Name = "Live2DParameterListRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#get-the-value-for-all-live2d-parameters-in-the-current-model",
+            JsonAPI = ""
         },
         new() {
             Name = "ParameterCreationRequest",
@@ -163,18 +213,23 @@ public static partial class RequestGenerator
                 "faceFound": false,
                 "mode": "set",
                 "parameterValues": [
-            	    {
-            		    "id": "FaceAngleX",
-            		    "value": 12.31
-            	    },
-            	    {
-            		    "id": "MyNewParamName",
-            		    "weight": 0.8,
-            		    "value": 0.7
-            	    }
+                    {
+                        "id": "FaceAngleX",
+                        "value": 12.31,
+                    },
+                    {
+                        "id": "MyNewParamName",
+                        "weight": 0.8,
+                        "value": 0.7
+                    }
                 ]
             }
             """,
+        },
+        new() {
+            Name = "GetCurrentModelPhysicsRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#getting-physics-settings-of-currently-loaded-vts-model",
+            JsonAPI = ""
         },
         new() {
             Name = "SetCurrentModelPhysicsRequest",
@@ -182,26 +237,26 @@ public static partial class RequestGenerator
             JsonAPI = """
             {
                 "strengthOverrides": [
-            	    {
-            		    "id": "PhysicsSetting1",
-            		    "value": 1.5,
-            		    "setBaseValue": false,
-            		    "overrideSeconds": 2
-            	    }
+                    {
+                        "id": "PhysicsSetting1",
+                        "value": 1.5,
+                        "setBaseValue": false,
+                        "overrideSeconds": 2
+                    }
                 ],
                 "windOverrides": [
-            	    {
-            		    "id": "",
-            		    "value": 85,
-            		    "setBaseValue": true,
-            		    "overrideSeconds": 5
-            	    }
+                    {
+                        "id": "",
+                        "value": 85,
+                        "setBaseValue": true,
+                        "overrideSeconds": 5
+                    }
                 ]
             }
             """,
         },
         new() {
-            Name = "NDIConfigRequestBETA",
+            Name = "NDIConfigRequest",
             DocsLink = "https://github.com/DenchiSoft/VTubeStudio#get-and-set-ndi-settings",
             JsonAPI = """
             {
@@ -229,7 +284,7 @@ public static partial class RequestGenerator
         },
         new() {
             Name = "ItemLoadRequest",
-            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#custom-data-items",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#loading-item-into-the-scene",
             JsonAPI = """
             {
                 "fileName": "some_item_name.jpg",
@@ -262,13 +317,13 @@ public static partial class RequestGenerator
                 "allowUnloadingItemsLoadedByUserOrOtherPlugins": true,
                 "instanceIDs":
                 [
-            	    "SomeInstanceIdOfItemToUnload", "SomeOtherInstanceIdOfItemToUnload"
+                    "SomeInstanceIdOfItemToUnload", "SomeOtherInstanceIdOfItemToUnload",
                 ],
                 "fileNames":
                 [
-            	    "UnloadAllItemInstancesWithThisFileName", "SomeOtherFileName"
+                    "UnloadAllItemInstancesWithThisFileName", "SomeOtherFileName"
                 ]
-            }
+                }
             """,
         },
         new() {
@@ -295,32 +350,32 @@ public static partial class RequestGenerator
             {
                 "itemsToMove":
                 [
-            	    {
-            		    "itemInstanceID": "ItemInstanceId",
-            		    "timeInSeconds": 1,
-            		    "fadeMode": "easeOut",
-            		    "positionX": 0.2,
-            		    "positionY": -0.8,
-            		    "size": 0.6,
-            		    "rotation": 180,
-            		    "order": -1000,
-            		    "setFlip": true,
-            		    "flip": false,
-            		    "userCanStop": true
-            	    },
-            	    {
-            		    "itemInstanceID": "SomeOther_ItemInstanceId",
-            		    "timeInSeconds": 0.5,
-            		    "fadeMode": "zip",
-            		    "positionX": 1,
-            		    "positionY": 1,
-            		    "size": 0.3,
-            		    "rotation": 0,
-            		    "order": 25,
-            		    "setFlip": false,
-            		    "flip": false,
-            		    "userCanStop": false
-            	    }
+                    {
+                        "itemInstanceID": "ItemInstanceId",
+                        "timeInSeconds": 1,
+                        "fadeMode": "easeOut",
+                        "positionX": 0.2,
+                        "positionY": -0.8,
+                        "size": 0.6,
+                        "rotation": 180,
+                        "order": -1000,
+                        "setFlip": true,
+                        "flip": false,
+                        "userCanStop": true,
+                    },
+                    {
+                        "itemInstanceID": "SomeOther_ItemInstanceId",
+                        "timeInSeconds": 0.5,
+                        "fadeMode": "zip",
+                        "positionX": 1,
+                        "positionY": 1,
+                        "size": 0.3,
+                        "rotation": 0,
+                        "order": 25,
+                        "setFlip": false,
+                        "flip": false,
+                        "userCanStop": false
+                    }
                 ]
             }
             """,
@@ -336,7 +391,7 @@ public static partial class RequestGenerator
                 "setSplitPoint": "UseArtMeshID",
                 "setFrontOrder": "UseArtMeshID",
                 "setBackOrder": "UseSpecialID",
-                "splitAt": "MyArtMeshIDInItemModel91",		
+                "splitAt": "MyArtMeshIDInItemModel91",
                 "withinModelOrderFront": "MyArtMeshIDInMainModel73",
                 "withinModelOrderBack": "FullyInBack"
             }
@@ -351,15 +406,15 @@ public static partial class RequestGenerator
                 "helpOverride": "This text is shown when the user presses the ? button.",
                 "requestedArtMeshCount": 5,
                 "activeArtMeshes": [
-            	    "D_BODY_00",
-            	    "D_ARM_R_05"
+                    "D_BODY_00",
+                    "D_ARM_R_05"
                 ]
             }
             """,
         },
         new() {
             Name = "ItemPinRequest",
-            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#pinning-to-a-specific-position",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#pin-items-to-the-model",
             JsonAPI = """
             {
                 "pin": true,
@@ -368,16 +423,16 @@ public static partial class RequestGenerator
                 "sizeRelativeTo": "RelativeToWorld",
                 "vertexPinType": "Provided",
                 "pinInfo": {
-            	    "modelID": "d87b771d2902473bbaa0226d03ef4754",
-            	    "artMeshID": "hair_right_4",
-            	    "angle": 23.938,
-            	    "size": 0.33,
-            	    "vertexID1": 17,
-            	    "vertexID2": 9,
-            	    "vertexID3": 55,
-            	    "vertexWeight1": 0.25928378105163576,
-            	    "vertexWeight2": 0.6850675940513611,
-            	    "vertexWeight3": 0.055648624897003177
+                    "modelID": "d87b771d2902473bbaa0226d03ef4754",
+                    "artMeshID": "hair_right_4",
+                    "angle": 23.938,
+                    "size": 0.33,
+                    "vertexID1": 17,
+                    "vertexID2": 9,
+                    "vertexID3": 55,
+                    "vertexWeight1": 0.25928378105163576,
+                    "vertexWeight2": 0.6850675940513611,
+                    "vertexWeight3": 0.055648624897003177
                 }
             }
             """,
@@ -391,10 +446,10 @@ public static partial class RequestGenerator
                 "fillPostProcessingEffectsArray": true,
                 "effectIDFilter":
                 [
-            	    "ASCII",
-            	    "ColorGrading",
-            	    "WeatherEffects",
-            	    "ChromaticAberration"
+                    "ASCII",
+                    "ColorGrading",
+                    "WeatherEffects",
+                    "ChromaticAberration"
                 ]
             }
             """,
@@ -414,23 +469,34 @@ public static partial class RequestGenerator
                 "randomizeAll": false,
                 "randomizeAllChaosLevel" : 0.0,
                 "postProcessingValues": [
-            	    {
-            		    "configID": "Backlight_Strength",
-            		    "configValue": "0.8"
-            	    },
-            	    {
-            		    "configID": "Bloom_Strength",
-            		    "configValue": "1.0"
-            	    },
-            	    {
-            		    "configID": "Bloom_StreakVertical",
-            		    "configValue": "false"
-            	    },
-            	    {
-            		    "configID": "Bloom_StreakColorTint",
-            		    "configValue": "220308FF"
-            	    }
+                    {
+                        "configID": "Backlight_Strength",
+                        "configValue": "0.8",
+                    },
+                    {
+                        "configID": "Bloom_Strength",
+                        "configValue": "1.0",
+                    },
+                    {
+                        "configID": "Bloom_StreakVertical",
+                        "configValue": "false",
+                    },
+                    {
+                        "configID": "Bloom_StreakColorTint",
+                        "configValue": "220308FF"
+                    }
                 ]
+            }
+            """,
+        },
+        new() {
+            Name = "EventSubscriptionRequest",
+            DocsLink = "https://github.com/DenchiSoft/VTubeStudio/tree/master/Events#subscribing-and-unsubscribing",
+            JsonAPI = """
+            {
+                "eventName": "ModelLoadedEvent",
+                "subscribe": true,
+                "config": {}
             }
             """,
         },

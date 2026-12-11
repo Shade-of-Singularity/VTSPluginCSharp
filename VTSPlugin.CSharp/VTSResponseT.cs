@@ -50,6 +50,10 @@ public readonly struct Response<T> : IDisposable where T : IDisposable
     /// <remarks>
     /// This value is <see langword="true"/> only for successful requests.
     /// </remarks>
+    /// Note for maintainers: in older versions, you could use <![CDATA[response.HasData(out var data)]]> to both check for data and to get it in a field.
+    ///  In v1.0, after moving to stack-based processing, this will re-allocate the <see cref="Data"/>, which is potentially a struct, on stack.
+    ///  Reallocation is a bit CPU-expensive, so we would like to avoid that.
+    ///  Especially since the response handling happens on the UI thread.
     [MemberNotNullWhen(true, nameof(Data))]
     public readonly bool HasData { get; }
     /// <summary>
@@ -82,7 +86,7 @@ public readonly struct Response<T> : IDisposable where T : IDisposable
     }
 
     /// <summary>
-    /// .ctor for successful a resut.
+    /// .ctor for successful a result.
     /// </summary>
     /// <param name="hasData">Whether <paramref name="data"/> should be read or not. Especially useful with value types.</param>
     /// <param name="data">Data to be returned as a result of the operation.</param>

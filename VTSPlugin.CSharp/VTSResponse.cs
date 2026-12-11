@@ -6,7 +6,7 @@ namespace VTSPlugin;
 /// <summary>
 /// Struct for describing a result of a <see cref="UniTask{T}"/>-based request.
 /// </summary>
-public readonly struct Response(ErrorID errorID, string errorMessage)
+public readonly struct VTSResponse(ErrorID errorID, string errorMessage)
 {
     /// <summary>
     /// Default successful result.
@@ -15,7 +15,7 @@ public readonly struct Response(ErrorID errorID, string errorMessage)
     /// Different from <see langword="default"/>,
     /// since <see cref="VTSPlugin.ErrorID"/> of 0 maps to <see cref="ErrorID.InternalServerError"/>!
     /// </remarks>
-    public static Response Successful
+    public static VTSResponse Successful
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => new(ErrorID.None, string.Empty);

@@ -22,7 +22,7 @@ public readonly ref struct VTSStackErrorData
             if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.ErrorIDBytes.Span))
             {
                 reader.Read();
-                ErrorID = reader.TryGetInt32(out int value) ? (ErrorID)value : ErrorID.None;
+                ErrorID = (ErrorID)reader.GetInt32();
             }
             else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.MessageBytes.Span))
             {

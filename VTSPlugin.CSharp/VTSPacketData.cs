@@ -4,9 +4,12 @@ using VTSPlugin.Pooling;
 namespace VTSPlugin;
 
 /// <summary>
-/// Base class for all data entries in all packets.
+/// Base class for all preserved data entries in all packets.
 /// </summary>
-public abstract class VTSPacketData : Pooling.IVTSPoolable
+/// <remarks>
+/// See also: <see cref="IVTSPreservable{T}"/>
+/// </remarks>
+public abstract class VTSPacketData : IVTSPoolable
 {
     /// <remarks>
     /// By default, serializes the packet using <see cref="JsonSerializer"/> with <see cref="VTSAPI.JsonLoggingOptions"/>.

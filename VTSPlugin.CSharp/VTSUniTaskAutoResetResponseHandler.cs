@@ -4,12 +4,12 @@ using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
-public sealed class VTSUniTaskAutoResetResponseHandler : IUniTaskSource<Response>, IVTSResponseHandler
+public sealed class VTSUniTaskAutoResetResponseHandler : IUniTaskSource<VTSResponse>, IVTSResponseHandler
 {
     public bool AllowDispatching => false; // UniTask doesn't use Dispatcher and relies on SyncronizationContext to dispatch await yields instead.
-    public UniTask<Response> Task => new(this, Source.Version);
+    public UniTask<VTSResponse> Task => new(this, Source.Version);
 
-    private UniTaskCompletionSourceCore<Response> Source;
+    private UniTaskCompletionSourceCore<VTSResponse> Source;
     private short Version;
 
     /// <summary>
@@ -31,8 +31,8 @@ public sealed class VTSUniTaskAutoResetResponseHandler : IUniTaskSource<Response
     }
 
     // TODO: Check if it returns to the pool. Because I don't think it does.
-    Response IUniTaskSource<Response>.GetResult(short token) => Source.GetResult(token);
-    Response IValueTaskSource<Response>.GetResult(short token)
+    VTSResponse IUniTaskSource<VTSResponse>.GetResult(short token) => Source.GetResult(token);
+    VTSResponse IValueTaskSource<VTSResponse>.GetResult(short token)
     {
         try
         {
@@ -45,10 +45,10 @@ public sealed class VTSUniTaskAutoResetResponseHandler : IUniTaskSource<Response
     }
 
     void IUniTaskSource.GetResult(short token) => ((IValueTaskSource)this).GetResult(token);
-    UniTaskStatus IUniTaskSource<Response>.GetStatus(short token) => Source.GetStatus(token);
+    UniTaskStatus IUniTaskSource<VTSResponse>.GetStatus(short token) => Source.GetStatus(token);
     UniTaskStatus IUniTaskSource.GetStatus(short token) => Source.GetStatus(token);
     UniTaskStatus IUniTaskSource.UnsafeGetStatus() => Source.UnsafeGetStatus();
-    void IUniTaskSource<Response>.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
+    void IUniTaskSource<VTSResponse>.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
     void IUniTaskSource.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
 
     public void SetPacket(ReadOnlyPoolableMemory<byte> jsonDataPacket) => jsonDataPacket.Dispose(); // Packet data isn't needed.
@@ -56,13 +56,13 @@ public sealed class VTSUniTaskAutoResetResponseHandler : IUniTaskSource<Response
     public void SetError(ErrorID errorID, string errorMessage)
     {
         if (Version == Source.Version)
-            Source.TrySetResult(new Response(errorID, errorMessage));
+            Source.TrySetResult(new VTSResponse(errorID, errorMessage));
     }
 
     public void SetSuccess()
     {
         if (Version == Source.Version)
-            Source.TrySetResult(Response.Successful);
+            Source.TrySetResult(VTSResponse.Successful);
     }
 
     public void InvokeAndReturn() { } // Nothing to invoke nor return.

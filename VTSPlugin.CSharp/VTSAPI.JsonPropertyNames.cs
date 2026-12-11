@@ -36,6 +36,15 @@ static partial class VTSAPI
         public const string InstanceID = "instanceID";
         public const string WindowTitle = "windowTitle";
 
+        // Event information:
+        public const string EventName = "eventName";
+        public const string Subscribe = "subscribe";
+        public const string Config = "config";
+        public const string SubscribedEventCount = "subscribedEventCount";
+        public const string SubscribedEvents = "subscribedEvents";
+
+
+
         // Respective read-only memory.
         /// <inheritdoc cref="APIName"/>
         public static readonly ReadOnlyMemory<byte> APINameBytes = Encoding.GetBytes(APIName);
@@ -72,6 +81,21 @@ static partial class VTSAPI
 
         /// <inheritdoc cref="WindowTitle"/>
         public static readonly ReadOnlyMemory<byte> WindowTitleBytes = Encoding.GetBytes(WindowTitle);
+
+        /// <inheritdoc cref="EventName"/>
+        public static readonly ReadOnlyMemory<byte> EventNameBytes = Encoding.GetBytes(EventName);
+
+        /// <inheritdoc cref="Subscribe"/>
+        public static readonly ReadOnlyMemory<byte> SubscribeBytes = Encoding.GetBytes(Subscribe);
+
+        /// <inheritdoc cref="Config"/>
+        public static readonly ReadOnlyMemory<byte> ConfigBytes = Encoding.GetBytes(Config);
+
+        /// <inheritdoc cref="SubscribedEventCount"/>
+        public static readonly ReadOnlyMemory<byte> SubscribedEventCountBytes = Encoding.GetBytes(SubscribedEventCount);
+
+        /// <inheritdoc cref="SubscribedEvents"/>
+        public static readonly ReadOnlyMemory<byte> SubscribedEventsBytes = Encoding.GetBytes(SubscribedEvents);
 
 
 
@@ -226,7 +250,6 @@ static partial class VTSAPI
         public const string Models = "models";
         public const string Backgrounds = "backgrounds";
         public const string Items = "items";
-        public const string Config = "config";
         public const string Logs = "logs";
         public const string Backup = "backup";
         public const string ModelLoaded = "modelLoaded";
@@ -802,9 +825,6 @@ static partial class VTSAPI
 
         /// <inheritdoc cref="Items"/>
         public static readonly ReadOnlyMemory<byte> ItemsBytes = Encoding.GetBytes(Items);
-
-        /// <inheritdoc cref="Config"/>
-        public static readonly ReadOnlyMemory<byte> ConfigBytes = Encoding.GetBytes(Config);
 
         /// <inheritdoc cref="Logs"/>
         public static readonly ReadOnlyMemory<byte> LogsBytes = Encoding.GetBytes(Logs);

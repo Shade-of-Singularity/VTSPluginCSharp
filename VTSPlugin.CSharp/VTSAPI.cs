@@ -23,33 +23,45 @@ namespace VTSPlugin;
 public static partial class VTSAPI
 {
     /// <summary>
-    /// API Name that is used in <see cref="JsonPropertyNames.APIName"/> unless user overwrites it.
+    /// API Name used for communicating with VTube Studio.
     /// </summary>
     /// <remarks>
-    /// This is the only API Name defined in VTube Studio API: https://github.com/DenchiSoft/VTubeStudio
-    /// You can manually overwrite it for each request individually.
+    /// You can learn more in the official VTube Studio documentation: https://github.com/DenchiSoft/VTubeStudio
     /// </remarks>
     public static readonly string DefaultAPIName = "VTubeStudioPublicAPI";
     /// <summary>
-    /// API Version to use in <see cref="JsonPropertyNames.APIVersion"/> unless user overwrites it.
+    /// Default API Version of all requests.
     /// </summary>
     /// <remarks>
     /// This is the only API Version defined in VTube Studio API: https://github.com/DenchiSoft/VTubeStudio
     /// You can manually overwrite it for each request individually.
+    /// See also: <seealso cref="VTSRequest.APIVersion"/>.
     /// </remarks>
     public static readonly string DefaultAPIVersion = "1.0";
     /// <summary>
-    /// <see cref="DefaultAPIName"/>, pre-encoded into a set of UTF8 bytes.
+    /// Appears at the end of every event callback message type.
     /// </summary>
+    public const string EventSuffix = "Event";
+    /// <remarks>
+    /// Pre-encoded into a set of UTF8 bytes.
+    /// </remarks>
+    /// <inheritdoc cref="DefaultAPIName"/>
     public static readonly ReadOnlyMemory<byte> DefaultAPINameBytes = Encoding.GetBytes(DefaultAPIName);
-    /// <summary>
-    /// <see cref="DefaultAPIVersion"/>, pre-encoded into a set of UTF8 bytes.
-    /// </summary>
+    /// <remarks>
+    /// Pre-encoded into a set of UTF8 bytes.
+    /// </remarks>
+    /// <inheritdoc cref="DefaultAPIVersion"/>
     public static readonly ReadOnlyMemory<byte> DefaultAPIVersionBytes = Encoding.GetBytes(DefaultAPIVersion);
+    /// <remarks>
+    /// Pre-encoded into a set of UTF8 bytes.
+    /// </remarks>
+    /// <inheritdoc cref="EventSuffix"/>
+    public static readonly ReadOnlyMemory<byte> EventSuffixBytes = Encoding.GetBytes(EventSuffix);
     /// <summary>
     /// How many characters any JSON packet data field should be to be parsed.
     /// </summary>
-    internal const int MinimumJSONPacketDataLength = 2; // Corresponds to: "{}"
+    /// Needs anything more than: <![CDATA[{"":}]]>
+    public const int MinimumJSONPacketDataLength = 6;
     /// <summary>
     /// Default port used for a discovery service.
     /// </summary>
@@ -113,8 +125,16 @@ public static partial class VTSAPI
     /// <summary>
     /// Options used with internal <see cref="Utf8JsonWriter"/>s.
     /// </summary>
+    /// <remarks>
+    /// Sets <see cref="JsonWriterOptions.SkipValidation"/> to <see langword="true"/>!
+    /// This will make it faster, but will make issues harder to spot!
+    /// In testing environments, provide your own options instead!
+    /// </remarks>
     public static readonly JsonWriterOptions JsonWriterOptions = new()
     {
+#if !DEBUG
+        SkipValidation = true,
+#endif
         Indented = false,
     };
     /// <summary>
@@ -131,6 +151,7 @@ public static partial class VTSAPI
 
         RuntimeHelpers.RunClassConstructor(typeof(JsonPropertyNames).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(MessageTypes).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(EventNames).TypeHandle);
     }
 
     /// <summary>
@@ -147,7 +168,6 @@ public static partial class VTSAPI
     /// </returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsInfinite(TimeSpan timeout) => timeout.Ticks == default;
-
     /// <summary>
     /// Whether <paramref name="timeout"/>, specifically in VTS Requests timeout context, is finite and a request should start a timeout timer.
     /// </summary>

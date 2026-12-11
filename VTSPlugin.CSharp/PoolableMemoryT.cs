@@ -1,5 +1,4 @@
 ﻿using System.Buffers;
-using System.Collections;
 using System.Runtime.CompilerServices;
 
 namespace VTSPlugin;
@@ -11,12 +10,13 @@ namespace VTSPlugin;
 /// If <typeparamref name="T"/> is a reference type - <see cref="Memory"/> will be cleared as well.
 /// </remarks>
 [CollectionBuilder(typeof(PoolableMemoryBuilder), nameof(PoolableMemoryBuilder.Create))]
-public readonly struct PoolableMemory<T> : IEnumerable<T>, IDisposable
+public readonly struct PoolableMemory<T> : IDisposable
 {
     public static readonly PoolableMemory<T> Empty = default;
     static readonly bool ClearArrayOnReturn = !typeof(T).IsValueType;
     public bool IsEmpty => count == 0;
     public Memory<T> Memory => count > 0 ? owner!.Memory[start..count] : Memory<T>.Empty;
+    public Span<T> Span => count > 0 ? owner!.Memory[start..count].Span : Span<T>.Empty;
     private readonly IMemoryOwner<T>? owner;
     private readonly int start;
     private readonly int count;
@@ -53,12 +53,6 @@ public readonly struct PoolableMemory<T> : IEnumerable<T>, IDisposable
 
     public override string ToString() => $"{typeof(PoolableMemory<T>).FullName} [{count}]";
     public Span<T>.Enumerator GetEnumerator() => Memory.Span.GetEnumerator();
-    IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<T>)this).GetEnumerator();
-    IEnumerator<T> IEnumerable<T>.GetEnumerator()
-    {
-        foreach (var item in Memory.Span)
-            yield return item;
-    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void CopyTo(T[] array) => CopyTo(array, 0);

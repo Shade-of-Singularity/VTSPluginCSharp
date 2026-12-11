@@ -5,7 +5,7 @@ namespace VTSPlugin;
 static partial class VTSAPI
 {
     /// <summary>
-    /// Collection of very common message types.
+    /// Collection of all message types, with UTF8 pre-encoded variation for each of them.
     /// </summary>
     public static class MessageTypes
     {
@@ -18,17 +18,18 @@ static partial class VTSAPI
         /// Special message type for API errors.
         /// </summary>
         public const string APIError = "APIError";
+
         /// <summary>
-        /// Appears at the end of every event callback message type.
+        /// Message type for subscribing and unsubscribing from specific events.
         /// </summary>
-        public const string EventSuffix = "Event";
+        public const string EventSubscriptionRequest = "EventSubscriptionRequest";
 
         // Respective read-only memory.
         /// <inheritdoc cref="APIError"/>
         public static readonly ReadOnlyMemory<byte> APIErrorBytes = Encoding.GetBytes(APIError);
 
-        /// <inheritdoc cref="EventSuffix"/>
-        public static readonly ReadOnlyMemory<byte> EventSuffixBytes = Encoding.GetBytes(EventSuffix);
+        /// <inheritdoc cref="EventSubscriptionRequest"/>
+        public static readonly ReadOnlyMemory<byte> EventSubscriptionRequestBytes = Encoding.GetBytes(EventSubscriptionRequest);
 
 
 
@@ -38,22 +39,33 @@ static partial class VTSAPI
         /// .
         /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===]]>
         #region Common Property Names
+        public const string APIStateRequest = "APIStateRequest";
         public const string AuthenticationTokenRequest = "AuthenticationTokenRequest";
         public const string AuthenticationRequest = "AuthenticationRequest";
+        public const string StatisticsRequest = "StatisticsRequest";
+        public const string VTSFolderInfoRequest = "VTSFolderInfoRequest";
+        public const string CurrentModelRequest = "CurrentModelRequest";
+        public const string AvailableModelsRequest = "AvailableModelsRequest";
         public const string ModelLoadRequest = "ModelLoadRequest";
         public const string MoveModelRequest = "MoveModelRequest";
         public const string HotkeysInCurrentModelRequest = "HotkeysInCurrentModelRequest";
         public const string HotkeyTriggerRequest = "HotkeyTriggerRequest";
         public const string ExpressionStateRequest = "ExpressionStateRequest";
         public const string ExpressionActivationRequest = "ExpressionActivationRequest";
-        public const string ArtMeshAtPositionRequestBETA = "ArtMeshAtPositionRequestBETA";
+        public const string ArtMeshListRequest = "ArtMeshListRequest";
+        public const string ArtMeshAtPositionRequest = "ArtMeshAtPositionRequest";
         public const string ColorTintRequest = "ColorTintRequest";
+        public const string SceneColorOverlayInfoRequest = "SceneColorOverlayInfoRequest";
+        public const string FaceFoundRequest = "FaceFoundRequest";
+        public const string InputParameterListRequest = "InputParameterListRequest";
         public const string ParameterValueRequest = "ParameterValueRequest";
+        public const string Live2DParameterListRequest = "Live2DParameterListRequest";
         public const string ParameterCreationRequest = "ParameterCreationRequest";
         public const string ParameterDeletionRequest = "ParameterDeletionRequest";
         public const string InjectParameterDataRequest = "InjectParameterDataRequest";
+        public const string GetCurrentModelPhysicsRequest = "GetCurrentModelPhysicsRequest";
         public const string SetCurrentModelPhysicsRequest = "SetCurrentModelPhysicsRequest";
-        public const string NDIConfigRequestBETA = "NDIConfigRequestBETA";
+        public const string NDIConfigRequest = "NDIConfigRequest";
         public const string ItemListRequest = "ItemListRequest";
         public const string ItemLoadRequest = "ItemLoadRequest";
         public const string ItemUnloadRequest = "ItemUnloadRequest";
@@ -64,7 +76,6 @@ static partial class VTSAPI
         public const string ItemPinRequest = "ItemPinRequest";
         public const string PostProcessingListRequest = "PostProcessingListRequest";
         public const string PostProcessingUpdateRequest = "PostProcessingUpdateRequest";
-        public const string APIStateRequest = "APIStateRequest";
         public const string APIStateResponse = "APIStateResponse";
         public const string AuthenticationTokenResponse = "AuthenticationTokenResponse";
         public const string AuthenticationResponse = "AuthenticationResponse";
@@ -73,11 +84,13 @@ static partial class VTSAPI
         public const string CurrentModelResponse = "CurrentModelResponse";
         public const string AvailableModelsResponse = "AvailableModelsResponse";
         public const string ModelLoadResponse = "ModelLoadResponse";
+        public const string MoveModelResponse = "MoveModelResponse";
         public const string HotkeysInCurrentModelResponse = "HotkeysInCurrentModelResponse";
         public const string HotkeyTriggerResponse = "HotkeyTriggerResponse";
         public const string ExpressionStateResponse = "ExpressionStateResponse";
+        public const string ExpressionActivationResponse = "ExpressionActivationResponse";
         public const string ArtMeshListResponse = "ArtMeshListResponse";
-        public const string ArtMeshAtPositionResponseBETA = "ArtMeshAtPositionResponseBETA";
+        public const string ArtMeshAtPositionResponse = "ArtMeshAtPositionResponse";
         public const string ColorTintResponse = "ColorTintResponse";
         public const string SceneColorOverlayInfoResponse = "SceneColorOverlayInfoResponse";
         public const string FaceFoundResponse = "FaceFoundResponse";
@@ -86,7 +99,9 @@ static partial class VTSAPI
         public const string Live2DParameterListResponse = "Live2DParameterListResponse";
         public const string ParameterCreationResponse = "ParameterCreationResponse";
         public const string ParameterDeletionResponse = "ParameterDeletionResponse";
+        public const string InjectParameterDataResponse = "InjectParameterDataResponse";
         public const string GetCurrentModelPhysicsResponse = "GetCurrentModelPhysicsResponse";
+        public const string SetCurrentModelPhysicsResponse = "SetCurrentModelPhysicsResponse";
         public const string NDIConfigResponse = "NDIConfigResponse";
         public const string ItemListResponse = "ItemListResponse";
         public const string ItemLoadResponse = "ItemLoadResponse";
@@ -102,11 +117,26 @@ static partial class VTSAPI
 
         #region UTF8 ReadOnlyMemory blocks
 
+        /// <inheritdoc cref="APIStateRequest"/>
+        public static readonly ReadOnlyMemory<byte> APIStateRequestBytes = Encoding.GetBytes(APIStateRequest);
+
         /// <inheritdoc cref="AuthenticationTokenRequest"/>
         public static readonly ReadOnlyMemory<byte> AuthenticationTokenRequestBytes = Encoding.GetBytes(AuthenticationTokenRequest);
 
         /// <inheritdoc cref="AuthenticationRequest"/>
         public static readonly ReadOnlyMemory<byte> AuthenticationRequestBytes = Encoding.GetBytes(AuthenticationRequest);
+
+        /// <inheritdoc cref="StatisticsRequest"/>
+        public static readonly ReadOnlyMemory<byte> StatisticsRequestBytes = Encoding.GetBytes(StatisticsRequest);
+
+        /// <inheritdoc cref="VTSFolderInfoRequest"/>
+        public static readonly ReadOnlyMemory<byte> VTSFolderInfoRequestBytes = Encoding.GetBytes(VTSFolderInfoRequest);
+
+        /// <inheritdoc cref="CurrentModelRequest"/>
+        public static readonly ReadOnlyMemory<byte> CurrentModelRequestBytes = Encoding.GetBytes(CurrentModelRequest);
+
+        /// <inheritdoc cref="AvailableModelsRequest"/>
+        public static readonly ReadOnlyMemory<byte> AvailableModelsRequestBytes = Encoding.GetBytes(AvailableModelsRequest);
 
         /// <inheritdoc cref="ModelLoadRequest"/>
         public static readonly ReadOnlyMemory<byte> ModelLoadRequestBytes = Encoding.GetBytes(ModelLoadRequest);
@@ -126,14 +156,29 @@ static partial class VTSAPI
         /// <inheritdoc cref="ExpressionActivationRequest"/>
         public static readonly ReadOnlyMemory<byte> ExpressionActivationRequestBytes = Encoding.GetBytes(ExpressionActivationRequest);
 
-        /// <inheritdoc cref="ArtMeshAtPositionRequestBETA"/>
-        public static readonly ReadOnlyMemory<byte> ArtMeshAtPositionRequestBETABytes = Encoding.GetBytes(ArtMeshAtPositionRequestBETA);
+        /// <inheritdoc cref="ArtMeshListRequest"/>
+        public static readonly ReadOnlyMemory<byte> ArtMeshListRequestBytes = Encoding.GetBytes(ArtMeshListRequest);
+
+        /// <inheritdoc cref="ArtMeshAtPositionRequest"/>
+        public static readonly ReadOnlyMemory<byte> ArtMeshAtPositionRequestBytes = Encoding.GetBytes(ArtMeshAtPositionRequest);
 
         /// <inheritdoc cref="ColorTintRequest"/>
         public static readonly ReadOnlyMemory<byte> ColorTintRequestBytes = Encoding.GetBytes(ColorTintRequest);
 
+        /// <inheritdoc cref="SceneColorOverlayInfoRequest"/>
+        public static readonly ReadOnlyMemory<byte> SceneColorOverlayInfoRequestBytes = Encoding.GetBytes(SceneColorOverlayInfoRequest);
+
+        /// <inheritdoc cref="FaceFoundRequest"/>
+        public static readonly ReadOnlyMemory<byte> FaceFoundRequestBytes = Encoding.GetBytes(FaceFoundRequest);
+
+        /// <inheritdoc cref="InputParameterListRequest"/>
+        public static readonly ReadOnlyMemory<byte> InputParameterListRequestBytes = Encoding.GetBytes(InputParameterListRequest);
+
         /// <inheritdoc cref="ParameterValueRequest"/>
         public static readonly ReadOnlyMemory<byte> ParameterValueRequestBytes = Encoding.GetBytes(ParameterValueRequest);
+
+        /// <inheritdoc cref="Live2DParameterListRequest"/>
+        public static readonly ReadOnlyMemory<byte> Live2DParameterListRequestBytes = Encoding.GetBytes(Live2DParameterListRequest);
 
         /// <inheritdoc cref="ParameterCreationRequest"/>
         public static readonly ReadOnlyMemory<byte> ParameterCreationRequestBytes = Encoding.GetBytes(ParameterCreationRequest);
@@ -144,11 +189,14 @@ static partial class VTSAPI
         /// <inheritdoc cref="InjectParameterDataRequest"/>
         public static readonly ReadOnlyMemory<byte> InjectParameterDataRequestBytes = Encoding.GetBytes(InjectParameterDataRequest);
 
+        /// <inheritdoc cref="GetCurrentModelPhysicsRequest"/>
+        public static readonly ReadOnlyMemory<byte> GetCurrentModelPhysicsRequestBytes = Encoding.GetBytes(GetCurrentModelPhysicsRequest);
+
         /// <inheritdoc cref="SetCurrentModelPhysicsRequest"/>
         public static readonly ReadOnlyMemory<byte> SetCurrentModelPhysicsRequestBytes = Encoding.GetBytes(SetCurrentModelPhysicsRequest);
 
-        /// <inheritdoc cref="NDIConfigRequestBETA"/>
-        public static readonly ReadOnlyMemory<byte> NDIConfigRequestBETABytes = Encoding.GetBytes(NDIConfigRequestBETA);
+        /// <inheritdoc cref="NDIConfigRequest"/>
+        public static readonly ReadOnlyMemory<byte> NDIConfigRequestBytes = Encoding.GetBytes(NDIConfigRequest);
 
         /// <inheritdoc cref="ItemListRequest"/>
         public static readonly ReadOnlyMemory<byte> ItemListRequestBytes = Encoding.GetBytes(ItemListRequest);
@@ -180,9 +228,6 @@ static partial class VTSAPI
         /// <inheritdoc cref="PostProcessingUpdateRequest"/>
         public static readonly ReadOnlyMemory<byte> PostProcessingUpdateRequestBytes = Encoding.GetBytes(PostProcessingUpdateRequest);
 
-        /// <inheritdoc cref="APIStateRequest"/>
-        public static readonly ReadOnlyMemory<byte> APIStateRequestBytes = Encoding.GetBytes(APIStateRequest);
-
         /// <inheritdoc cref="APIStateResponse"/>
         public static readonly ReadOnlyMemory<byte> APIStateResponseBytes = Encoding.GetBytes(APIStateResponse);
 
@@ -207,6 +252,9 @@ static partial class VTSAPI
         /// <inheritdoc cref="ModelLoadResponse"/>
         public static readonly ReadOnlyMemory<byte> ModelLoadResponseBytes = Encoding.GetBytes(ModelLoadResponse);
 
+        /// <inheritdoc cref="MoveModelResponse"/>
+        public static readonly ReadOnlyMemory<byte> MoveModelResponseBytes = Encoding.GetBytes(MoveModelResponse);
+
         /// <inheritdoc cref="HotkeysInCurrentModelResponse"/>
         public static readonly ReadOnlyMemory<byte> HotkeysInCurrentModelResponseBytes = Encoding.GetBytes(HotkeysInCurrentModelResponse);
 
@@ -216,11 +264,14 @@ static partial class VTSAPI
         /// <inheritdoc cref="ExpressionStateResponse"/>
         public static readonly ReadOnlyMemory<byte> ExpressionStateResponseBytes = Encoding.GetBytes(ExpressionStateResponse);
 
+        /// <inheritdoc cref="ExpressionActivationResponse"/>
+        public static readonly ReadOnlyMemory<byte> ExpressionActivationResponseBytes = Encoding.GetBytes(ExpressionActivationResponse);
+
         /// <inheritdoc cref="ArtMeshListResponse"/>
         public static readonly ReadOnlyMemory<byte> ArtMeshListResponseBytes = Encoding.GetBytes(ArtMeshListResponse);
 
-        /// <inheritdoc cref="ArtMeshAtPositionResponseBETA"/>
-        public static readonly ReadOnlyMemory<byte> ArtMeshAtPositionResponseBETABytes = Encoding.GetBytes(ArtMeshAtPositionResponseBETA);
+        /// <inheritdoc cref="ArtMeshAtPositionResponse"/>
+        public static readonly ReadOnlyMemory<byte> ArtMeshAtPositionResponseBytes = Encoding.GetBytes(ArtMeshAtPositionResponse);
 
         /// <inheritdoc cref="ColorTintResponse"/>
         public static readonly ReadOnlyMemory<byte> ColorTintResponseBytes = Encoding.GetBytes(ColorTintResponse);
@@ -246,8 +297,14 @@ static partial class VTSAPI
         /// <inheritdoc cref="ParameterDeletionResponse"/>
         public static readonly ReadOnlyMemory<byte> ParameterDeletionResponseBytes = Encoding.GetBytes(ParameterDeletionResponse);
 
+        /// <inheritdoc cref="InjectParameterDataResponse"/>
+        public static readonly ReadOnlyMemory<byte> InjectParameterDataResponseBytes = Encoding.GetBytes(InjectParameterDataResponse);
+
         /// <inheritdoc cref="GetCurrentModelPhysicsResponse"/>
         public static readonly ReadOnlyMemory<byte> GetCurrentModelPhysicsResponseBytes = Encoding.GetBytes(GetCurrentModelPhysicsResponse);
+
+        /// <inheritdoc cref="SetCurrentModelPhysicsResponse"/>
+        public static readonly ReadOnlyMemory<byte> SetCurrentModelPhysicsResponseBytes = Encoding.GetBytes(SetCurrentModelPhysicsResponse);
 
         /// <inheritdoc cref="NDIConfigResponse"/>
         public static readonly ReadOnlyMemory<byte> NDIConfigResponseBytes = Encoding.GetBytes(NDIConfigResponse);

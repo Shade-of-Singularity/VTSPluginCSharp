@@ -1,12 +1,50 @@
 ﻿using Cysharp.Threading.Tasks;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
-using VTSPlugin.Pooling;
-using VTSPlugin.Requests;
 using VTSPlugin.Responses;
 using VTSPlugin.SourceGen.Attributes;
 
 namespace VTSPlugin;
+
+public static class Examples
+{
+    public static async UniTaskVoid Main(IVTSRequestSender sender)
+    {
+        string context = "you should play unbeatable";
+        {
+            using var response = await sender.RequestAPIState(timeout: TimeSpan.FromSeconds(30));
+            if (response.HasData)
+            {
+                Console.WriteLine($"Active: {response.Data.Active}");
+                Console.WriteLine($"CurrentSessionAuthenticated: {response.Data.CurrentSessionAuthenticated}");
+                Console.WriteLine($"VTubeStudioVersion: {response.Data.VTubeStudioVersion}");
+            }
+        }
+        {
+            sender.RequestCurrentModel(context,
+                onSuccess: static (ctx, hasData, ref readonly data) => Console.WriteLine($"Received: {data} (provided: {hasData})\r\nAlso, {ctx}."),
+                onError: static (ctx, errorID, errorMessage) => Console.WriteLine($"Errored ({errorID}) with a message: {errorMessage}\r\nAlso, {ctx}."),
+                timeout: TimeSpan.FromSeconds(30));
+        }
+        {
+            sender.RequestAvailableModelsStack(context,
+                onSuccess: static (ctx, hasData, ref readonly data) => Console.WriteLine($"Received: {data} (provided: {hasData})\r\nAlso, {ctx}."),
+                onError: static (ctx, errorID, errorMessage) => Console.WriteLine($"Errored ({errorID}) with a message: {errorMessage}\r\nAlso, {ctx}."),
+                timeout: TimeSpan.FromSeconds(30));
+        }
+        {
+            sender.RequestInputParameterList(context,
+                onSuccess: static (ctx, hasData, ref readonly data) =>
+                {
+                    Console.WriteLine($"Has data: {hasData}");
+                    Console.WriteLine($"Default: {string.Join(", ", data.DefaultParameters)} (provided: {hasData})");
+                    Console.WriteLine($"Custom: {string.Join(", ", data.CustomParameters)} (provided: {hasData})");
+                    Console.WriteLine($"Also, {ctx}.");
+                },
+                onError: static (ctx, errorID, errorMessage) => Console.WriteLine($"Errored ({errorID}) with a message: {errorMessage}\r\nAlso, {ctx}"),
+                timeout: TimeSpan.FromSeconds(30));
+        }
+    }
+}
 
 /// <summary>
 /// Extensions for sending requests to a remote VTube Studio.
@@ -23,12 +61,11 @@ public static partial class VTSPacketSenderExtensions
         /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===]]>
         private static bool DeserializeAPIState(ReadOnlySpan<byte> utf8json, ref VTSStructAPIStateResponse result)
         {
-            if (utf8json.Length > VTSAPI.MinimumJSONPacketDataLength)
-            {
-                result = new(utf8json);
-                return true;
-            }
-            return false;
+            if (utf8json.Length < VTSAPI.MinimumJSONPacketDataLength)
+                return false;
+
+            result = new(utf8json);
+            return true;
         }
 
         /// <summary>
@@ -41,75 +78,12 @@ public static partial class VTSPacketSenderExtensions
         [VTSGenerateRequestAPIMethods(nameof(DeserializeAPIState), nameof(VTSStructAPIStateResponse))]
         public void RequestAPIState(IVTSResponseHandler handler, TimeSpan timeout = default)
         {
-            sender.Send(VTSRequestInfo.FromMessageType(VTSAPI.MessageTypes.APIStateRequestBytes), handler, timeout);
-        }
-
-        /// <inheritdoc cref="RequestAPIState(IVTSRequestSender, TimeSpan)"/>
-        public UniTask<Response<VTSStructAPIStateResponse>> RequestAPIState(TimeSpan timeout = default)
-        {
-            var handler = VTSUniTaskAutoResetResponseHandler<VTSStructAPIStateResponse>.Create();
-            handler.Deserializer = DeserializeAPIState;
-            RequestAPIState(sender, handler, timeout);
-            return handler.Task;
-        }
-
-        /// <inheritdoc cref="RequestAPIState(IVTSRequestSender, TimeSpan)"/>
-        public void RequestAPIStateStack(
-            VTSSuccessResultEventHandler<VTSStructAPIStateResponse> onSuccess,
-            VTSErrorResultEventHandler onError,
-            TimeSpan timeout = default)
-        {
-            var handler = VTSPool.Rent<VTSStackResponseHandler<VTSStructAPIStateResponse>>();
-            handler.Deserializer = DeserializeAPIState;
-            handler.OnSuccess = onSuccess;
-            handler.OnError = onError;
-            RequestAPIState(sender, handler, timeout);
-        }
-
-        /// <inheritdoc cref="RequestAPIState(IVTSRequestSender, TimeSpan)"/>
-        public void RequestAPIStateStack<TState>(TState state,
-            VTSStatefulSuccessResultEventHandler<TState, VTSStructAPIStateResponse> onSuccess,
-            VTSStatefulErrorResultEventHandler<TState> onError,
-            TimeSpan timeout = default)
-        {
-            var handler = VTSPool.Rent<VTSStackResponseHandler<TState, VTSStructAPIStateResponse>>();
-            handler.Deserializer = DeserializeAPIState;
-            handler.OnSuccess = onSuccess;
-            handler.OnError = onError;
-            handler.State = state;
-            RequestAPIState(sender, handler, timeout);
-        }
-
-        /// <inheritdoc cref="RequestAPIState(IVTSRequestSender, TimeSpan)"/>
-        public void RequestAPIState(
-            VTSSuccessResultEventHandler<VTSStructAPIStateResponse> onSuccess,
-            VTSErrorResultEventHandler onError,
-            TimeSpan timeout = default)
-        {
-            var handler = VTSPool.Rent<VTSResponseHandler<VTSStructAPIStateResponse>>();
-            handler.Deserializer = DeserializeAPIState;
-            handler.OnSuccess = onSuccess;
-            handler.OnError = onError;
-            RequestAPIState(sender, handler, timeout);
-        }
-
-        /// <inheritdoc cref="RequestAPIState(IVTSRequestSender, TimeSpan)"/>
-        public void RequestAPIState<TState>(TState state,
-            VTSStatefulSuccessResultEventHandler<TState, VTSStructAPIStateResponse> onSuccess,
-            VTSStatefulErrorResultEventHandler<TState> onError,
-            TimeSpan timeout = default)
-        {
-            var handler = VTSPool.Rent<VTSResponseHandler<TState, VTSStructAPIStateResponse>>();
-            handler.Deserializer = DeserializeAPIState;
-            handler.OnSuccess = onSuccess;
-            handler.OnError = onError;
-            handler.State = state;
-            RequestAPIState(sender, handler, timeout);
+            sender.Send(VTSRequest.FromMessageType(VTSAPI.MessageTypes.APIStateRequestBytes), handler, timeout);
         }
 
 
 
-
+        /*
         /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===<![CDATA[
         /// .
         /// .                                           Authentication Request
@@ -329,6 +303,96 @@ public static partial class VTSPacketSenderExtensions
             var task = sender.Request<VTSAvailableModelsResponse>(request, timeout);
             VTSPool.Return(request);
             return task;
+        }*/
+
+
+
+
+        /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===<![CDATA[
+        /// .
+        /// .                                            Current Model Request
+        /// .
+        /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===]]>
+        private static bool DeserializeCurrentModel(ReadOnlySpan<byte> utf8json, ref VTSStructCurrentModelResponse result)
+        {
+            if (utf8json.Length < VTSAPI.MinimumJSONPacketDataLength)
+                return false;
+
+            result = new(utf8json);
+            return true;
+        }
+
+        /// <summary>
+        /// Requests information about currently loaded model.
+        /// </summary>
+        /// <remarks>
+        /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#getting-the-currently-loaded-model"/>
+        /// </remarks>
+        /// <param name="timeout">Maximum waiting time until the request times out. <see langword="default"/> is infinite timeout.</param>
+        [VTSGenerateRequestAPIMethods(nameof(DeserializeCurrentModel), nameof(VTSStructCurrentModelResponse))]
+        public void RequestCurrentModel(IVTSResponseHandler handler, TimeSpan timeout = default)
+        {
+            sender.Send(VTSRequest.FromMessageType(VTSAPI.MessageTypes.CurrentModelRequestBytes), handler, timeout);
+        }
+
+
+
+
+        /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===<![CDATA[
+        /// .
+        /// .                                          Available Models Request
+        /// .
+        /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===]]>
+        private static bool DeserializeAvailableModels(ReadOnlySpan<byte> utf8json, ref VTSStructAvailableModelsResponse result)
+        {
+            if (utf8json.Length < VTSAPI.MinimumJSONPacketDataLength)
+                return false;
+
+            result = new(utf8json);
+            return true;
+        }
+
+        /// <summary>
+        /// Requests information about all models, available to the plugin and a user.
+        /// </summary>
+        /// <remarks>
+        /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#getting-a-list-of-available-vts-models"/>
+        /// </remarks>
+        /// <param name="timeout">Maximum waiting time until the request times out. <see langword="default"/> is infinite timeout.</param>
+        [VTSGenerateRequestAPIMethods(nameof(DeserializeAvailableModels), nameof(VTSStructAvailableModelsResponse))]
+        public void RequestAvailableModels(IVTSResponseHandler handler, TimeSpan timeout = default)
+        {
+            sender.Send(VTSRequest.FromMessageType(VTSAPI.MessageTypes.AvailableModelsRequestBytes), handler, timeout);
+        }
+
+
+
+
+        /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===<![CDATA[
+        /// .
+        /// .                                        Input Parameter List Request
+        /// .
+        /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===]]>
+        private static bool DeserializeInputParameterList(ReadOnlySpan<byte> utf8json, ref VTSStructInputParameterListResponse result)
+        {
+            if (utf8json.Length < VTSAPI.MinimumJSONPacketDataLength)
+                return false;
+
+            result = new(utf8json);
+            return true;
+        }
+
+        /// <summary>
+        /// Requests information about all models, available to the plugin and a user.
+        /// </summary>
+        /// <remarks>
+        /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#requesting-list-of-available-tracking-parameters"/>
+        /// </remarks>
+        /// <param name="timeout">Maximum waiting time until the request times out. <see langword="default"/> is infinite timeout.</param>
+        [VTSGenerateRequestAPIMethods(nameof(DeserializeInputParameterList), nameof(VTSStructInputParameterListResponse))]
+        public void RequestInputParameterList(IVTSResponseHandler handler, TimeSpan timeout = default)
+        {
+            sender.Send(VTSRequest.FromMessageType(VTSAPI.MessageTypes.InputParameterListRequestBytes), handler, timeout);
         }
     }
 }
@@ -336,60 +400,60 @@ public static partial class VTSPacketSenderExtensions
 /// <summary>
 /// Some test methods, to test how API looks like so far.
 /// </summary>
-static class APITests
-{
-    static async UniTaskVoid Main()
-    {
-        IVTSPlugin plugin = null!;
-        IVTSRequestManager vts = null!;
-        IVTSTokenStorage storage = new VTSConcurrentFileTokenStorage();
+//static class APITests
+//{
+//    static async UniTaskVoid Main()
+//    {
+//        IVTSPlugin plugin = null!;
+//        IVTSRequestManager vts = null!;
+//        IVTSTokenStorage storage = new VTSConcurrentFileTokenStorage();
 
-        var api = await vts.RequestAPIState();
-        if (api.IsSuccessful(out var apiData))
-        {
-            IVTSLogger.Default.LogInfo($"API state (Active: {apiData.Active}, authenticated: {apiData.CurrentSessionAuthenticated}, VTS version: {apiData.VTubeStudioVersion})");
-        }
-        else
-        {
-            IVTSLogger.Default.LogWarn($"Cannot retrieve VTube Studio API state! Error message: {api.ErrorMessage.AsUTF8String()}");
-        }
+//        var api = await vts.RequestAPIState();
+//        if (api.IsSuccessful(out var apiData))
+//        {
+//            IVTSLogger.Default.LogInfo($"API state (Active: {apiData.Active}, authenticated: {apiData.CurrentSessionAuthenticated}, VTS version: {apiData.VTubeStudioVersion})");
+//        }
+//        else
+//        {
+//            IVTSLogger.Default.LogWarn($"Cannot retrieve VTube Studio API state! Error message: {api.ErrorMessage.AsUTF8String()}");
+//        }
 
-        var token = await vts.RequestAuthenticationToken(plugin, storage);
-        if (token.IsSuccessful(out var tokenData))
-        {
-            // Note: Don't do this! Do not log access tokens to console, or any interfaces, where it can be seen by other people.
-            IVTSLogger.Default.LogInfo($"Authenticated! New authentication token: {tokenData.AuthenticationToken}");
-        }
-        else
-        {
-            IVTSLogger.Default.LogWarn($"Cannot request new token! Error message: {token.ErrorMessage.AsUTF8String()}");
-        }
+//        var token = await vts.RequestAuthenticationToken(plugin, storage);
+//        if (token.IsSuccessful(out var tokenData))
+//        {
+//            // Note: Don't do this! Do not log access tokens to console, or any interfaces, where it can be seen by other people.
+//            IVTSLogger.Default.LogInfo($"Authenticated! New authentication token: {tokenData.AuthenticationToken}");
+//        }
+//        else
+//        {
+//            IVTSLogger.Default.LogWarn($"Cannot request new token! Error message: {token.ErrorMessage.AsUTF8String()}");
+//        }
 
-        var auth = await vts.RequestAuthentication(plugin, storage);
-        if (auth.IsSuccessful(out var authData) && authData.Authenticated)
-        {
-            if (authData.Authenticated)
-            {
-                IVTSLogger.Default.LogInfo($"Authenticated successfully!");
-            }
-            else
-            {
-                IVTSLogger.Default.LogWarn($"Authentication failed or cancelled was cancelled. Reason: {authData.Reason}");
-            }
-        }
-        else
-        {
-            IVTSLogger.Default.LogWarn($"Authentication request failed! Error message: {auth.ErrorMessage.AsUTF8String()}");
-        }
+//        var auth = await vts.RequestAuthentication(plugin, storage);
+//        if (auth.IsSuccessful(out var authData) && authData.Authenticated)
+//        {
+//            if (authData.Authenticated)
+//            {
+//                IVTSLogger.Default.LogInfo($"Authenticated successfully!");
+//            }
+//            else
+//            {
+//                IVTSLogger.Default.LogWarn($"Authentication failed or cancelled was cancelled. Reason: {authData.Reason}");
+//            }
+//        }
+//        else
+//        {
+//            IVTSLogger.Default.LogWarn($"Authentication request failed! Error message: {auth.ErrorMessage.AsUTF8String()}");
+//        }
 
-        var models = await vts.RequestAvailableModels();
-        if (models.IsSuccessful(out var modelsData))
-        {
-            IVTSLogger.Default.LogInfo($"Models info (Amount: {modelsData.NumberOfModels}). Models:\n{string.Join("\n", modelsData.AvailableModels?.Select(static m => $"ID: {m.ModelID}, Name: {m.ModelName}, Loaded: {m.ModelLoaded}") ?? [])}");
-        }
-        else
-        {
-            IVTSLogger.Default.LogWarn($"Cannot retrieve available models from VTube Studio!");
-        }
-    }
-}
+//        var models = await vts.RequestAvailableModels();
+//        if (models.IsSuccessful(out var modelsData))
+//        {
+//            IVTSLogger.Default.LogInfo($"Models info (Amount: {modelsData.NumberOfModels}). Models:\n{string.Join("\n", modelsData.AvailableModels?.Select(static m => $"ID: {m.ModelID}, Name: {m.ModelName}, Loaded: {m.ModelLoaded}") ?? [])}");
+//        }
+//        else
+//        {
+//            IVTSLogger.Default.LogWarn($"Cannot retrieve available models from VTube Studio!");
+//        }
+//    }
+//}

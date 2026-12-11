@@ -4,16 +4,6 @@ using System.IO;
 namespace VTSPlugin;
 
 /// <summary>
-/// Interface for associating <see cref="IVTSLogger"/> with specific <see cref="IVTSLoggerInitializationOptions"/>.
-/// </summary>
-/// <typeparam name="T"><see cref="IVTSLogger"/> initialization options.</typeparam>
-public interface IVTSLogger<T> : IVTSLogger, IVTSSystem<T> where T : IVTSLoggerInitializationOptions
-{
-    /// <inheritdoc cref="IVTSLogger.Options"/>
-    public new T Options { get; }
-}
-
-/// <summary>
 /// Interface for a logger, responsible for displaying things in console view and/or logging things to the disk.
 /// </summary>
 /// <remarks>
@@ -42,14 +32,14 @@ public interface IVTSLogger : IVTSSystem
     /// If provided with null - resets back to <see cref="VTSConsoleLogger"/>.
     /// </para>
     /// </remarks>
-    public static IVTSLogger Default
-#if UNITY
-    { get; set => throw new System.NotImplementedException(); } = VTSConsoleLogger.Instance;
-#elif GODOT
-    { get; set => throw new System.NotImplementedException(); } = VTSConsoleLogger.Instance;
-#else
-    { get; set => field = value ?? VTSConsoleLogger.Instance; } = VTSConsoleLogger.Instance;
-#endif
+    public static IVTSLogger Default => throw new NotImplementedException();
+    //#if UNITY
+    //    { get; set => throw new System.NotImplementedException(); } = VTSConsoleLogger.Instance;
+    //#elif GODOT
+    //    { get; set => throw new System.NotImplementedException(); } = VTSConsoleLogger.Instance;
+    //#else
+    //    { get; set => field = value ?? VTSConsoleLogger.Instance; } = VTSConsoleLogger.Instance;
+    //#endif
     /// <summary>
     /// Default value for <see cref="LogFileName"/>.
     /// </summary>

@@ -36,13 +36,13 @@ public interface IVTSEndPoint : INotifyPropertyChanged
     /// <summary>
     /// Last tick when <see cref="KeepAlive"/> was used.
     /// </summary>
-    int LastKeepAliveTick { get; }
+    uint LastKeepAliveTick { get; }
     /// <summary>
     /// Kills end-point and all associated 
     /// </summary>
     void Kill();
     /// <summary>
-    /// Registers <see cref="Environment.TickCount64"/> to <see cref="LastKeepAliveTick"/>.
+    /// Registers <see cref="Environment.TickCount"/> to <see cref="LastKeepAliveTick"/>.
     /// </summary>
     /// <remarks>
     /// If end-point is killed - method won't throw, but will not restore killed end-point either!

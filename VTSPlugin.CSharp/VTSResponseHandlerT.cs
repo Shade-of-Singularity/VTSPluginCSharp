@@ -86,6 +86,7 @@ public sealed class VTSResponseHandler<TState, TData> : IVTSResponseHandler wher
         var state = State ?? throw new InvalidOperationException($"{nameof(State)} was not provided!");
         var data = Data;
 
+        // TODO: Review exception handling architecture.
         try
         {
             if (ErrorID == ErrorID.None)

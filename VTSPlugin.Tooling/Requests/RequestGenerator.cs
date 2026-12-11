@@ -32,6 +32,9 @@ public static partial class RequestGenerator
         Directory.CreateDirectory(outputDirectory);
         foreach (var r in Requests)
         {
+            if (r.JsonAPI.Length < 4)
+                continue;
+
             using StringWriter s = new();
             using IndentedTextWriter w = new(s);
             w.WriteLine("using System.Runtime.CompilerServices;");
@@ -228,8 +231,8 @@ public static partial class RequestGenerator
                 string name = CommonGenerator.GetPropertyName(p.Name);
                 w.Write($$"""[JsonPropertyName(VTSAPI.JsonPropertyNames.{{name}})] """);
                 w.WriteLine($$"""public {{CommonGenerator.KindAsString(p.Value.ValueKind, p.Value)}} {{name}} { get; set; }""");
-                w.WriteLine();
             }
+            w.WriteLine();
 
             w.WriteLine($"""/// <inheritdoc/>""");
             w.WriteLine($"""public override void Reset()""");
@@ -269,7 +272,7 @@ public static partial class RequestGenerator
             w.Indent--;
             w.WriteLine('}');
 
-            File.WriteAllText($"{outputDirectory}/{r.Name}.g.cs", s.ToString());
+            File.WriteAllText($"{outputDirectory}/{r.Name}.cs", s.ToString());
         }
     }
 }

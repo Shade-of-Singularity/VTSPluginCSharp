@@ -11,7 +11,7 @@ namespace VTSPlugin;
 public sealed class VTSPoolableJsonTypeInfoResolver : DefaultJsonTypeInfoResolver
 {
     /// <summary>
-    /// Static instance to use in all serializers.
+    /// Static instance to use in all VTS Json deserializers, that require pooling.
     /// </summary>
     public static readonly VTSPoolableJsonTypeInfoResolver Instance = new();
 
