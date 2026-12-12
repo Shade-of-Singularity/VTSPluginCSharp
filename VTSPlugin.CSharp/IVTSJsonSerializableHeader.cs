@@ -2,21 +2,27 @@
 
 namespace VTSPlugin;
 
+/// <summary>
+/// Interface for serializable packet headers.
+/// </summary>
 public interface IVTSJsonSerializableHeader
 {
     /// <summary>
     /// Serializes a beginning of the packet, before a data field is written.
     /// </summary>
     /// <remarks>
-    /// This method should NOT provide a "data" field!
-    /// Data field is provided automatically, if packet has any data.
+    /// If <paramref name="hasData"/> is set - should also write a data/event field.
+    /// Data is expected to be <see cref="IVTSJsonSerializable"/>.
     /// </remarks>
-    public void SerializeStartPacket(Utf8JsonWriter writer);
+    /// <param name="hasData">Whether request has any data field. In Events - this is config field instead.</param>
+    public void SerializeStartPacket(Utf8JsonWriter writer, bool hasData);
     /// <summary>
     /// Serializes a packet end, closing everything data-delated.
     /// </summary>
     /// <remarks>
-    /// Usually all it does is writing one or two last <see cref="JsonTokenType.EndObject"/> tokens.
+    /// Usually all it does is writing <see cref="JsonTokenType.EndObject"/> tokens to close the packet payload.
+    /// See also: <see cref="VTSRequestHeader"/>.
     /// </remarks>
-    public void SerializeEndPacket(Utf8JsonWriter writer);
+    /// <param name="hasData">Whether request has any data field. In Events - this is config field instead.</param>
+    public void SerializeEndPacket(Utf8JsonWriter writer, bool hasData);
 }

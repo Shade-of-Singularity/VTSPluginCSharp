@@ -216,25 +216,12 @@ namespace VTSPlugin;
 // TODO: Use also in discovery system.
 public readonly ref struct VTSStackResponseHeader
 {
-    public ReadOnlySpan<byte> APIName { get; }
-    public ReadOnlySpan<byte> APIVersion { get; }
-    public ReadOnlySpan<byte> Timestamp { get; }
-    public ReadOnlySpan<byte> RequestID { get; }
-    public ReadOnlySpan<byte> MessageType { get; }
-    public ReadOnlySpan<byte> Data { get; }
-
-    public VTSStackResponseHeader(
-        ReadOnlySpan<byte> apiName, ReadOnlySpan<byte> apiVersion, ReadOnlySpan<byte> timestamp,
-        ReadOnlySpan<byte> requestID, ReadOnlySpan<byte> messageType, ReadOnlySpan<byte> data)
-    {
-        APIName = apiName;
-        APIVersion = apiVersion;
-        Timestamp = timestamp;
-        RequestID = requestID;
-        MessageType = messageType;
-        Data = data;
-    }
-
+    public ReadOnlySpan<byte> APIName { get; init; }
+    public ReadOnlySpan<byte> APIVersion { get; init; }
+    public ReadOnlySpan<byte> Timestamp { get; init; }
+    public ReadOnlySpan<byte> RequestID { get; init; }
+    public ReadOnlySpan<byte> MessageType { get; init; }
+    public ReadOnlySpan<byte> Data { get; init; }
     public VTSStackResponseHeader(ReadOnlySpan<byte> span)
     {
         if (span.IsEmpty) return;

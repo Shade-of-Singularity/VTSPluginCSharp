@@ -18,7 +18,7 @@ public interface IVTSResponseHandler : IVTSPoolable
     /// </summary>
     /// <remarks>
     /// When set to <see langword="false"/>, or when caller is missing <see cref="IVTSDispatcher"/> -
-    ///  <see cref="InvokeAndReturn"/> will run right after <see cref="Deserialize"/> on the same thread..
+    ///  <see cref="InvokeAndReturn"/> will run right after <see cref="Deserialize"/> on the same thread.
     /// </remarks>
     bool AllowDispatching { get; }
     /// <summary>

@@ -16,12 +16,13 @@ public interface IVTSRequestSender
     /// </summary>
     /// TODO: Review whether we should use VTSPacketData or a class-based carrier instead.
     /// <typeparam name="TData">Data field of the request. Can be either <see langword="class"/> or a <see langword="struct"/>.</typeparam>
-    ErrorID Send<TData>(VTSRequest<TData> request, IVTSResponseHandler handler, TimeSpan timeout = default)
+    ErrorID Send<TData>(VTSRequest request, TData data, IVTSResponseHandler handler, TimeSpan timeout = default)
         where TData : IEquatable<TData>, IVTSJsonSerializable, IDisposable;
+
     /// <summary>
     /// Sends a configuration-less event subscribe/unsubscribe request to VTube Studio(s).
     /// </summary>
-    ErrorID Send(VTSEventRequest request, IVTSResponseHandler handler, TimeSpan timeout = default);
+    ErrorID Subscribe(VTSEventRequest request, IVTSResponseHandler handler, TimeSpan timeout = default);
     /// <summary>
     /// Sends a event subscribe/unsubscribe request to VTube Studio(s).
     /// </summary>
@@ -30,6 +31,6 @@ public interface IVTSRequestSender
     /// Note: This will not be supported unless you can disable toggle it off, since storing <typeparamref name="TConfig"/> for a long time is sub-optimal.
     /// </remarks>
     /// <typeparam name="TConfig">Event configuration information to attach</typeparam>
-    ErrorID Send<TConfig>(VTSEventRequest<TConfig> request, IVTSResponseHandler handler, TimeSpan timeout = default)
+    ErrorID Subscribe<TConfig>(VTSEventRequest request, TConfig config, IVTSResponseHandler handler, TimeSpan timeout = default)
         where TConfig : IEquatable<TConfig>, IVTSJsonSerializable, IDisposable;
 }

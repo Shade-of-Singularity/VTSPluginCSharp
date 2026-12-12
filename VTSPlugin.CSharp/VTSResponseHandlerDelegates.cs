@@ -1,8 +1,5 @@
-﻿using System.Text.Json;
+﻿namespace VTSPlugin;
 
-namespace VTSPlugin;
-
-public delegate void VTSDataSerializer<TData>(ref readonly TData data, Utf8JsonWriter writer);
 /// <summary>
 /// Deserializes a data field from <paramref name="utf8json"/> into an actual <typeparamref name="TData"/> type.
 /// </summary>

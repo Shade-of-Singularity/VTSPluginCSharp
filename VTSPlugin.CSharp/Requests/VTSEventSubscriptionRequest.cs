@@ -21,6 +21,7 @@ public readonly struct VTSStructEventSubscriptionRequest<TConfig> : IVTSPreserva
     /// <inheritdoc/>
     public void Serialize(Utf8JsonWriter writer)
     {
+        writer.WriteStartObject();
         writer.WriteString(VTSAPI.JsonPropertyNames.EventNameBytes.Span, EventName);
         writer.WriteBoolean(VTSAPI.JsonPropertyNames.SubscribeBytes.Span, Subscribe);
         if (Config is not null)
@@ -29,6 +30,7 @@ public readonly struct VTSStructEventSubscriptionRequest<TConfig> : IVTSPreserva
             Config.Serialize(writer);
             writer.WriteEndObject();
         }
+        writer.WriteEndObject();
     }
 
     /// <inheritdoc/>

@@ -1,5 +1,4 @@
-﻿using System.Text.Json;
-using VTSPlugin.Pooling;
+﻿using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
@@ -8,6 +7,14 @@ namespace VTSPlugin;
 /// </summary>
 public interface IVTSRequestSerializer : IVTSPoolable
 {
+    /// <summary>
+    /// Whether <see cref="InvokeAndReturn"/> can be dispatched with <see cref="IVTSDispatcher"/>.
+    /// </summary>
+    /// <remarks>
+    /// When set to <see langword="false"/>, or when caller is missing <see cref="IVTSDispatcher"/> -
+    ///  <see cref="InvokeAndReturn"/> will run right after <see cref="Serialize"/> on the same thread.
+    /// </remarks>
+    bool AllowDispatching { get; }
     /// <summary>
     /// Serializes the data into a <paramref name="writer"/>.
     /// </summary>
@@ -24,140 +31,12 @@ public interface IVTSRequestSerializer : IVTSPoolable
     /// <summary>
     /// Marks serialization as successful. 
     /// </summary>
-    /// Note: might be removed, as the callback is set by <see cref="Serialize(Utf8JsonWriter)"/> method itself.
+    /// Note: might be removed, as the callback is set by <see cref="Serialize"/> method itself.
     void SetSuccess();
     /// <summary>
     /// Provides all consumers with a packet, and disposes used resources.
     /// </summary>
     void InvokeAndReturn();
-}
-
-public static class SerializationExperiments
-{
-    // Pipeline:
-    // 1. User prepares the payload.
-    // 2. Payload is set in a serializer.
-    // 3. Serializer receives RequestID.
-}
-
-public sealed class VTSRequestSerializer<TState, THeader, TData> : IVTSRequestSerializer, IVTSPoolable
-    where THeader : struct, IEquatable<THeader>, IVTSJsonSerializableHeader, IDisposable
-    where TData : IEquatable<TData>, IVTSJsonSerializable, IDisposable
-{
-    public VTSStatefulSerializationSuccessEventHandler<TState, THeader>? OnSuccess { get; set; }
-    public VTSStatefulSerializationErrorEventHandler<TState, THeader>? OnError { get; set; }
-    public TState? State { get; set; }
-
-    // Serialization:
-    TData? Data;
-    bool HasData;
-    THeader Header;
-    bool ShouldError;
-    Exception? Exception;
-    readonly Utf8JsonWriter JsonWriter;
-    readonly MemoryBufferWriter<byte> Buffer = new(MemoryBufferWriterOptions.ClearOnClear);
-    public VTSRequestSerializer() => JsonWriter = new(Buffer, VTSAPI.JsonWriterOptions);
-
-    public void Setup<Y>(in THeader header, Y? data) where Y : class, TData
-    {
-        Data = data;
-        Header = header;
-        HasData = data is not null;
-    }
-
-    public void Setup(in THeader header, bool hasData, TData? data)
-    {
-        Data = data;
-        Header = header;
-        HasData = hasData && data is not null;
-    }
-
-    public void Serialize()
-    {
-        JsonWriter.Reset();
-        Header.SerializeStartPacket(JsonWriter);
-        if (HasData)
-        {
-            JsonWriter.WritePropertyName(VTSAPI.JsonPropertyNames.DataBytes.Span);
-            Data!.Serialize(JsonWriter);
-            Data.Dispose();
-            HasData = false;
-        }
-        Header.SerializeEndPacket(JsonWriter);
-    }
-
-    public void SetError(Exception? exception)
-    {
-        ShouldError = true;
-        Exception = exception;
-        if (HasData)
-        {
-            Data!.Dispose();
-            Data = default;
-            HasData = false;
-        }
-    }
-
-    public void SetSuccess()
-    {
-        ShouldError = false;
-        if (HasData)
-        {
-            Data!.Dispose();
-            Data = default;
-            HasData = false;
-        }
-    }
-
-    public void InvokeAndReturn()
-    {
-        var header = Header;
-        var state = State ?? throw new ArgumentException($"State was not provided to {nameof(VTSRequestSerializer<,,>)}");
-
-        // TODO: Review exception handling architecture.
-        if (ShouldError)
-        {
-            try
-            {
-                OnError?.Invoke(state, ref header, Exception);
-            }
-            finally // Allows exception to propagate to the caller.
-            {
-                Header.Dispose();
-                VTSPool.Return(this);
-            }
-        }
-        else
-        {
-            try
-            {
-                OnSuccess?.Invoke(state, ref header, Buffer.WrittenSpan);
-            }
-            catch (Exception exception) // Tries to report the exception to the handler.
-            {
-                OnError?.Invoke(state, ref header, exception);
-            }
-            finally
-            {
-                Header.Dispose();
-                VTSPool.Return(this);
-            }
-        }
-    }
-
-    public void Reset()
-    {
-        if (HasData)
-        {
-            Data!.Dispose();
-            Data = default;
-            HasData = false;
-        }
-        Header = default;
-        ShouldError = false;
-        Exception = default;
-        JsonWriter.Reset();
-    }
 }
 
 //public sealed class VTSRequestHandler<TData> : IVTSRequestSerializer where TData : IVTSJsonSerializable

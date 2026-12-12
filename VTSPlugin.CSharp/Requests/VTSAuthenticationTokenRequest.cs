@@ -20,9 +20,11 @@ public readonly struct VTSStructAuthenticationTokenRequest : IVTSPreservable<VTS
     /// <inheritdoc/>
     public void Serialize(Utf8JsonWriter writer)
     {
+        writer.WriteStartObject();
         writer.WriteString(VTSAPI.JsonPropertyNames.PluginNameBytes.Span, PluginName);
         writer.WriteString(VTSAPI.JsonPropertyNames.PluginDeveloperBytes.Span, PluginDeveloper);
         writer.WriteString(VTSAPI.JsonPropertyNames.PluginIconBytes.Span, PluginIcon);
+        writer.WriteEndObject();
     }
 
     /// <inheritdoc/>

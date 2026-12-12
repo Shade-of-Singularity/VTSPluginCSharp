@@ -1,25 +1,45 @@
 ﻿using System.Runtime.CompilerServices;
+using System.Text.Json;
 
 namespace VTSPlugin;
 
 /// <summary>
-/// Descriptor for a request without a data field.
+/// Header for a generic request.
 /// Contains everything you can change about a request.
+/// <para>
 /// Constructed using <seealso cref="FromMessageType"/>.
+/// </para>
 /// </summary>
 /// <remarks>
 /// API Docs: <see href="https://github.com/DenchiSoft/VTubeStudio"/>
+/// <para>
+/// <see cref="VTSAPI.JsonPropertyNames.APIName"/> always defaults to <see cref="VTSAPI.DefaultAPIName"/>.
+/// </para>
 /// </remarks>
-public readonly struct VTSRequest
+public readonly struct VTSRequest : IEquatable<VTSRequest>, IVTSJsonSerializableHeader, IDisposable
 {
     /// <summary>
-    /// UTF8-encoded VTube Studio API versions.
+    /// Version of the VTube Studio API this packet should support.
     /// </summary>
-    public readonly ReadOnlyMemory<byte> APIVersion { get; init; }
+    /// <remarks>
+    /// See also: <see cref="VTSAPI.JsonPropertyNames.APIVersion"/>
+    /// </remarks>
+    public ReadOnlyMemory<byte> APIVersion { get; init; }
     /// <summary>
-    /// UTF8-encoded Message type for a request.
+    /// <see cref="VTSAPI.JsonPropertyNames.MessageType"/> of this request.
     /// </summary>
-    public readonly ReadOnlyMemory<byte> MessageType { get; init; }
+    /// <remarks>
+    /// Message types define which data a request needs.
+    /// You can learn more in the API guide: <see href="https://github.com/DenchiSoft/VTubeStudio"/>
+    /// </remarks>
+    public ReadOnlyMemory<byte> MessageType { get; init; }
+    /// <summary>
+    /// Request identifier for this request.
+    /// </summary>
+    /// <remarks>
+    /// See also: <see cref="VTSAPI.JsonPropertyNames.RequestID"/>
+    /// </remarks>
+    public RequestID RequestID { get; init; }
 
     /// <summary>
     /// Creates <see cref="VTSRequest"/> with <see cref="VTSAPI.DefaultAPIVersion"/>.
@@ -28,20 +48,51 @@ public readonly struct VTSRequest
     public static VTSRequest FromMessageType(ReadOnlyMemory<byte> messageType) => new()
     {
         APIVersion = VTSAPI.DefaultAPIVersionBytes,
+        RequestID = RequestID.Next(),
         MessageType = messageType,
     };
 
-    /// <summary>
-    /// Creates a <see cref="VTSRequest{TData}"/> with <see cref="VTSAPI.DefaultAPIVersion"/> and a provided <typeparamref name="TData"/> field.
-    /// </summary>
-    /// TODO: allow return value to be set via a <see langword="ref"/>, passed into a method, to avoid struct copying.
-    /// <typeparam name="TData">Data field of a request.</typeparam>
+    /// <inheritdoc/>
+    public void SerializeStartPacket(Utf8JsonWriter writer, bool hasData)
+    {
+        writer.WriteStartObject();
+        writer.WriteString(VTSAPI.JsonPropertyNames.APINameBytes.Span, VTSAPI.DefaultAPINameBytes.Span);
+        writer.WriteString(VTSAPI.JsonPropertyNames.APIVersionBytes.Span, APIVersion.Span);
+        writer.WriteString(VTSAPI.JsonPropertyNames.MessageTypeBytes.Span, MessageType.Span);
+        writer.WriteRequestID(VTSAPI.JsonPropertyNames.RequestIDBytes.Span, RequestID);
+
+        if (hasData) writer.WritePropertyName(VTSAPI.JsonPropertyNames.DataBytes.Span);
+    }
+
+    /// <inheritdoc/>
+    public void SerializeEndPacket(Utf8JsonWriter writer, bool hasData)
+    {
+        writer.WriteEndObject();
+    }
+
+    /// <inheritdoc/>
+    public bool Equals(VTSRequest other)
+    {
+        return RequestID == other.RequestID
+            && MessageType.Equals(other.MessageType)
+            && APIVersion.Equals(other.APIVersion);
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is VTSRequest header && Equals(header);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(RequestID, MessageType, APIVersion);
+
+    /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VTSRequest<TData> FromMessageType<TData>(ReadOnlyMemory<byte> messageType, ref readonly TData data)
-        where TData : IEquatable<TData>, IVTSJsonSerializable, IDisposable => new()
-        {
-            APIVersion = VTSAPI.DefaultAPIVersionBytes,
-            MessageType = messageType,
-            Data = data,
-        };
+    public void Dispose() { }
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool operator ==(VTSRequest left, VTSRequest right) => left.Equals(right);
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool operator !=(VTSRequest left, VTSRequest right) => !left.Equals(right);
 }
