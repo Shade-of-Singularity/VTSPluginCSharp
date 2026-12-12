@@ -3,8 +3,8 @@ Refreshed VTube Studio Plugin implementation for different environments.
 
 Libraries focus on:
 - Ease of use & development,
-- Reliability,
-- and Performance.
+- Performance,
+- and Reliability.
 
 **Status**: Work in Progress.
 
