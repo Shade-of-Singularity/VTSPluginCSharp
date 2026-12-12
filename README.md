@@ -18,7 +18,7 @@ None.
 1. [Limitations](#limitations)
 2. [Features](#features)
 3. [Supported Environments and Libraries](#supported-environments-an-libraries)
-4. [Acknowledgements](#acknowledgements)
+4. [Labor of Love](#labor-of-love)
     1. [DenchiSoft / VTubeStudio](#denchisoft-vtubestudio)
     1. [FomTarro / VTS-Sharp](#fomtarro-vts-sharp)
     1. [TomaszRewak / Stack only JSON parser](#tomaszrewak-stack-only-json-parser)
@@ -78,7 +78,7 @@ Note: Godot's GDScript environment is not supported yet.
 There are no plans to support it either, as there is no demand.
 Please let us know if you need it.
 
-# Acknowledgements
+# Labor of Love
 ## DenchiSoft / VTubeStudio
 Thanks to their work, VTubing is accessible as never before.
 Sincerely thank you from the bottom of my heart!
