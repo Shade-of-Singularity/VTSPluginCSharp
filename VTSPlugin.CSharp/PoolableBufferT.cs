@@ -9,9 +9,26 @@ namespace VTSPlugin;
 /// Stack-based buffer writer for arbitrary data.
 /// Functions similarly to a list, but is backed by an array retrieved from <see cref="ArrayPool{T}.Shared"/>.
 /// </summary>
+/// <remarks>
+/// Creates <see cref="PoolableBuffer{T}"/> using a provided <paramref name="poolableArray"/> to start with.
+/// Automatically clears elements if <see cref="RuntimeHelpers.IsReferenceOrContainsReferences{T}"/> returns <see langword="true"/>.
+/// </remarks>
+/// <param name="poolableArray">Array, previously pooled from <see cref="ArrayPool{T}.Shared"/>.</param>
 [StructLayout(LayoutKind.Explicit)]
-public partial struct PoolableBuffer<T> : IDisposable
+public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
 {
+    /// <summary>
+    /// Whether underlying array should be cleared whenever returned back to the pool.
+    /// </summary>
+    static readonly bool ClearOnReturn = RuntimeHelpers.IsReferenceOrContainsReferences<T>();
+    /// <summary>
+    /// <see cref="System.Range"/>, describing a everything written to the buffer by all writers.
+    /// </summary>
+    public readonly Range Range
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => new(Index.FromStart(0), Index.FromStart(count));
+    }
     /// <summary>
     /// <see cref="Span{T}"/>, describing all written <typeparamref name="T"/> items.
     /// </summary>
@@ -67,7 +84,7 @@ public partial struct PoolableBuffer<T> : IDisposable
     /// <summary>
     /// Pooled array on which this <see cref="PoolableBuffer{T}"/> operates.
     /// </summary>
-    [FieldOffset(0)] internal T[]? array;
+    [FieldOffset(0)] internal T[]? array = poolableArray;
     /// <summary>
     /// Total amount of items, stored in the <see cref="array"/> so far.
     /// </summary>
@@ -80,26 +97,6 @@ public partial struct PoolableBuffer<T> : IDisposable
     /// It's modified on all changes made directly to the <see cref="PoolableBuffer{T}"/>, and on <see cref="Writer"/> creation.
     /// </summary>
     [FieldOffset(12)] internal ushort version;
-    /// <summary>
-    /// Whether to clear the <see cref="array"/> when returning it to the <see cref="ArrayPool{T}.Shared"/>.
-    /// </summary>
-    [FieldOffset(14)] internal readonly bool clearOnReturn;
-
-    /// <summary>
-    /// Creates <see cref="PoolableBuffer{T}"/> using a provided <paramref name="poolableArray"/> to start with.
-    /// </summary>
-    /// <param name="clearOnReturn">Whether to clear array values when returning to the <see cref="ArrayPool{T}.Shared"/>.<</param>
-    /// <param name="poolableArray">Array, previously pooled from <see cref="ArrayPool{T}.Shared"/>.</param>
-    public PoolableBuffer(bool clearOnReturn, T[]? poolableArray)
-    {
-        this.clearOnReturn = clearOnReturn;
-        array = poolableArray;
-    }
-    public PoolableBuffer(bool clearOnReturn)
-    {
-        this.clearOnReturn = clearOnReturn;
-        array = null;
-    }
 
     /// <inheritdoc/>
     public void Dispose()
@@ -107,7 +104,7 @@ public partial struct PoolableBuffer<T> : IDisposable
         if (array is not null)
         {
             version++;
-            ArrayPool<T>.Shared.Return(array, clearOnReturn);
+            ArrayPool<T>.Shared.Return(array, ClearOnReturn);
             array = null;
         }
     }
@@ -118,7 +115,7 @@ public partial struct PoolableBuffer<T> : IDisposable
     /// <remarks>
     /// Invalidates all active <see cref="Writer"/>s.
     /// </remarks>
-    public void Push(T item)
+    public void Push(scoped in T item)
     {
         EnsureCapacity(count + 1);
         version++;
@@ -214,7 +211,7 @@ public partial struct PoolableBuffer<T> : IDisposable
             Array.Copy(array, 0, tmp, 0, count);
             version++;
             array = tmp;
-            ArrayPool<T>.Shared.Return(array, clearOnReturn);
+            ArrayPool<T>.Shared.Return(array, ClearOnReturn);
             return true;
         }
 
@@ -239,7 +236,7 @@ public partial struct PoolableBuffer<T> : IDisposable
             var tmp = ArrayPool<T>.Shared.Rent(minimumLength: BitwiseHelpers.RoundUpToPoT(capacity));
             Array.Copy(array, 0, tmp, 0, count);
             array = tmp;
-            ArrayPool<T>.Shared.Return(array, clearOnReturn);
+            ArrayPool<T>.Shared.Return(array, ClearOnReturn);
         }
     }
 }

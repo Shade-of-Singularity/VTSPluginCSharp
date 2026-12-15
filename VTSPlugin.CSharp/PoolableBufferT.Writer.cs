@@ -100,13 +100,13 @@ partial struct PoolableBuffer<T>
         /// Pushes a given <paramref name="item"/> to the front.
         /// </summary>
         /// <param name="item"><typeparamref name="T"/> item to push.</param>
-        public void Push(T item)
+        public void Push(scoped in T item)
         {
             if (buffer.version != version)
                 ThrowModified();
 
             int c = buffer.count;
-            buffer.EnsureCapacity(c + 1);
+            buffer.EnsureCapacityWithoutVersioning(c + 1);
             buffer.array[c] = item;
             buffer.count = c + 1;
             count++;
@@ -186,21 +186,6 @@ partial struct PoolableBuffer<T>
             }
 
             throw new InvalidOperationException("Nothing more to pop.");
-        }
-        /// <summary>
-        /// Ensures that this <see cref="Writer"/> has at least a specified <paramref name="capacity"/>.
-        /// </summary>
-        /// <remarks>
-        /// Unlike <see cref="PoolableBuffer{T}.EnsureCapacity(int)"/>, this one doesn't account for all the items this <see cref="Writer"/> cannot own.
-        /// It only accounts for a total capacity, starting from where this writer started.
-        /// </remarks>
-        public readonly void EnsureCapacity(int capacity)
-        {
-            if (buffer.version != version)
-                ThrowModified();
-
-            // We exclude a segment before this writer, since it cannot access that segment of the array.
-            buffer.EnsureCapacity(capacity + start);
         }
 
         [DoesNotReturn]
