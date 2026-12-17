@@ -7,7 +7,7 @@ namespace VTSPlugin;
 /// <summary>
 /// Struct for describing a result of a <see cref="UniTask{T}"/>-based request.
 /// </summary>
-public readonly struct Response<T> : IDisposable where T : IDisposable
+public readonly struct VTSResponse<T> : IDisposable where T : IDisposable
 {
     /// <summary>
     /// Default successful request result without data.
@@ -16,7 +16,7 @@ public readonly struct Response<T> : IDisposable where T : IDisposable
     /// Different from <see langword="default"/>,
     /// since <see cref="VTSPlugin.ErrorID"/> of 0 maps to <see cref="ErrorID.InternalServerError"/>!
     /// </remarks>
-    public static Response<T> Successful
+    public static VTSResponse<T> Successful
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => new(hasData: false, data: default);
@@ -77,7 +77,7 @@ public readonly struct Response<T> : IDisposable where T : IDisposable
     /// </summary>
     /// <param name="errorID">Error ID, describing a general reason for why the request failed.</param>
     /// <param name="errorMessage">Error message, clarifying details about failure. Can be shown to a used on UI.</param>
-    public Response(ErrorID errorID, string errorMessage)
+    public VTSResponse(ErrorID errorID, string errorMessage)
     {
         Data = default;
         HasData = false;
@@ -90,7 +90,7 @@ public readonly struct Response<T> : IDisposable where T : IDisposable
     /// </summary>
     /// <param name="hasData">Whether <paramref name="data"/> should be read or not. Especially useful with value types.</param>
     /// <param name="data">Data to be returned as a result of the operation.</param>
-    public Response(bool hasData, T? data)
+    public VTSResponse(bool hasData, T? data)
     {
         Data = data;
         HasData = hasData && data is not null;

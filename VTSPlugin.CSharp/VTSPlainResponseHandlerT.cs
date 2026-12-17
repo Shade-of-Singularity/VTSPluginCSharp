@@ -16,7 +16,7 @@ public sealed class VTSPlainResponseHandlerT<TState> : IVTSResponseHandler
     private ErrorID ErrorID;
     private string ErrorMessage = string.Empty;
 
-    public void SetPacket(ReadOnlyPoolableMemory<byte> jsonDataPacket) => jsonDataPacket.Dispose(); // Packet data isn't needed.
+    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => jsonDataPacket.Dispose(); // Packet data isn't needed.
     public void Deserialize()
     {
         // Checks for necessary information early, because this is the only method safely covered by a try-catch block.

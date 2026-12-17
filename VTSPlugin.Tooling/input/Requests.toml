@@ -1,0 +1,30 @@
+[[i]]
+name = "ArtMeshAtPositionRequest"
+docs = "https://github.com/DenchiSoft/VTubeStudio#requesting-list-of-artmeshes-at-position"
+beta = true
+api = """
+{
+	"x": 0.3,
+	"y": -0.67,
+	"visualize": 2.5
+}
+"""
+
+[[i]]
+name = "ItemUnloadRequest"
+docs = "https://github.com/DenchiSoft/VTubeStudio#removing-item-from-the-scene"
+api = """
+{
+	"unloadAllInScene": false,
+	"unloadAllLoadedByThisPlugin": false,
+	"allowUnloadingItemsLoadedByUserOrOtherPlugins": true,
+	"instanceIDs": [
+		"SomeInstanceIdOfItemToUnload",
+		"SomeOtherInstanceIdOfItemToUnload"
+	],
+	"fileNames": [
+		"UnloadAllItemInstancesWithThisFileName",
+		"SomeOtherFileName"
+	]
+}
+"""

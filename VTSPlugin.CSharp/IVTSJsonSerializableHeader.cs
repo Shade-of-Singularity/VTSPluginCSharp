@@ -8,6 +8,14 @@ namespace VTSPlugin;
 public interface IVTSJsonSerializableHeader
 {
     /// <summary>
+    /// Request ID, associated with this header.
+    /// </summary>
+    /// <remarks>
+    /// Should be unique in the entire application.
+    /// Use <see cref="RequestID.Next"/> or <see cref="RequestIDGenerator.GetNext"/> to obtain one.
+    /// </remarks>
+    public RequestID RequestID { get; set; }
+    /// <summary>
     /// Serializes a beginning of the packet, before a data field is written.
     /// </summary>
     /// <remarks>

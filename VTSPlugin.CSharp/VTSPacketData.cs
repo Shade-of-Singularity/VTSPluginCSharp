@@ -9,7 +9,7 @@ namespace VTSPlugin;
 /// <remarks>
 /// See also: <see cref="IVTSPreservable{T}"/>
 /// </remarks>
-public abstract class VTSPacketData : IVTSPoolable
+public abstract class VTSPacketData : IVTSJsonSerializable, IVTSJsonDeserializable, IVTSPoolable
 {
     /// <remarks>
     /// By default, serializes the packet using <see cref="JsonSerializer"/> with <see cref="VTSAPI.JsonLoggingOptions"/>.
@@ -20,4 +20,10 @@ public abstract class VTSPacketData : IVTSPoolable
 
     /// <inheritdoc/>
     public abstract void Reset();
+
+    /// <inheritdoc/>
+    public abstract void Serialize(Utf8JsonWriter writer);
+
+    /// <inheritdoc/>
+    public abstract void Deserialize(scoped ref Utf8JsonReader reader);
 }

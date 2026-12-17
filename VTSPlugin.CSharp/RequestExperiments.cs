@@ -1,6 +1,27 @@
 ﻿using Cysharp.Threading.Tasks;
+using VTSPlugin.Requests;
 
 namespace VTSPlugin;
+
+public static class RequestExperiments
+{
+    static readonly string[] StringsA = ["a", "a", "a"];
+    static readonly string[] StringsB = ["a", "a", "a"];
+    public static void Main()
+    {
+        // Note: ultimately, I don't need this API, since request methods will input PoolableMemory or PoolableArrays instead.
+        //  But I'm definitely surprised I managed to condense a very memory-optimized structure just like this.
+        //  Wow.
+        VTSStructItemUnloadRequest request = new()
+        {
+            UnloadAllInScene = true,
+            UnloadAllLoadedByThisPlugin = true,
+            AllowUnloadingItemsLoadedByUserOrOtherPlugins = true,
+            InstanceIDs = StringsA,
+            FileNames = StringsB,
+        };
+    }
+}
 
 //public sealed class EventMapHandlerEqualityComparer : EqualityComparer<EventMapHandler>
 //{
@@ -228,7 +249,7 @@ public enum VTSSocketState
 }
 
 public delegate void VTSSocketStateEventHandler(VTSSocketState state);
-public delegate void VTSJsonPacketEventHandler(PoolableMemory<byte> utf8json);
+public delegate void VTSJsonPacketEventHandler(PoolableSegment<byte> utf8json);
 public interface IVTSSocket
 #if NOTIFY_CHANGES
 // Note: Removed intentionally.

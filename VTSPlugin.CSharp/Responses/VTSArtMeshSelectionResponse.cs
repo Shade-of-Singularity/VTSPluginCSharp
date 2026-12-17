@@ -13,10 +13,12 @@ public struct VTSStructArtMeshSelectionResponse : IVTSPreservable<VTSArtMeshSele
     [JsonPropertyName(VTSAPI.JsonPropertyNames.Success)] public readonly bool Success { get; }
 
     /// <inheritdoc cref="VTSArtMeshSelectionResponse.ActiveArtMeshes"/>
-    [JsonPropertyName(VTSAPI.JsonPropertyNames.ActiveArtMeshes)] public readonly ReadOnlySpan<string?> ActiveArtMeshes => m_Strings.Span[m_ActiveArtMeshesRange];
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.ActiveArtMeshes)]
+    public readonly ReadOnlySpan<string?> ActiveArtMeshes => m_Strings.Span[m_ActiveArtMeshesRange];
 
     /// <inheritdoc cref="VTSArtMeshSelectionResponse.InactiveArtMeshes"/>
-    [JsonPropertyName(VTSAPI.JsonPropertyNames.InactiveArtMeshes)] public readonly ReadOnlySpan<string?> InactiveArtMeshes => m_Strings.Span[m_InactiveArtMeshesRange];
+    [JsonPropertyName(VTSAPI.JsonPropertyNames.InactiveArtMeshes)]
+    public readonly ReadOnlySpan<string?> InactiveArtMeshes => m_Strings.Span[m_InactiveArtMeshesRange];
 
     PoolableBuffer<string?> m_Strings;
     readonly Range m_ActiveArtMeshesRange;
@@ -41,7 +43,7 @@ public struct VTSStructArtMeshSelectionResponse : IVTSPreservable<VTSArtMeshSele
             {
                 reader.Read();
                 var w = strings.GetWriter();
-                ArrayParsing: while (reader.Read())
+                ArrayParsing: while (reader.Read()) // Skips start array.
                 {
                     switch (reader.TokenType)
                     {

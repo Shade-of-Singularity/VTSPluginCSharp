@@ -58,7 +58,7 @@ public static partial class ResponseGenerator
             /// .
             /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===]]>
             w.WriteLine($"""/// <inheritdoc cref="{cls}"/>""");
-            w.WriteLine($"""public readonly struct {str} : IVTSPreservable<{cls}>, IDisposable""");
+            w.WriteLine($"""public readonly struct {str} : IEquatable<{str}>, IVTSPreservable<{cls}>, IDisposable""");
             w.WriteLine('{');
             w.Indent++;
 
@@ -66,111 +66,164 @@ public static partial class ResponseGenerator
             {
                 string name = CommonGenerator.GetPropertyName(p.Name);
                 w.WriteLine($$"""/// <inheritdoc cref="{{cls}}.{{name}}"/>""");
-                w.Write($$"""[JsonPropertyName(VTSAPI.JsonPropertyNames.{{name}})] """);
-                w.WriteLine($$"""public {{CommonGenerator.KindAsString(p.Value.ValueKind, p.Value)}} {{name}} { get; init; }""");
+                w.WriteLine($$"""[JsonPropertyName(VTSAPI.JsonPropertyNames.{{name}})]""");
+                w.WriteLine($$"""public readonly {{CommonGenerator.KindAsString(p.Value.ValueKind, p.Value)}} {{name}} { get; init; }""");
                 w.WriteLine();
             }
 
-            //w.WriteLine($"""/// <inheritdoc/>""");
-            //w.WriteLine($"""public void Serialize(Utf8JsonWriter writer)""");
-            //w.WriteLine('{'); w.Indent++;
-            //foreach (var p in doc.RootElement.EnumerateObject())
-            //{
-            //    Write(w, p);
-            //    static void Write(IndentedTextWriter w, JsonProperty p, string prefix = "")
-            //    {
-            //        string name = CommonGenerator.GetPropertyName(p.Name);
-            //        switch (p.Value.ValueKind)
-            //        {
-            //            case JsonValueKind.Object:
-            //                w.WriteLine($$"""writer.WriteStartObject(VTSAPI.JsonPropertyNames.{{name}}Bytes.Span);""");
-            //                foreach (var item in p.Value.EnumerateObject())
-            //                    Write(w, item);
-            //                w.WriteLine($$"""writer.WriteEndObject();""");
-            //                break;
-            //            case JsonValueKind.Array:
-            //                w.WriteLine($$"""foreach (var item in {{name}})""");
-            //                w.WriteLine('{'); w.Indent++;
-            //                foreach (var item in p.Value.EnumerateArray())
-            //                {
-            //                    WriteItem(w, item, "item.");
-            //                    break; // Only processed one item.
-            //                }
-            //                w.Indent--; w.WriteLine('}');
-            //                break;
-            //            case JsonValueKind.String:
-            //                w.WriteLine($$"""writer.WriteString(VTSAPI.JsonPropertyNames.{{name}}Bytes.Span, {{prefix}}{{name}});""");
-            //                break;
-            //            case JsonValueKind.Number:
-            //                w.WriteLine($$"""writer.WriteNumber(VTSAPI.JsonPropertyNames.{{name}}Bytes.Span, {{prefix}}{{name}});""");
-            //                break;
-            //            case JsonValueKind.True:
-            //            case JsonValueKind.False:
-            //                w.WriteLine($$"""writer.WriteBoolean(VTSAPI.JsonPropertyNames.{{name}}Bytes.Span, {{prefix}}{{name}});""");
-            //                break;
+            w.WriteLine($$"""public {{str}}(ReadOnlySpan<byte> utf8json)""");
+            w.WriteLine('{'); w.Indent++;
+            w.WriteLine($$"""if (utf8json.Length < VTSAPI.MinimumJSONPacketDataLength) return;""");
+            w.WriteLine();
+            w.WriteLine($$"""Utf8JsonReader reader = new(utf8json, VTSAPI.JsonReaderOptions);""");
 
-            //            case JsonValueKind.Null:
-            //                w.WriteLine($$"""// Implement null writing for {{prefix}}{{name}}""");
-            //                break;
+            ReadObject(w, doc.RootElement.EnumerateObject());
+            static void ReadObject(IndentedTextWriter w, JsonElement.ObjectEnumerator enumerator, bool isArray = false, bool isObject = false)
+            {
+                string prefix = isArray || isObject ? "item." : "";
+                if (isArray)
+                    w.WriteLine($$"""ArrayParsing: while (reader.Read()) // Skips start array token.""");
+                else if (isObject)
+                    w.WriteLine($$"""ObjectParsing: while (reader.Read()) // Skips start object token.""");
+                else
+                    w.WriteLine($$"""while (reader.Read())""");
 
-            //            default: throw new SwitchExpressionException(p.Value.ValueKind);
-            //        }
-            //    }
-            //    static void WriteItem(IndentedTextWriter w, JsonElement value, string prefix = "")
-            //    {
-            //        switch (value.ValueKind)
-            //        {
-            //            case JsonValueKind.Object:
-            //                w.WriteLine($$"""writer.WriteStartObject();""");
-            //                foreach (var item in value.EnumerateObject())
-            //                    Write(w, item, prefix);
-            //                w.WriteLine($$"""writer.WriteEndObject();""");
-            //                break;
-            //            case JsonValueKind.Array:
-            //                w.WriteLine($$"""// Such a deep array nesting is not supported.""");
-            //                //w.WriteLine($$"""foreach (var item in item)""");
-            //                //w.WriteLine('{'); w.Indent++;
-            //                //foreach (var item in value.EnumerateArray())
-            //                //{
+                w.WriteLine('{'); w.Indent++;
+                if (isArray)
+                {
+                    w.WriteLine($$"""switch (reader.TokenType)""");
+                    w.WriteLine('{'); w.Indent++;
+                    w.WriteLine($$"""case JsonTokenType.EndObject: hits.Push(in hit); hit = default; continue;""");
+                    w.WriteLine($$"""case JsonTokenType.EndArray: break ArrayParsing;""");
+                    w.WriteLine($$"""case JsonTokenType.PropertyName: break;""");
+                    w.WriteLine($$"""default: continue;""");
+                    w.Indent--; w.WriteLine('}');
+                }
+                else if (isObject)
+                {
+                    w.WriteLine($$"""switch (reader.TokenType)""");
+                    w.WriteLine('{'); w.Indent++;
+                    w.WriteLine($$"""case JsonTokenType.EndObject: break ObjectParsing;""");
+                    w.WriteLine($$"""case JsonTokenType.PropertyName: break;""");
+                    w.WriteLine($$"""default: continue;""");
+                    w.Indent--; w.WriteLine('}');
+                }
+                else
+                {
+                    w.WriteLine($$"""if (reader.TokenType != JsonTokenType.String)""");
+                    w.Indent++;
+                    w.WriteLine($$"""continue;""");
+                    w.Indent--;
+                }
+                w.WriteLine();
 
-            //                //}
-            //                //w.Indent--; w.WriteLine('}');
-            //                break;
-            //            case JsonValueKind.String:
-            //                w.WriteLine($$"""writer.WriteStringValue(item);""");
-            //                break;
-            //            case JsonValueKind.Number:
-            //                w.WriteLine($$"""writer.WriteNumberValue(item);""");
-            //                break;
-            //            case JsonValueKind.True:
-            //            case JsonValueKind.False:
-            //                w.WriteLine($$"""writer.WriteBooleanValue(item);""");
-            //                break;
+                bool isFirst = true;
+                foreach (JsonProperty p in enumerator)
+                {
+                    string name = CommonGenerator.GetPropertyName(p.Name);
+                    if (isFirst) isFirst = false;
+                    else w.Write("else ");
 
-            //            case JsonValueKind.Null:
-            //                w.WriteLine($$"""// Implement null writing for item.""");
-            //                break;
+                    w.WriteLine($$"""if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.{{name}}Bytes.Span))""");
+                    w.WriteLine('{'); w.Indent++;
+                    w.WriteLine($$"""reader.Read();""");
+                    switch (p.Value.ValueKind)
+                    {
+                        case JsonValueKind.Object:
+                            ReadObject(w, p.Value.EnumerateObject(), isObject: true);
+                            w.WriteLine($$"""TODO: Set item back to source.""");
+                            w.WriteLine($$"""reader.Read(); // Skips end object token.""");
+                            break;
 
-            //            default: throw new SwitchExpressionException(value.ValueKind);
-            //        }
-            //    }
-            //}
-            //w.Indent--; w.WriteLine('}');
+                        case JsonValueKind.Array:
+                            ReadArray(w, p.Value.EnumerateArray());
+                            w.WriteLine($$"""TODO: Store collection.""");
+                            w.WriteLine($$"""reader.Read(); // Skips end array token.""");
+                            break;
+
+                        case JsonValueKind.String:
+                            w.WriteLine($$"""{{prefix}}{{name}} = reader.GetString();""");
+                            break;
+
+                        case JsonValueKind.Number:
+                            if (p.Value.TryGetInt32(out _))
+                                w.WriteLine($$"""{{prefix}}{{name}} = reader.GetInt32();""");
+                            else
+                                w.WriteLine($$"""{{prefix}}{{name}} = reader.GetSingle();""");
+                            break;
+
+                        case JsonValueKind.True:
+                        case JsonValueKind.False:
+                            w.WriteLine($$"""{{prefix}}{{name}} = reader.GetBoolean();""");
+                            break;
+
+                        case JsonValueKind.Null:
+                        case JsonValueKind.Undefined:
+                        default: w.WriteLine($$"""TODO: Implement reading for {{prefix}}{{name}}."""); break;
+                    }
+                    w.Indent--; w.WriteLine('}');
+                }
+                w.Indent--; w.WriteLine('}');
+            }
+
+            static void ReadArray(IndentedTextWriter w, JsonElement.ArrayEnumerator enumerator)
+            {
+                foreach (var p in enumerator)
+                {
+                    switch (p.ValueKind)
+                    {
+                        case JsonValueKind.Object:
+                            ReadObject(w, p.EnumerateObject(), isArray: true);
+                            return;
+
+                        case JsonValueKind.Array:
+                            ReadArray(w, p.EnumerateArray());
+                            w.WriteLine($$"""TODO: Store collection.""");
+                            w.WriteLine($$"""reader.Read(); // Skips end array token.""");
+                            return;
+
+                        case JsonValueKind.String:
+                            w.WriteLine($$"""TODO: Buffer writing.""");
+                            w.WriteLine($$"""reader.ReadStringArray(ref w);""");
+                            return;
+
+                        case JsonValueKind.Number:
+                            w.WriteLine($$"""TODO: Buffer writing.""");
+                            if (p.TryGetInt32(out _))
+                                w.WriteLine($$"""reader.ReadInt32Array(ref w);""");
+                            else
+                                w.WriteLine($$"""reader.ReadSingleArray(ref w);""");
+                            return;
+
+                        case JsonValueKind.True:
+                        case JsonValueKind.False:
+                            w.WriteLine($$"""TODO: Buffer writing.""");
+                            w.WriteLine($$"""reader.ReadBooleanArray(ref w);""");
+                            return;
+
+                        case JsonValueKind.Null:
+                        case JsonValueKind.Undefined:
+                        default: w.WriteLine($$"""TODO: Implement array reading."""); return;
+                    }
+                }
+                w.WriteLine($$"""// TODO: Generator cannot read token. Implement array reading.""");
+            }
+            w.Indent--; w.WriteLine('}');
 
             w.WriteLine();
             w.WriteLine($"""/// <inheritdoc/>""");
             w.WriteLine($"""[MethodImpl(MethodImplOptions.AggressiveInlining)]""");
-            w.WriteLine($"""public {cls} Rent() => CopyTo(VTSPool.Rent<{cls}>());""");
+            w.WriteLine($"""public readonly {cls} Rent() => CopyTo(VTSPool.Rent<{cls}>());""");
 
             w.WriteLine();
             w.WriteLine($"""/// <inheritdoc/>""");
             w.WriteLine($"""[MethodImpl(MethodImplOptions.AggressiveInlining)]""");
-            w.WriteLine($"""public {cls} Preserve() => CopyTo(new());""");
+            w.WriteLine($"""public readonly {cls} Preserve() => CopyTo(new());""");
 
             w.WriteLine();
             w.WriteLine($"""/// <inheritdoc/>""");
             w.WriteLine($"""[MethodImpl(MethodImplOptions.AggressiveInlining)]""");
-            w.WriteLine($"""public {cls} CopyTo({cls} value)""");
+            w.WriteLine($"""public readonly {cls} CopyTo({cls} value)""");
             w.WriteLine('{'); w.Indent++;
             foreach (var p in doc.RootElement.EnumerateObject())
             {
@@ -178,10 +231,10 @@ public static partial class ResponseGenerator
                 switch (p.Value.ValueKind)
                 {
                     case JsonValueKind.Object:
-                        w.WriteLine($$"""// TODO: Implement object copying for {{name}}""");
+                        w.WriteLine($$"""TODO: Implement object copying for {{name}}""");
                         break;
                     case JsonValueKind.Array:
-                        w.WriteLine($$"""// TODO: Implement array copying for {{name}}""");
+                        w.WriteLine($$"""TODO: Implement array copying for {{name}}""");
                         break;
 
                     case JsonValueKind.String:
@@ -192,7 +245,7 @@ public static partial class ResponseGenerator
                         break;
 
                     case JsonValueKind.Null:
-                        w.WriteLine($$"""// Implement null copying for {{name}}""");
+                        w.WriteLine($$"""TODO: Implement null copying for {{name}}""");
                         break;
 
                     default: throw new SwitchExpressionException(p.Value.ValueKind);
@@ -204,6 +257,8 @@ public static partial class ResponseGenerator
             w.WriteLine();
             w.WriteLine($"""/// <inheritdoc/>""");
             w.WriteLine($$"""public void Dispose() { } // TODO: Release unmanaged resources.""");
+
+            CommonGenerator.WriteEqualityBoilerplate(w, doc, str, false);
 
             w.Indent--;
             w.WriteLine('}');
@@ -223,17 +278,20 @@ public static partial class ResponseGenerator
             w.WriteLine($$"""/// API guide: <see href="{{r.DocsLink}}"/>""");
             w.WriteLine($$"""/// </remarks>""");
             w.WriteLine($$"""[VTSJsonConstructibleWith(nameof(JsonConstruct))]""");
-            w.WriteLine($"""public sealed class {cls} : VTSPacketData""");
+            w.WriteLine($"""public sealed class {cls} : VTSPacketData, IEquatable<{cls}>""");
             w.WriteLine('{');
             w.Indent++;
 
             foreach (var p in doc.RootElement.EnumerateObject())
             {
                 string name = CommonGenerator.GetPropertyName(p.Name);
-                w.Write($$"""[JsonPropertyName(VTSAPI.JsonPropertyNames.{{name}})] """);
+                w.WriteLine($$"""/// <summary>""");
+                w.WriteLine($$"""/// """);
+                w.WriteLine($$"""/// </summary>""");
+                w.WriteLine($$"""[JsonPropertyName(VTSAPI.JsonPropertyNames.{{name}})] """);
                 w.WriteLine($$"""public {{CommonGenerator.KindAsString(p.Value.ValueKind, p.Value)}} {{name}} { get; set; }""");
+                w.WriteLine();
             }
-            w.WriteLine();
 
             w.WriteLine($"""/// <inheritdoc/>""");
             w.WriteLine($"""public override void Reset()""");
@@ -244,10 +302,10 @@ public static partial class ResponseGenerator
                 switch (p.Value.ValueKind)
                 {
                     case JsonValueKind.Object:
-                        w.WriteLine($$"""// TODO: Implement object resetting for {{name}}""");
+                        w.WriteLine($$"""TODO: Implement object resetting for {{name}}""");
                         break;
                     case JsonValueKind.Array:
-                        w.WriteLine($$"""// TODO: Implement array resetting for {{name}}""");
+                        w.WriteLine($$"""TODO: Implement array resetting for {{name}}""");
                         break;
 
                     case JsonValueKind.String:
@@ -258,7 +316,7 @@ public static partial class ResponseGenerator
                         break;
 
                     case JsonValueKind.Null:
-                        w.WriteLine($$"""// Implement null resetting for {{name}}""");
+                        w.WriteLine($$"""TODO: Implement null resetting for {{name}}""");
                         break;
 
                     default: throw new SwitchExpressionException(p.Value.ValueKind);
@@ -269,6 +327,8 @@ public static partial class ResponseGenerator
             w.WriteLine();
             w.WriteLine($"""/// <seealso cref="VTSJsonConstructibleWithAttribute"/>""");
             w.WriteLine($$"""static object JsonConstruct() => VTSPool.Rent<{{cls}}>();""");
+
+            CommonGenerator.WriteEqualityBoilerplate(w, doc, cls, true);
 
             w.Indent--;
             w.WriteLine('}');

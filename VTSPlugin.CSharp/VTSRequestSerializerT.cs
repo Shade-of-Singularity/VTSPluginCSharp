@@ -3,122 +3,91 @@ using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
-/// <inheritdoc cref="VTSRequestSerializer{THeader, TData}"/>
+/// <summary>
+/// Poolable request packet serializer, which is used to schedule serialization on a background thread.
+/// </summary>
+/// <remarks>
+/// When <see cref="VTSAPI.IsMultithreaded"/> is set to <see langword="false"/>
+/// - this class is never used, and serialization happens immediately after the call inlead.
+/// </remarks>
+/// <typeparam name="THeader">Header of a request to use.</typeparam>
+/// <typeparam name="TData">Attached header data, such as JSON <c>"data": {}</c> or <c>"config": {}</c> properties.</typeparam>
 public sealed class VTSRequestSerializer<THeader, TData> : IVTSRequestSerializer, IVTSPoolable
     where THeader : struct, IEquatable<THeader>, IVTSJsonSerializableHeader, IDisposable
     where TData : IEquatable<TData>, IVTSJsonSerializable, IDisposable
 {
-    public VTSSerializationSuccessEventHandler<THeader>? OnSuccess { get; set; }
-    public VTSSerializationErrorEventHandler<THeader>? OnError { get; set; }
+    /// <summary>
+    /// Socket, used to send the serialized data.
+    /// </summary>
+    public IVTSSocket? Socket { get; set; }
+    /// <summary>
+    /// Header type which this request should have.
+    /// </summary>
     public THeader Header { get; set; }
 
     // Serialization:
     TData? Data;
     bool HasData;
-    bool ShouldError;
-    Exception? Exception;
     readonly Utf8JsonWriter JsonWriter;
-    readonly MemoryBufferWriter<byte> Buffer = new(MemoryBufferWriterOptions.ClearOnClear);
+    readonly PoolableArrayBufferWriter<byte> Buffer = new();
+
+    /// <summary>
+    /// Default .ctor.
+    /// </summary>
     public VTSRequestSerializer() => JsonWriter = new(Buffer, VTSAPI.JsonWriterOptions);
-    public void Setup<Y>(scoped in Y? data) where Y : class, TData
+
+    /// <summary>
+    /// Setups <see langword="class"/>-based <typeparamref name="TData"/> serializer.
+    /// </summary>
+    /// <remarks>
+    /// If <typeparamref name="TData"/> is a <see langword="struct"/> - you can use <see cref="Setup(bool, in TData?)"/> instead.
+    /// </remarks>
+    public void Setup<Y>(Y? data) where Y : class, TData
     {
         Data = data;
         HasData = data is not null;
     }
 
+    /// <summary>
+    /// Setups <see langword="struct"/>-based <typeparamref name="TData"/> serializer.
+    /// </summary>
+    /// <remarks>
+    /// If <typeparamref name="TData"/> is a <see langword="class"/> - you can use <see cref="Setup{Y}(Y)"/> instead.
+    /// </remarks>
     public void Setup(bool hasData, scoped in TData? data)
     {
         Data = data;
-        HasData = hasData && data is not null;
+        HasData = hasData && Data is not null;
     }
 
+    /// <inheritdoc/>
     public void Serialize()
     {
+        var socket = Socket ?? throw new ArgumentNullException(nameof(Socket), "Socket was not provided to request serializer!");
+
         JsonWriter.Reset();
         bool hasData = HasData;
 
         Header.SerializeStartPacket(JsonWriter, hasData);
         if (hasData)
-        {
             Data!.Serialize(JsonWriter);
-            Data.Dispose();
-            Data = default;
-            HasData = false;
-        }
         Header.SerializeEndPacket(JsonWriter, hasData);
+
+        socket.Send(Buffer.WrittenSpan);
     }
 
-    public void SetError(Exception? exception)
-    {
-        ShouldError = true;
-        Exception = exception;
-        if (HasData)
-        {
-            Data!.Dispose();
-            Data = default;
-            HasData = false;
-        }
-    }
-
-    public void SetSuccess()
-    {
-        ShouldError = false;
-        if (HasData)
-        {
-            Data!.Dispose();
-            Data = default;
-            HasData = false;
-        }
-    }
-
-    public void InvokeAndReturn()
-    {
-        var header = Header;
-
-        // TODO: Review exception handling architecture.
-        if (ShouldError)
-        {
-            try
-            {
-                OnError?.Invoke(ref header, Exception);
-            }
-            finally // Allows exception to propagate to the caller.
-            {
-                Header.Dispose();
-                VTSPool.Return(this);
-            }
-        }
-        else
-        {
-            try
-            {
-                OnSuccess?.Invoke(ref header, Buffer.WrittenSpan);
-            }
-            catch (Exception exception) // Tries to report the exception to the handler.
-            {
-                OnError?.Invoke(ref header, exception);
-            }
-            finally
-            {
-                Header.Dispose();
-                VTSPool.Return(this);
-            }
-        }
-    }
-
+    /// <inheritdoc/>
     public void Reset()
     {
+        Buffer.Dispose();
+        JsonWriter.Reset();
         if (HasData)
         {
             Data!.Dispose();
             Data = default;
             HasData = false;
         }
-        OnSuccess = null;
-        OnError = null;
+        Socket = default;
         Header = default;
-        ShouldError = false;
-        Exception = default;
-        JsonWriter.Reset();
     }
 }

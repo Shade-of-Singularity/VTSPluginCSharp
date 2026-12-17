@@ -57,7 +57,7 @@ public static partial class RequestGenerator
             /// .
             /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===]]>
             w.WriteLine($"""/// <inheritdoc cref="{cls}"/>""");
-            w.WriteLine($"""public readonly struct {str} : IVTSPreservable<{cls}>, IVTSJsonSerializable, IDisposable""");
+            w.WriteLine($"""public readonly struct {str} : IEquatable<{str}>, IVTSPreservable<{cls}>, IVTSJsonSerializable, IDisposable""");
             w.WriteLine('{');
             w.Indent++;
 
@@ -204,6 +204,8 @@ public static partial class RequestGenerator
             w.WriteLine($"""/// <inheritdoc/>""");
             w.WriteLine($$"""public void Dispose() { } // TODO: Release unmanaged resources.""");
 
+            CommonGenerator.WriteEqualityBoilerplate(w, doc, str, false);
+
             w.Indent--;
             w.WriteLine('}');
             w.WriteLine();
@@ -222,7 +224,7 @@ public static partial class RequestGenerator
             w.WriteLine($$"""/// API guide: <see href="{{r.DocsLink}}"/>""");
             w.WriteLine($$"""/// </remarks>""");
             w.WriteLine($$"""[VTSJsonConstructibleWith(nameof(JsonConstruct))]""");
-            w.WriteLine($"""public sealed class {cls} : VTSPacketData""");
+            w.WriteLine($"""public sealed class {cls} : VTSPacketData, IEquatable<{cls}>""");
             w.WriteLine('{');
             w.Indent++;
 
@@ -268,6 +270,8 @@ public static partial class RequestGenerator
             w.WriteLine();
             w.WriteLine($"""/// <seealso cref="VTSJsonConstructibleWithAttribute"/>""");
             w.WriteLine($$"""static object JsonConstruct() => VTSPool.Rent<{{cls}}>();""");
+
+            CommonGenerator.WriteEqualityBoilerplate(w, doc, cls, true);
 
             w.Indent--;
             w.WriteLine('}');

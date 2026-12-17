@@ -2,12 +2,11 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using VTSPlugin.Pooling;
-using VTSPlugin.Requests;
 
 namespace VTSPlugin.Responses;
 
 /// <inheritdoc cref="VTSAPIStateResponse"/>
-public readonly struct VTSStructAPIStateResponse : IVTSPreservable<VTSAPIStateResponse>, IDisposable
+public readonly struct VTSStructAPIStateResponse : IEquatable<VTSStructAPIStateResponse>, IVTSPreservable<VTSAPIStateResponse>, IDisposable
 {
     /// <inheritdoc cref="VTSAPIStateResponse.Active"/>
     [JsonPropertyName(VTSAPI.JsonPropertyNames.Active)] public bool Active { get; init; }
@@ -20,25 +19,25 @@ public readonly struct VTSStructAPIStateResponse : IVTSPreservable<VTSAPIStateRe
 
     public VTSStructAPIStateResponse(ReadOnlySpan<byte> utf8json)
     {
-        if (utf8json.IsEmpty) return;
+        if (utf8json.Length < VTSAPI.MinimumJSONPacketDataLength) return;
 
-        Utf8JsonReader reader = new(utf8json);
+        Utf8JsonReader reader = new(utf8json, VTSAPI.JsonReaderOptions);
         while (reader.Read())
         {
-            if (reader.TokenType != JsonTokenType.PropertyName)
-                return;
+            if (reader.TokenType != JsonTokenType.String)
+                continue;
 
             if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.ActiveBytes.Span))
             {
                 reader.Read();
                 Active = reader.GetBoolean();
             }
-            if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.VTubeStudioVersionBytes.Span))
+            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.VTubeStudioVersionBytes.Span))
             {
                 reader.Read();
                 VTubeStudioVersion = reader.GetString();
             }
-            if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.CurrentSessionAuthenticatedBytes.Span))
+            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.CurrentSessionAuthenticatedBytes.Span))
             {
                 reader.Read();
                 CurrentSessionAuthenticated = reader.GetBoolean();
@@ -55,6 +54,7 @@ public readonly struct VTSStructAPIStateResponse : IVTSPreservable<VTSAPIStateRe
     public VTSAPIStateResponse Preserve() => CopyTo(new());
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VTSAPIStateResponse CopyTo(VTSAPIStateResponse value)
     {
         value.Active = Active;
@@ -65,6 +65,31 @@ public readonly struct VTSStructAPIStateResponse : IVTSPreservable<VTSAPIStateRe
 
     /// <inheritdoc/>
     public void Dispose() { }
+
+    /// <inheritdoc/>
+    public override string ToString() => this.ToLoggingString();
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Active, VTubeStudioVersion, CurrentSessionAuthenticated);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is VTSStructAPIStateResponse e && Equals(e);
+
+    /// <inheritdoc/>
+    public bool Equals(VTSStructAPIStateResponse other)
+    {
+        return other.Active == Active
+            && other.CurrentSessionAuthenticated == CurrentSessionAuthenticated
+            && other.VTubeStudioVersion == VTubeStudioVersion;
+    }
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool operator ==(VTSStructAPIStateResponse left, VTSStructAPIStateResponse right) => left.Equals(right);
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool operator !=(VTSStructAPIStateResponse left, VTSStructAPIStateResponse right) => !left.Equals(right);
 }
 
 /// <summary>
@@ -74,7 +99,7 @@ public readonly struct VTSStructAPIStateResponse : IVTSPreservable<VTSAPIStateRe
 /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#api-details"/>
 /// </remarks>
 [VTSJsonConstructibleWith(nameof(JsonConstruct))]
-public sealed class VTSAPIStateResponse : VTSPacketData
+public sealed class VTSAPIStateResponse : VTSPacketData, IEquatable<VTSAPIStateResponse>
 {
     [JsonPropertyName(VTSAPI.JsonPropertyNames.Active)] public bool Active { get; set; }
     [JsonPropertyName(VTSAPI.JsonPropertyNames.VTubeStudioVersion)] public string? VTubeStudioVersion { get; set; }
@@ -89,5 +114,31 @@ public sealed class VTSAPIStateResponse : VTSPacketData
     }
 
     /// <seealso cref="VTSJsonConstructibleWithAttribute"/>
-    static object JsonConstruct() => VTSPool.Rent<VTSAuthenticationRequest>();
+    static object JsonConstruct() => VTSPool.Rent<VTSAPIStateResponse>();
+
+    /// <inheritdoc/>
+    public override string ToString() => this.ToLoggingString();
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Active, CurrentSessionAuthenticated, VTubeStudioVersion);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => Equals(obj as VTSAPIStateResponse);
+
+    /// <inheritdoc/>
+    public bool Equals(VTSAPIStateResponse? other)
+    {
+        return other is not null
+            && other.Active == Active
+            && other.CurrentSessionAuthenticated == CurrentSessionAuthenticated
+            && other.VTubeStudioVersion == VTubeStudioVersion;
+    }
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool operator ==(VTSAPIStateResponse left, VTSAPIStateResponse right) => left.Equals(right);
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool operator !=(VTSAPIStateResponse left, VTSAPIStateResponse right) => !left.Equals(right);
 }

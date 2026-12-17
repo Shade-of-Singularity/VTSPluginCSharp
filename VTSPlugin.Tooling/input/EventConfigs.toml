@@ -1,0 +1,9 @@
+[[i]]
+name = "TestEvent"
+docs = "https://github.com/DenchiSoft/VTubeStudio/tree/master/Events#test-event"
+api = """
+{
+    "yourTestMessage": "text the event will return",
+    "counter": 672
+}
+"""

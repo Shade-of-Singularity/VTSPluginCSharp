@@ -1,27 +1,17 @@
-﻿using VTSPlugin.Parsing;
+﻿using VTSPlugin.Tooling;
+using VTSPlugin.Tooling.Generators;
 
-{
-    uint value = 0xffffffff;
-    Console.OutputEncoding = System.Text.Encoding.UTF8;
-    Console.WriteLine($"Value: {value}");
-    string encoded = QuickEncode.EncodeToString(value);
-    Console.WriteLine($"Encoded: {encoded}");
-    Console.WriteLine($"Decoded: {QuickEncode.GetUInt32(encoded)}");
-}
-
-{
-    ulong value = 0x0000_3333_6666_9999;
-    Console.OutputEncoding = System.Text.Encoding.UTF8;
-    Console.WriteLine($"Value: {value}");
-    string encoded = QuickEncode.EncodeToString(value);
-    Console.WriteLine($"Encoded: {encoded}");
-    Console.WriteLine($"Decoded: {QuickEncode.GetUInt64(encoded)}");
-}
-
-//CommonGenerator.ExtractEventNames(outputDirectory: "out");
-//RequestExctractor.ExtractRequests(outputDirectory: "out");
-//RequestExctractor.ExtractResponses(outputDirectory: "out");
-//CommonGenerator.GenerateMessageTypes(outputDirectory: "out");
-//CommonGenerator.GenerateJsonPropertyNames(outputDirectory: "out");
-//RequestGenerator.Generate(outputDirectory: "out");
-//ResponseGenerator.Generate(outputDirectory: "out");
+//CommonGenerator.ExtractEventNames(outputDirectory: "output");
+//RequestExtractor.ExtractEventConfigs(outputDirectory: "output");
+//RequestExtractor.ExtractEvents(outputDirectory: "output");
+//RequestExtractor.ExtractRequests(outputDirectory: "output");
+//RequestExtractor.ExtractResponses(outputDirectory: "output");
+//CommonGenerator.GenerateMessageTypes(outputDirectory: "output");
+//CommonGenerator.GenerateJsonPropertyNames(outputDirectory: "output");
+PacketGenerator.GenerateRequests(inputDirectory: "input", outputDirectory: "output");
+PacketGenerator.GenerateResponses(inputDirectory: "input", outputDirectory: "output");
+//EventGenerator.GenerateEventConfigs(outputDirectory: "output");
+//EventGenerator.GenerateEvents(outputDirectory: "output");
+//RequestGenerator.Generate(outputDirectory: "output");
+//ResponseGenerator.Generate(outputDirectory: "output");
+Input.PressEnterToExit();

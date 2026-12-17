@@ -8,7 +8,26 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Tomlyn.Signed" Version="2.11.2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\VTSPlugin.CSharp\VTSPlugin.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="input\EventConfigs.toml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="input\Events.toml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="input\Requests.toml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="input\Responses.toml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

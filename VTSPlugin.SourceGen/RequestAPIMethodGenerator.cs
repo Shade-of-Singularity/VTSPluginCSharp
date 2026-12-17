@@ -36,7 +36,7 @@ public sealed class RequestAPIMethodGenerator : IIncrementalGenerator
             w.WriteLine();
             w.WriteLine("namespace VTSPlugin;");
             w.WriteLine();
-            w.WriteLine("partial class VTSPacketSenderExtensions");
+            w.WriteLine("partial class VTSRequestSenderExtensions");
             w.WriteLine('{'); w.Indent++;
             w.WriteLine("extension(IVTSRequestSender sender)");
             w.WriteLine('{'); w.Indent++;
@@ -106,6 +106,11 @@ public sealed class RequestAPIMethodGenerator : IIncrementalGenerator
             w.Indent--;
             w.WriteLine('{'); w.Indent++;
             w.WriteLine($$"""var handler = VTSPool.Rent<VTSStackResponseHandler<{{result}}>>();""");
+            //w.WriteLine($$"""var handler = VTSAPI.PerformancePreset == VTSPerformancePreset.Memory""");
+            //w.Indent++;
+            //w.WriteLine($$"""? VTSPool.Rent<VTSStackResponseHandler<{{result}}>>()""");
+            //w.WriteLine($$""": new VTSStackResponseHandler<{{result}}>();""");
+            //w.Indent--;
             w.WriteLine($$"""handler.Deserializer = {{deserializer}};""");
             w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
             w.WriteLine($$"""handler.OnError = onError;""");
@@ -122,6 +127,11 @@ public sealed class RequestAPIMethodGenerator : IIncrementalGenerator
             w.Indent--;
             w.WriteLine('{'); w.Indent++;
             w.WriteLine($$"""var handler = VTSPool.Rent<VTSStackResponseHandler<TState, {{result}}>>();""");
+            //w.WriteLine($$"""var handler = VTSAPI.PerformancePreset == VTSPerformancePreset.Memory""");
+            //w.Indent++;
+            //w.WriteLine($$"""? VTSPool.Rent<VTSStackResponseHandler<TState, {{result}}>>()""");
+            //w.WriteLine($$""": new VTSStackResponseHandler<TState, {{result}}>();""");
+            //w.Indent--;
             w.WriteLine($$"""handler.Deserializer = {{deserializer}};""");
             w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
             w.WriteLine($$"""handler.OnError = onError;""");
@@ -139,6 +149,11 @@ public sealed class RequestAPIMethodGenerator : IIncrementalGenerator
             w.Indent--;
             w.WriteLine('{'); w.Indent++;
             w.WriteLine($$"""var handler = VTSPool.Rent<VTSResponseHandler<{{result}}>>();""");
+            //w.WriteLine($$"""var handler = VTSAPI.PerformancePreset == VTSPerformancePreset.Memory""");
+            //w.Indent++;
+            //w.WriteLine($$"""? VTSPool.Rent<VTSResponseHandler<{{result}}>>()""");
+            //w.WriteLine($$""": new VTSResponseHandler<{{result}}>();""");
+            //w.Indent--;
             w.WriteLine($$"""handler.Deserializer = {{deserializer}};""");
             w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
             w.WriteLine($$"""handler.OnError = onError;""");
@@ -155,6 +170,11 @@ public sealed class RequestAPIMethodGenerator : IIncrementalGenerator
             w.Indent--;
             w.WriteLine('{'); w.Indent++;
             w.WriteLine($$"""var handler = VTSPool.Rent<VTSResponseHandler<TState, {{result}}>>();""");
+            //w.WriteLine($$"""var handler = VTSAPI.PerformancePreset ==  VTSPerformancePreset.Memory""");
+            //w.Indent++;
+            //w.WriteLine($$"""? VTSPool.Rent<VTSResponseHandler<TState, {{result}}>>()""");
+            //w.WriteLine($$""": new VTSResponseHandler<TState, {{result}}>();""");
+            //w.Indent--;
             w.WriteLine($$"""handler.Deserializer = {{deserializer}};""");
             w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
             w.WriteLine($$"""handler.OnError = onError;""");

@@ -1,7 +1,6 @@
 ﻿using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 
 namespace VTSPlugin;
 
@@ -12,9 +11,9 @@ namespace VTSPlugin;
 /// <remarks>
 /// Creates <see cref="PoolableBuffer{T}"/> using a provided <paramref name="poolableArray"/> to start with.
 /// Automatically clears elements if <see cref="RuntimeHelpers.IsReferenceOrContainsReferences{T}"/> returns <see langword="true"/>.
+/// TODO: Add unit test methods for all the functions.
 /// </remarks>
 /// <param name="poolableArray">Array, previously pooled from <see cref="ArrayPool{T}.Shared"/>.</param>
-[StructLayout(LayoutKind.Explicit)]
 public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
 {
     /// <summary>
@@ -22,13 +21,25 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
     /// </summary>
     static readonly bool ClearOnReturn = RuntimeHelpers.IsReferenceOrContainsReferences<T>();
     /// <summary>
-    /// <see cref="System.Range"/>, describing a everything written to the buffer by all writers.
+    /// <see cref="System.Range"/>, describing everything written to the buffer by all writers.
     /// </summary>
-    public readonly Range Range
+    public readonly LengthRange Range
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => new(Index.FromStart(0), Index.FromStart(count));
+        get => new(0, count);
     }
+    /// <summary>
+    /// <see cref="System.Range"/>, describing everything written to the buffer since manually set <see cref="Tracker"/> position.
+    /// </summary>
+    public readonly LengthRange TrackedRange
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => new(tracker, count - tracker);
+    }
+    /// <summary>
+    /// Location at which manually set tracker is located.
+    /// </summary>
+    public readonly int Tracker => tracker;
     /// <summary>
     /// <see cref="Span{T}"/>, describing all written <typeparamref name="T"/> items.
     /// </summary>
@@ -84,29 +95,74 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
     /// <summary>
     /// Pooled array on which this <see cref="PoolableBuffer{T}"/> operates.
     /// </summary>
-    [FieldOffset(0)] internal T[]? array = poolableArray;
+    internal T[]? array = poolableArray;
     /// <summary>
     /// Total amount of items, stored in the <see cref="array"/> so far.
     /// </summary>
     /// <remarks>
     /// <see cref="Writer"/>s also update this value.
     /// </remarks>
-    [FieldOffset(8)] internal int count;
+    internal int count;
     /// <summary>
     /// Current version of the buffer.
     /// It's modified on all changes made directly to the <see cref="PoolableBuffer{T}"/>, and on <see cref="Writer"/> creation.
     /// </summary>
-    [FieldOffset(12)] internal ushort version;
+    internal int tracker;
 
     /// <inheritdoc/>
     public void Dispose()
     {
         if (array is not null)
         {
-            version++;
             ArrayPool<T>.Shared.Return(array, ClearOnReturn);
             array = null;
+            count = 0;
+            tracker = 0;
         }
+    }
+
+    /// <summary>
+    /// Swaps a given <paramref name="at"/> range for a new <paramref name="values"/> range.
+    /// </summary>
+    /// <remarks>
+    /// This, however, will invalidate all other <see cref="System.Range"/>s, created previously.
+    /// They will all have to be updated by a delta value, returned by this method.
+    /// </remarks>
+    /// <param name="at"></param>
+    /// <param name="values"></param>
+    /// <returns>Delta between length of <paramref name="values"/>, and a range, described by <paramref name="at"/>.</returns>
+    public int Swap(LengthRange at, ReadOnlySpan<T> values)
+    {
+        if (at.Length > count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(at), "LengthRange is larger than the buffer items count!");
+        }
+
+        if (array is null) // Count is at least 1 here, due to previous check.
+        {
+            EnsureCapacity(values.Length);
+            values.CopyTo(array);
+            return values.Length;
+        }
+
+        int delta = values.Length - at.Length;
+        int after = at.Start + at.Length;
+        if (delta > 0)
+        {
+            // Moves head in-front first.
+            EnsureCapacity(count + delta);
+            Array.Copy(array, after, array, after + delta, count - after);
+        }
+        else if (delta < 0)
+        {
+            Array.Copy(array, after, array, after + delta, count - after);
+            if (ClearOnReturn) // Clears some left-over elements.
+                Array.Clear(array, after, count - after);
+        }
+        // Still copies, even if length range and values length is the same.
+        values.CopyTo(array.AsSpan(at.Start));
+        count += delta;
+        return delta;
     }
 
     /// <summary>
@@ -118,7 +174,6 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
     public void Push(scoped in T item)
     {
         EnsureCapacity(count + 1);
-        version++;
         array[count] = item;
         count++;
     }
@@ -164,11 +219,12 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
             return false;
         }
 
-        version++;
         count--; // Subtract prematurely, to make count into the index.
+        tracker = Math.Min(tracker, Count);
         item = array[count]!;
         return true;
     }
+
     /// <summary>
     /// Retrieves and removes the last item from a buffer.
     /// </summary>
@@ -180,10 +236,35 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
         if (array is null || count <= 0)
             throw new InvalidOperationException("Nothing more to pop.");
 
-        version++;
         count--; // Subtract prematurely, to make count into the index.
+        tracker = Math.Min(tracker, Count);
         return array[count];
     }
+
+    /// <summary>
+    /// Moves tracker to current position.
+    /// </summary>
+    public void Track() => tracker = count;
+
+    /// <summary>
+    /// Creates custom span from this buffer.
+    /// </summary>
+    /// <remarks>
+    /// Use <see cref="EnsureCapacity(int)"/> first, if you need to allocate this specific amount.
+    /// Or use <see cref="RemainingSpan"/> to get a readable segment instead.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public readonly Span<T> AsSpan(LengthRange range) => array.AsSpan(range.Start, range.Length);
+
+    /// <summary>
+    /// Creates custom span from this buffer.
+    /// </summary>
+    /// <remarks>
+    /// Use <see cref="EnsureCapacity(int)"/> first, if you need to allocate this specific amount.
+    /// Or use <see cref="RemainingSpan"/> to get a readable segment instead.
+    /// </remarks>
+    public readonly Span<T> AsSpan(int start, int length) => array.AsSpan(start, length);
+
     /// <summary>
     /// Ensures that <see cref="PoolableBuffer{T}"/> has at least a given <paramref name="capacity"/>.
     /// </summary>
@@ -200,35 +281,8 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
     {
         if (array is null)
         {
-            version++;
-            array = ArrayPool<T>.Shared.Rent(BitwiseHelpers.RoundUpToPoT(capacity));
+            array = ArrayPool<T>.Shared.Rent(BitwiseHelpers.RoundUpToPoT(Math.Max(2, capacity)));
             return true;
-        }
-
-        if (capacity > array.Length)
-        {
-            var tmp = ArrayPool<T>.Shared.Rent(minimumLength: BitwiseHelpers.RoundUpToPoT(capacity));
-            Array.Copy(array, 0, tmp, 0, count);
-            version++;
-            array = tmp;
-            ArrayPool<T>.Shared.Return(array, ClearOnReturn);
-            return true;
-        }
-
-        return false;
-    }
-    /// <summary>
-    /// Same as <see cref="EnsureCapacity(int)"/>, but doesn't advance a version if <see cref="array"/> has changed.
-    /// </summary>
-    /// <param name="capacity">Amount of items to ensure this <see cref="PoolableBuffer{T}"/> can hold.</param>
-    [MemberNotNull(nameof(array))]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    void EnsureCapacityWithoutVersioning(int capacity)
-    {
-        if (array is null)
-        {
-            array = ArrayPool<T>.Shared.Rent(minimumLength: BitwiseHelpers.RoundUpToPoT(capacity));
-            return;
         }
 
         if (capacity > array.Length)
@@ -237,6 +291,9 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
             Array.Copy(array, 0, tmp, 0, count);
             array = tmp;
             ArrayPool<T>.Shared.Return(array, ClearOnReturn);
+            return true;
         }
+
+        return false;
     }
 }

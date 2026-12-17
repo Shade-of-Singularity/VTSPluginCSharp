@@ -1,0 +1,134 @@
+[[i]]
+name = "EventSubscriptionResponse"
+docs = "https://github.com/DenchiSoft/VTubeStudio/tree/master/Events#subscribing-and-unsubscribing"
+api = """
+{
+    "subscribedEventCount": 2,
+    "subscribedEvents": [
+        "TestEvent",
+        "ModelLoadedEvent"
+    ]
+}
+"""
+
+[[i]]
+name = "ArtMeshAtPositionResponse"
+docs = "https://github.com/DenchiSoft/VTubeStudio#requesting-list-of-artmeshes-at-position"
+beta = true
+api = """
+{
+	"modelLoaded": true,
+	"loadedModelID": "d87b771d2902473bbaa0226d03ef4754",
+	"loadedModelName": "Akari",
+	"modelWasHit": true,
+	"checkedPosition": {
+		"x": 0.3,
+		"y": -0.67
+	},
+	"windowSize": {
+		"x": 2268,
+		"y": 1243
+	},
+	"artMeshHitCount": 2,
+	"artMeshHits": [
+		{
+			"artMeshOrder": 0,
+			"isMasked": false,
+			"hitInfo": {
+				"modelID": "d87b771d2902473bbaa0226d03ef4754",
+				"artMeshID": "hair_right6",
+				"angle": 130.80455017089844,
+				"size": 1.0,
+				"vertexID1": 80,
+				"vertexID2": 76,
+				"vertexID3": 75,
+				"vertexWeight1": 0.4725686013698578,
+				"vertexWeight2": 0.07506437599658966,
+				"vertexWeight3": 0.45236700773239136
+			}
+		},
+		{
+			"artMeshOrder": 1,
+			"isMasked": true,
+			"hitInfo": {
+				"modelID": "d87b771d2902473bbaa0226d03ef4754",
+				"artMeshID": "face_skin",
+				"angle": 63.90638732910156,
+				"size": 1.0,
+				"vertexID1": 75,
+				"vertexID2": 71,
+				"vertexID3": 70,
+				"vertexWeight1": 0.3965734839439392,
+				"vertexWeight2": 0.06637920439243317,
+				"vertexWeight3": 0.5370473265647888
+			}
+		}
+	]
+}
+"""
+[i.types]
+"checkedPosition" = "Position"
+"windowSize" = "Position"
+"artMeshHits" = "ArtMeshHit[]"
+"hitInfo" = "ArtMeshHit.Info"
+
+[[i]]
+name = "ItemUnloadResponse"
+docs = "https://github.com/DenchiSoft/VTubeStudio#removing-item-from-the-scene"
+api = """
+{
+	"unloadedItems": [
+		{
+			"instanceID": "SomeInstanceId",
+			"fileName": "SomeFileName"
+		},
+		{
+			"instanceID": "SomeOtherInstanceId",
+			"fileName": "SomeFileName"
+		}
+	]
+}
+"""
+[i.types]
+"unloadedItems" = "UnloadedItem[]"
+
+[[i]]
+name = "ExpressionStateResponse"
+docs = "https://github.com/DenchiSoft/VTubeStudio#requesting-current-expression-state-list"
+api = """
+{
+	"modelLoaded": true,
+	"modelName": "My Currently Loaded Model",
+	"modelID": "UniqueIDOfModel",
+	"expressions": [
+		{
+			"name": "myExpression_optional_1",
+			"file": "myExpression_optional_1 .exp3.json",
+			"active": false,
+			"deactivateWhenKeyIsLetGo": false,
+			"autoDeactivateAfterSeconds": false,
+			"secondsRemaining": 0,
+			"usedInHotkeys": [
+				{
+					"name": "Some Hotkey",
+					"id": "SomeUniqueIdToIdentifyHotkeyWith1"
+				},
+				{
+					"name": "Some other Hotkey",
+					"id": "SomeUniqueIdToIdentifyHotkeyWith2"
+				}
+			],
+			"parameters": [
+				{
+					"name": "SomeLive2DParamID",
+					"value": 0
+				}
+			]
+		}
+	]
+}
+"""
+[i.types]
+"expressions" = "Expression[]"
+"usedInHotkeys" = "Hotkey[]"
+"parameters" = "Parameter[]"

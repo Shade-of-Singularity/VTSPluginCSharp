@@ -4,17 +4,17 @@ using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
-public sealed class VTSUniTaskAutoResetResponseHandler<TData> : IUniTaskSource<Response<TData>>, IVTSResponseHandler where TData : IDisposable
+public sealed class VTSUniTaskAutoResetResponseHandler<TData> : IUniTaskSource<VTSResponse<TData>>, IVTSResponseHandler where TData : IDisposable
 {
     public bool AllowDispatching => false; // UniTask doesn't use Dispatcher and relies on SyncronizationContext to dispatch await yields instead.
-    public UniTask<Response<TData>> Task => new(this, Source.Version);
+    public UniTask<VTSResponse<TData>> Task => new(this, Source.Version);
     public VTSDataDeserializer<TData>? Deserializer { get; set; }
 
-    private UniTaskCompletionSourceCore<Response<TData>> Source;
+    private UniTaskCompletionSourceCore<VTSResponse<TData>> Source;
     private short Version;
 
     // Deserialization:
-    private ReadOnlyPoolableMemory<byte> JsonDataPacket;
+    private ReadOnlyPoolableSegment<byte> JsonDataPacket;
 
     /// <summary>
     /// .ctor is private, because <see cref="Create"/> should always be used instead.
@@ -35,8 +35,8 @@ public sealed class VTSUniTaskAutoResetResponseHandler<TData> : IUniTaskSource<R
     }
 
     // TODO: Check if it returns to the pool. Because I don't think it does.
-    Response<TData> IUniTaskSource<Response<TData>>.GetResult(short token) => Source.GetResult(token);
-    Response<TData> IValueTaskSource<Response<TData>>.GetResult(short token)
+    VTSResponse<TData> IUniTaskSource<VTSResponse<TData>>.GetResult(short token) => Source.GetResult(token);
+    VTSResponse<TData> IValueTaskSource<VTSResponse<TData>>.GetResult(short token)
     {
         try
         {
@@ -49,13 +49,13 @@ public sealed class VTSUniTaskAutoResetResponseHandler<TData> : IUniTaskSource<R
     }
 
     void IUniTaskSource.GetResult(short token) => ((IValueTaskSource)this).GetResult(token);
-    UniTaskStatus IUniTaskSource<Response<TData>>.GetStatus(short token) => Source.GetStatus(token);
+    UniTaskStatus IUniTaskSource<VTSResponse<TData>>.GetStatus(short token) => Source.GetStatus(token);
     UniTaskStatus IUniTaskSource.GetStatus(short token) => Source.GetStatus(token);
     UniTaskStatus IUniTaskSource.UnsafeGetStatus() => Source.UnsafeGetStatus();
-    void IUniTaskSource<Response<TData>>.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
+    void IUniTaskSource<VTSResponse<TData>>.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
     void IUniTaskSource.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
 
-    public void SetPacket(ReadOnlyPoolableMemory<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
+    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
     public void Deserialize()
     {
         if (Version != Source.Version)
@@ -81,7 +81,7 @@ public sealed class VTSUniTaskAutoResetResponseHandler<TData> : IUniTaskSource<R
     {
         if (Version == Source.Version)
         {
-            Source.TrySetResult(new Response<TData>(errorID, errorMessage));
+            Source.TrySetResult(new VTSResponse<TData>(errorID, errorMessage));
 
             // We can dispose memory early, because there are no plans at storing raw memory segments in TData instances.
             JsonDataPacket.Dispose();
@@ -93,7 +93,7 @@ public sealed class VTSUniTaskAutoResetResponseHandler<TData> : IUniTaskSource<R
     {
         if (Version == Source.Version)
         {
-            Source.TrySetResult(Response<TData>.Successful);
+            Source.TrySetResult(VTSResponse<TData>.Successful);
 
             // We can dispose memory early, because there are no plans at storing raw memory segments in TData instances.
             JsonDataPacket.Dispose();
@@ -105,7 +105,7 @@ public sealed class VTSUniTaskAutoResetResponseHandler<TData> : IUniTaskSource<R
     {
         if (Version == Source.Version)
         {
-            Source.TrySetResult(new Response<TData>(hasData, data));
+            Source.TrySetResult(new VTSResponse<TData>(hasData, data));
 
             // We can dispose memory early, because there are no plans at storing raw memory segments in TData instances.
             JsonDataPacket.Dispose();

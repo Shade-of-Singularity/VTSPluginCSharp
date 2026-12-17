@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 
 namespace VTSPlugin.Pooling;
 
@@ -16,7 +17,12 @@ public static class VTSPool
     /// <summary>
     /// Default capacity (per item type) for the pool to have.
     /// </summary>
-    static readonly int DefaultCapacity = Environment.ProcessorCount * 2 + 1;
+    static readonly int DefaultCapacity = Math.Max(4, Environment.ProcessorCount * 4);
+    /// <summary>
+    /// Some minimum capacity is needed, because calls to capacity are not thread-safe,
+    /// and actual amount of stored items is within range: [capacity : capacity + processor count - 1].
+    /// </summary>
+    static readonly int MinimumCapacity = Math.Max(1, Environment.ProcessorCount);
     /// <summary>
     /// Gets pool capacity for a specific type of item.
     /// </summary>
@@ -42,7 +48,7 @@ public static class VTSPool
     /// Automatically resets instance using <see cref="IVTSPoolable.Reset"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void Return<T>(T packet) where T : IVTSPoolable => Pool<T>.Return(packet);
+    public static void Return<T>(T item) where T : IVTSPoolable => Pool<T>.Return(item);
 
     /// TODO: Might use implementation from: https://github.com/dotnet/dotnet/blob/main/src/aspnetcore/src/ObjectPool/src/DefaultObjectPool.cs
     /// Or: https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/src/runtime/src/libraries/System.Collections.Concurrent/src/System/Collections/Concurrent/ConcurrentStack.cs
@@ -51,91 +57,26 @@ public static class VTSPool
     {
         public static int Capacity
         {
-            get
-            {
-                int result;
-                bool taken = false;
-                Lock.Enter(ref taken);
-                result = field;
-                if (taken) Lock.Exit(true);
-                return result;
-            }
+            get;
             set
             {
-                value = Math.Max(0, value);
-                // Changing capacity is expensive, but infrequent.
-                // Momentary spinning should cause issues.
-                bool taken = false;
-                Lock.Enter(ref taken);
-                if (field != value)
-                {
-                    // Truncates the stack.
-                    int count = Stack.Count;
-                    if (count > value)
-                    {
-                        do
-                        {
-                            Stack.Pop();
-                            count--; // Avoids re-fetching via Count property.
-                        }
-                        while (count > value);
-                        Stack.TrimExcess();
-                    }
-                    field = value;
-                }
-                if (taken) Lock.Exit(true);
+                field = Math.Max(MinimumCapacity, value);
+                while (value > Stack.Count)
+                    Stack.TryPop(out _);
             }
         } = DefaultCapacity;
 
-        static readonly Stack<T> Stack = new(DefaultCapacity);
-        static SpinLock Lock = new(); // Should not be readonly.
-        public static Y Rent<Y>() where Y : T, new()
+        static readonly ConcurrentStack<T> Stack = new();
+        public static Y Rent<Y>() where Y : T, new() => Stack.TryPop(out var result) ? (Y)result : new Y();
+        public static T Rent(Func<T> ctor) => Stack.TryPop(out var result) ? result : ctor();
+        public static void Return(T item)
         {
-            bool taken = false;
-            Lock.Enter(ref taken);
+            if (item is null) // Should only take 4 instructions with good branch prediction.
+                throw new ArgumentNullException(nameof(item));
 
-            if (Stack.TryPop(out T? result))
-                goto CastAndReturn; // Cast outside of a lock.
-
-            if (taken) Lock.Exit(true);
-            return new();
-
-            CastAndReturn:
-            return (Y)result;
-        }
-
-        public static T Rent(Func<T> ctor)
-        {
-            bool taken = false;
-            Lock.Enter(ref taken);
-
-            if (Stack.TryPop(out T? result))
-                goto CastAndReturn; // Cast outside of a lock.
-
-            if (taken) Lock.Exit(true);
-            return ctor();
-
-            CastAndReturn:
-            return result;
-        }
-
-        public static void Return(T instance)
-        {
-            if (instance is null) // Should only take 4 instructions with good branch prediction.
-                throw new ArgumentNullException(nameof(instance));
-
-            // Note: most memory performant solution will be to reset values after checking if stack has space for the item.
-            //  This way, GC will be able to collect the reference with all the fields, without us needing to do extra work.
-            //  But doing so requires us resetting the item in the lock scope, which will consume shared resources.
-            //  No benchmarking was done on this method, so decision whether to leave it out of the score was made arbitrarily,
-            instance.Reset();
-            bool taken = false;
-            Lock.Enter(ref taken);
-
+            item.Reset();
             if (Stack.Count < Capacity)
-                Stack.Push(instance);
-
-            if (taken) Lock.Exit(true);
+                Stack.Push(item);
         }
     }
 }

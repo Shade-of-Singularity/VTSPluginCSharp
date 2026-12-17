@@ -1,0 +1,11 @@
+[[i]]
+name = "TestEvent"
+docs = "https://github.com/DenchiSoft/VTubeStudio/tree/master/Events#test-event"
+beta = true
+api = """
+{
+	"x": 0.3,
+	"y": -0.67,
+	"visualize": 2.5
+}
+"""

@@ -1,6 +1,5 @@
 ﻿using Cysharp.Threading.Tasks;
 using System.Buffers;
-using System.Text.Json;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
@@ -25,13 +24,11 @@ public interface IVTSResponseHandler : IVTSPoolable
     /// Provides handler with information about a specific packet, and describes its location in memory.
     /// </summary>
     /// <param name="jsonDataPacket">UTF8-encoded JSON Data packet from the request. It has to be disposed as soon as possible.</param>
-    void SetPacket(ReadOnlyPoolableMemory<byte> jsonDataPacket);
+    void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket);
     /// <summary>
     /// Deserializes packet data, previously provided with <see cref="SetPacket(IMemoryOwner{byte}, ReadOnlyMemory{byte})"/>.
     /// </summary>
-    /// <exception cref="Exception">
-    /// Any exception thrown by <see cref="Utf8JsonReader"/> exceptions in <see cref="Deserializer"/>.
-    /// </exception>
+    /// <exception cref="Exception">If deserialization throws an exception (please report them to us if it comes from <see cref="VTSPlugin"/>)</exception>
     void Deserialize();
     /// <summary>
     /// Sets result to an error.
@@ -54,7 +51,14 @@ public interface IVTSResponseHandler : IVTSPoolable
     /// Fires success/error callbacks based on inputs.
     /// </summary>
     /// <remarks>
-    /// Returns instance to <see cref="VTSPool"/> immediately after a call.
+    /// Returns instance to <see cref="VTSHandlers{T}"/> immediately after a call.
     /// </remarks>
     void InvokeAndReturn();
+    /// <summary>
+    /// Processes entire data packet in one go, without storing anything in temporary fields.
+    /// </summary>
+    /// <remarks>
+    /// Called only when <see cref="VTSAPI.IsMultithreaded"/> is <see langword="false"/>
+    /// </remarks>
+    void ProcessAndReturn(ReadOnlyPoolableSegment<byte> jsonDataPacket);
 }

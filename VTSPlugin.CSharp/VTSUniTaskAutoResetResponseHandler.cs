@@ -51,7 +51,7 @@ public sealed class VTSUniTaskAutoResetResponseHandler : IUniTaskSource<VTSRespo
     void IUniTaskSource<VTSResponse>.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
     void IUniTaskSource.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
 
-    public void SetPacket(ReadOnlyPoolableMemory<byte> jsonDataPacket) => jsonDataPacket.Dispose(); // Packet data isn't needed.
+    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => jsonDataPacket.Dispose(); // Packet data isn't needed.
     public void Deserialize() => SetSuccess();
     public void SetError(ErrorID errorID, string errorMessage)
     {

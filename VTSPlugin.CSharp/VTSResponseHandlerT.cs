@@ -20,9 +20,9 @@ public sealed class VTSResponseHandler<TState, TData> : IVTSResponseHandler wher
     private bool HasData;
     private ErrorID ErrorID;
     private string ErrorMessage = string.Empty;
-    private ReadOnlyPoolableMemory<byte> JsonDataPacket;
+    private ReadOnlyPoolableSegment<byte> JsonDataPacket;
 
-    public void SetPacket(ReadOnlyPoolableMemory<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
+    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
     public void Deserialize()
     {
         // Checks for necessary information early, because this is the only method safely covered by a try-catch block.

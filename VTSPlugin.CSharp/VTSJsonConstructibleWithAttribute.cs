@@ -12,6 +12,8 @@ namespace VTSPlugin;
 /// <see langword="static"/>, and return <see cref="object"/>.
 /// </remarks>
 /// <param name="methodName"> Method that construct the instance.</param>
+/// Note: se use Constructible, instead of Constractable, because in recent years we all have been moving to -ible suffix.
+/// https://books.google.com/ngrams/graph?content=constructable%2Cconstructible&year_start=1800&year_end=2000&corpus=15&smoothing=3
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
 public sealed class VTSJsonConstructibleWithAttribute(string methodName) : Attribute
 {

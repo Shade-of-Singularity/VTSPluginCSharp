@@ -1,4 +1,6 @@
-﻿namespace VTSPlugin;
+﻿using Cysharp.Threading.Tasks;
+
+namespace VTSPlugin;
 
 public static class SerializationExperiments
 {
@@ -6,6 +8,21 @@ public static class SerializationExperiments
     // 1. User prepares the payload.
     // 2. Payload is set in a serializer.
     // 3. Serializer receives RequestID.
+    static IVTSConnection Connection { get; set; } = null!;
+
+    static async UniTaskVoid Main()
+    {
+        using var result = await Connection.RequestAPIState();
+        if (result.HasData)
+        {
+
+        }
+        else
+        {
+
+        }
+    }
+
 }
 
 //public sealed class VTSRequestHandler<TData> : IVTSRequestSerializer where TData : IVTSJsonSerializable

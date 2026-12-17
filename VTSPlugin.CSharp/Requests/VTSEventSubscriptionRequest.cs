@@ -6,29 +6,28 @@ using VTSPlugin.Pooling;
 namespace VTSPlugin.Requests;
 
 /// <inheritdoc cref="VTSEventSubscriptionRequest"/>
-public readonly struct VTSStructEventSubscriptionRequest<TConfig> : IVTSPreservable<VTSEventSubscriptionRequest<TConfig>>, IVTSJsonSerializable, IDisposable
+public struct VTSStructEventSubscriptionRequest<TConfig> : IVTSPreservable<VTSEventSubscriptionRequest<TConfig>>, IVTSJsonSerializable, IDisposable
     where TConfig : IVTSJsonSerializable, IDisposable
 {
     /// <inheritdoc cref="VTSEventSubscriptionRequest.EventName"/>
-    [JsonPropertyName(VTSAPI.JsonPropertyNames.EventName)] public string? EventName { get; init; }
+    [JsonPropertyName("eventName")] public string? EventName { get; set; }
 
     /// <inheritdoc cref="VTSEventSubscriptionRequest.Subscribe"/>
-    [JsonPropertyName(VTSAPI.JsonPropertyNames.Subscribe)] public bool Subscribe { get; init; }
+    [JsonPropertyName("subscribe")] public bool Subscribe { get; set; }
 
     /// <inheritdoc cref="VTSEventSubscriptionRequest.Config"/>
-    [JsonPropertyName(VTSAPI.JsonPropertyNames.Config)] public TConfig? Config { get; init; }
+    [JsonPropertyName("config")] public TConfig? Config { get; set; }
 
     /// <inheritdoc/>
-    public void Serialize(Utf8JsonWriter writer)
+    public readonly void Serialize(Utf8JsonWriter writer)
     {
         writer.WriteStartObject();
-        writer.WriteString(VTSAPI.JsonPropertyNames.EventNameBytes.Span, EventName);
-        writer.WriteBoolean(VTSAPI.JsonPropertyNames.SubscribeBytes.Span, Subscribe);
+        writer.WriteString("eventName"u8, EventName);
+        writer.WriteBoolean("subscribe"u8, Subscribe);
         if (Config is not null)
         {
-            writer.WriteStartObject(VTSAPI.JsonPropertyNames.ConfigBytes.Span);
-            Config.Serialize(writer);
-            writer.WriteEndObject();
+            writer.WritePropertyName("config"u8);
+            Config.Serialize(writer); // Expects config to write object start and end tokens.
         }
         writer.WriteEndObject();
     }
@@ -64,9 +63,9 @@ public readonly struct VTSStructEventSubscriptionRequest<TConfig> : IVTSPreserva
 [VTSJsonConstructibleWith(nameof(JsonConstruct))]
 public sealed class VTSEventSubscriptionRequest<TConfig> : VTSPacketData where TConfig : IVTSJsonSerializable, IDisposable
 {
-    [JsonPropertyName(VTSAPI.JsonPropertyNames.EventName)] public string? EventName { get; set; }
-    [JsonPropertyName(VTSAPI.JsonPropertyNames.Subscribe)] public bool Subscribe { get; set; }
-    [JsonPropertyName(VTSAPI.JsonPropertyNames.Config)] public object? Config { get; set; }
+    [JsonPropertyName("eventName")] public string? EventName { get; set; }
+    [JsonPropertyName("subscribe")] public bool Subscribe { get; set; }
+    [JsonPropertyName("config")] public object? Config { get; set; }
 
     /// <inheritdoc/>
     public override void Reset()

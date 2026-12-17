@@ -20,6 +20,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VTSPlugin.SourceGen", "VTSP
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VTSPlugin.Tooling", "VTSPlugin.Tooling\VTSPlugin.Tooling.csproj", "{BD0FD2F0-DF84-4F26-9795-ABDF6E99C1F8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VTSPlugin.Benchmarks", "VTSPlugin.Benchmarks\VTSPlugin.Benchmarks.csproj", "{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		ConsoleDebug|Any CPU = ConsoleDebug|Any CPU
@@ -130,6 +132,26 @@ Global
 		{BD0FD2F0-DF84-4F26-9795-ABDF6E99C1F8}.WPFDebug|Any CPU.Build.0 = WPFDebug|Any CPU
 		{BD0FD2F0-DF84-4F26-9795-ABDF6E99C1F8}.WPFRelease|Any CPU.ActiveCfg = WPFRelease|Any CPU
 		{BD0FD2F0-DF84-4F26-9795-ABDF6E99C1F8}.WPFRelease|Any CPU.Build.0 = WPFRelease|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.ConsoleDebug|Any CPU.ActiveCfg = ConsoleDebug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.ConsoleDebug|Any CPU.Build.0 = ConsoleDebug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.ConsoleRelease|Any CPU.ActiveCfg = ConsoleRelease|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.ConsoleRelease|Any CPU.Build.0 = ConsoleRelease|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.GodotDebug|Any CPU.ActiveCfg = GodotDebug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.GodotDebug|Any CPU.Build.0 = GodotDebug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.GodotRelease|Any CPU.ActiveCfg = GodotRelease|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.GodotRelease|Any CPU.Build.0 = GodotRelease|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.UnityDebug|Any CPU.ActiveCfg = UnityDebug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.UnityDebug|Any CPU.Build.0 = UnityDebug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.UnityRelease|Any CPU.ActiveCfg = UnityRelease|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.UnityRelease|Any CPU.Build.0 = UnityRelease|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.WPFDebug|Any CPU.ActiveCfg = WPFDebug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.WPFDebug|Any CPU.Build.0 = WPFDebug|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.WPFRelease|Any CPU.ActiveCfg = WPFRelease|Any CPU
+		{56303EB0-72BD-45B6-A53D-7FEF5F3C50FC}.WPFRelease|Any CPU.Build.0 = WPFRelease|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -71,24 +71,26 @@ public readonly struct VTSEventRequest : IEquatable<VTSEventRequest>, IVTSJsonSe
     /// <inheritdoc/>
     public void SerializeStartPacket(Utf8JsonWriter writer, bool hasData)
     {
-        writer.WriteStartObject();
-        writer.WriteString(VTSAPI.JsonPropertyNames.APINameBytes.Span, VTSAPI.DefaultAPINameBytes.Span);
-        writer.WriteString(VTSAPI.JsonPropertyNames.APIVersionBytes.Span, APIVersion.Span);
-        writer.WriteString(VTSAPI.JsonPropertyNames.MessageTypeBytes.Span, VTSAPI.MessageTypes.EventSubscriptionRequestBytes.Span);
-        writer.WriteRequestID(VTSAPI.JsonPropertyNames.RequestIDBytes.Span, RequestID);
-        writer.WritePropertyName(VTSAPI.JsonPropertyNames.DataBytes.Span);
-        writer.WriteStartObject(); // Starts data field by itself. This will require an extra end object token.
-        writer.WriteString(VTSAPI.JsonPropertyNames.EventNameBytes.Span, EventName.Span);
-        writer.WriteBoolean(VTSAPI.JsonPropertyNames.SubscribeBytes.Span, Subscribe);
+        writer.WriteStartObject(); // Starts object.
+        writer.WriteString("apiName"u8, VTSAPI.DefaultAPINameBytes.Span);
+        writer.WriteString("apiVersion"u8, APIVersion.Span);
+        writer.WriteRequestID("requestID"u8, RequestID);
+        writer.WriteString("messageType"u8, "EventSubscriptionRequest"u8);
 
-        if (hasData) writer.WritePropertyName(VTSAPI.JsonPropertyNames.ConfigBytes.Span);
+        // Starts data field by itself. This will require an extra end object token.
+        writer.WriteStartObject("data"u8);
+        writer.WriteString("eventName"u8, EventName.Span);
+        writer.WriteBoolean("subscribe"u8, Subscribe);
+
+        // Writes only property name, as per API demand.
+        if (hasData) writer.WritePropertyName("config"u8);
     }
 
     /// <inheritdoc/>
     public void SerializeEndPacket(Utf8JsonWriter writer, bool hasData)
     {
-        writer.WriteEndObject(); // Sand extra end object token.
-        writer.WriteEndObject();
+        writer.WriteEndObject(); // Closes data entry.
+        writer.WriteEndObject(); // Closes object.
     }
 
     /// <inheritdoc/>
@@ -104,7 +106,7 @@ public readonly struct VTSEventRequest : IEquatable<VTSEventRequest>, IVTSJsonSe
     public override bool Equals(object? obj) => obj is VTSEventRequest header && Equals(header);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Subscribe, RequestID, EventName, APIVersion);
+    public override int GetHashCode() => RequestID.GetHashCode();
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

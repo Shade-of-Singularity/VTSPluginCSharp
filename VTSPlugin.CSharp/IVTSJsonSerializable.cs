@@ -3,8 +3,11 @@
 namespace VTSPlugin;
 
 /// <summary>
-/// Interface for standardizing struct serialization.
+/// Interface for serializing instance data into a provided <see cref="Utf8JsonWriter"/>.
 /// </summary>
+/// <remarks>
+/// Implemented by both <see langword="struct"/>-based and <see langword="class"/>-based packets.
+/// </remarks>
 public interface IVTSJsonSerializable
 {
     /// <summary>

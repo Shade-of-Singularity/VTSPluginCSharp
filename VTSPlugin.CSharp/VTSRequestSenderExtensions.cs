@@ -1,48 +1,190 @@
 ﻿using Cysharp.Threading.Tasks;
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Windows.Controls.Ribbon;
+using VTSPlugin.Pooling;
 using VTSPlugin.Responses;
 using VTSPlugin.SourceGen.Attributes;
 
 namespace VTSPlugin;
 
-public static class Examples
+//public static class Examples
+//{
+//    public static async UniTaskVoid Main(IVTSRequestSender sender)
+//    {
+//        string context = "you should play unbeatable";
+//        {
+//            using var response = await sender.RequestAPIState(timeout: TimeSpan.FromSeconds(30));
+//            if (response.HasData)
+//            {
+//                Console.WriteLine($"Active: {response.Data.Active}");
+//                Console.WriteLine($"CurrentSessionAuthenticated: {response.Data.CurrentSessionAuthenticated}");
+//                Console.WriteLine($"VTubeStudioVersion: {response.Data.VTubeStudioVersion}");
+//            }
+//        }
+//        {
+//            sender.RequestCurrentModel(context,
+//                onSuccess: static (ctx, hasData, ref readonly data) => Console.WriteLine($"Received: {data} (provided: {hasData})\r\nAlso, {ctx}."),
+//                onError: static (ctx, errorID, errorMessage) => Console.WriteLine($"Errored ({errorID}) with a message: {errorMessage}\r\nAlso, {ctx}."),
+//                timeout: TimeSpan.FromSeconds(30));
+//        }
+//        {
+//            sender.RequestAvailableModelsStack(context,
+//                onSuccess: static (ctx, hasData, ref readonly data) => Console.WriteLine($"Received: {data} (provided: {hasData})\r\nAlso, {ctx}."),
+//                onError: static (ctx, errorID, errorMessage) => Console.WriteLine($"Errored ({errorID}) with a message: {errorMessage}\r\nAlso, {ctx}."),
+//                timeout: TimeSpan.FromSeconds(30));
+//        }
+//        {
+//            sender.RequestInputParameterList(context,
+//                onSuccess: static (ctx, hasData, ref readonly data) =>
+//                {
+//                    Console.WriteLine($"Has data: {hasData}");
+//                    Console.WriteLine($"Default: {string.Join(", ", data.DefaultParameters)} (provided: {hasData})");
+//                    Console.WriteLine($"Custom: {string.Join(", ", data.CustomParameters)} (provided: {hasData})");
+//                    Console.WriteLine($"Also, {ctx}.");
+//                },
+//                onError: static (ctx, errorID, errorMessage) => Console.WriteLine($"Errored ({errorID}) with a message: {errorMessage}\r\nAlso, {ctx}"),
+//                timeout: TimeSpan.FromSeconds(30));
+//        }
+//    }
+//}
+
+/// <summary>
+/// <see cref="IVTSRequestSender"/> testing implementation.
+/// </summary>
+public sealed class VTSSender : IVTSRequestSender
 {
-    public static async UniTaskVoid Main(IVTSRequestSender sender)
+    public IVTSSocket? Socket { get; set; }
+    [MemberNotNullWhen(false, nameof(Buffer))]
+    [MemberNotNullWhen(false, nameof(JsonWriter))]
+    private bool IsMultithreaded { get; }
+    readonly Utf8JsonWriter? JsonWriter;
+    readonly ArrayBufferWriter<byte>? Buffer;
+    public VTSSender()
     {
-        string context = "you should play unbeatable";
+        if (IsMultithreaded = VTSAPI.IsMultithreaded)
         {
-            using var response = await sender.RequestAPIState(timeout: TimeSpan.FromSeconds(30));
-            if (response.HasData)
+            // In multi-threading, sender does not serialize, but schedules serialization to background threads.
+            Buffer = null!;
+            JsonWriter = null!;
+        }
+        else
+        {
+            Buffer = new(512);
+            JsonWriter = new(Buffer);
+        }
+    }
+
+    /// <inheritdoc/>
+    public ErrorID Send<THeader>(in THeader request, IVTSResponseHandler handler, TimeSpan timeout = default)
+        where THeader : struct, IEquatable<THeader>, IVTSJsonSerializableHeader, IDisposable
+    {
+        var socket = Socket ?? throw new InvalidOperationException($"{nameof(Socket)} was not provided to {nameof(VTSSender)}!");
+
+        if (IsMultithreaded)
+        {
+            var serializer = VTSPool.Rent<VTSRequestSerializer<THeader>>();
+            serializer.Socket = socket;
+            serializer.Header = request;
+            UniTask.Run(static (state) =>
             {
-                Console.WriteLine($"Active: {response.Data.Active}");
-                Console.WriteLine($"CurrentSessionAuthenticated: {response.Data.CurrentSessionAuthenticated}");
-                Console.WriteLine($"VTubeStudioVersion: {response.Data.VTubeStudioVersion}");
-            }
-        }
-        {
-            sender.RequestCurrentModel(context,
-                onSuccess: static (ctx, hasData, ref readonly data) => Console.WriteLine($"Received: {data} (provided: {hasData})\r\nAlso, {ctx}."),
-                onError: static (ctx, errorID, errorMessage) => Console.WriteLine($"Errored ({errorID}) with a message: {errorMessage}\r\nAlso, {ctx}."),
-                timeout: TimeSpan.FromSeconds(30));
-        }
-        {
-            sender.RequestAvailableModelsStack(context,
-                onSuccess: static (ctx, hasData, ref readonly data) => Console.WriteLine($"Received: {data} (provided: {hasData})\r\nAlso, {ctx}."),
-                onError: static (ctx, errorID, errorMessage) => Console.WriteLine($"Errored ({errorID}) with a message: {errorMessage}\r\nAlso, {ctx}."),
-                timeout: TimeSpan.FromSeconds(30));
-        }
-        {
-            sender.RequestInputParameterList(context,
-                onSuccess: static (ctx, hasData, ref readonly data) =>
+                var serializer = (VTSRequestSerializer<THeader>)state;
+                try
                 {
-                    Console.WriteLine($"Has data: {hasData}");
-                    Console.WriteLine($"Default: {string.Join(", ", data.DefaultParameters)} (provided: {hasData})");
-                    Console.WriteLine($"Custom: {string.Join(", ", data.CustomParameters)} (provided: {hasData})");
-                    Console.WriteLine($"Also, {ctx}.");
-                },
-                onError: static (ctx, errorID, errorMessage) => Console.WriteLine($"Errored ({errorID}) with a message: {errorMessage}\r\nAlso, {ctx}"),
-                timeout: TimeSpan.FromSeconds(30));
+                    serializer.Serialize();
+                }
+                catch (Exception ex)
+                {
+                    VTSAPI.Logger.LogException(ex);
+                }
+                finally
+                {
+                    VTSPool.Return(serializer);
+                }
+            }, serializer);
+            return ErrorID.None;
         }
+
+        // Exceptions are not propagated to the caller, to allow standardizing error handling.
+        try
+        {
+            request.SerializeStartPacket(JsonWriter, hasData: false);
+            request.SerializeEndPacket(JsonWriter, hasData: false);
+            socket.Send(Buffer.WrittenSpan);
+        }
+        catch (Exception ex)
+        {
+            VTSAPI.Logger.LogException(ex);
+            handler.SetError(ErrorID.SerializationException, ex.Message);
+            handler.InvokeAndReturn();
+            return ErrorID.SerializationException;
+        }
+        finally
+        {
+            Buffer.ResetWrittenCount();
+        }
+
+        return ErrorID.None;
+    }
+
+    /// <inheritdoc/>
+    public ErrorID Send<THeader, TData>(in THeader request, TData data, IVTSResponseHandler handler, TimeSpan timeout = default)
+        where THeader : struct, IEquatable<THeader>, IVTSJsonSerializableHeader, IDisposable
+        where TData : IEquatable<TData>, IVTSJsonSerializable, IDisposable, new()
+    {
+        var socket = Socket ?? throw new InvalidOperationException($"{nameof(Socket)} was not provided to {nameof(VTSSender)}!");
+
+        if (data is null)
+            throw new ArgumentNullException(nameof(data));
+
+        if (IsMultithreaded)
+        {
+            var serializer = VTSPool.Rent<VTSRequestSerializer<THeader, TData>>();
+            serializer.Socket = socket;
+            serializer.Header = request;
+            serializer.Setup(true, in data);
+            UniTask.Run(static (state) =>
+            {
+                var serializer = (VTSRequestSerializer<THeader, TData>)state;
+                try
+                {
+                    serializer.Serialize();
+                }
+                catch (Exception ex)
+                {
+                    VTSAPI.Logger.LogException(ex);
+                }
+                finally
+                {
+                    VTSPool.Return(serializer);
+                }
+            }, serializer);
+            return ErrorID.None;
+        }
+
+        // Exceptions are not propagated to the caller, to allow standardizing error handling.
+        try
+        {
+            request.SerializeStartPacket(JsonWriter, hasData: true);
+            data.Serialize(JsonWriter);
+            request.SerializeEndPacket(JsonWriter, hasData: true);
+            socket.Send(Buffer.WrittenSpan);
+        }
+        catch (Exception ex)
+        {
+            VTSAPI.Logger.LogException(ex);
+            handler.SetError(ErrorID.SerializationException, ex.Message);
+            handler.InvokeAndReturn();
+            return ErrorID.SerializationException;
+        }
+        finally
+        {
+            Buffer.ResetWrittenCount();
+        }
+
+        return ErrorID.None;
     }
 }
 
@@ -50,10 +192,11 @@ public static class Examples
 /// Extensions for sending requests to a remote VTube Studio.
 /// </summary>
 [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "extension keyword needs instance methods")]
-public static partial class VTSPacketSenderExtensions
+public static partial class VTSRequestSenderExtensions
 {
     extension(IVTSRequestSender sender)
     {
+        #region Requests
         /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===<![CDATA[
         /// .
         /// .                                              API State Request
@@ -394,6 +537,36 @@ public static partial class VTSPacketSenderExtensions
         {
             sender.Send(VTSRequest.FromMessageType(VTSAPI.MessageTypes.InputParameterListRequestBytes), handler, timeout);
         }
+        #endregion
+
+        #region Events
+        /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===<![CDATA[
+        /// .
+        /// .                                                 Test Event
+        /// .
+        /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===]]>
+        private static bool DeserializeEventSubscriptionResponse(ReadOnlySpan<byte> utf8json, scoped ref result)
+        {
+            if (utf8json.Length < VTSAPI.MinimumJSONPacketDataLength)
+                return false;
+
+            result = new(utf8json);
+            return true;
+        }
+
+        /// <summary>
+        /// Requests API state from currently connected VTube Studio app.
+        /// </summary>
+        /// <remarks>
+        /// API guide: <see href="https://github.com/DenchiSoft/VTubeStudio#api-details"/>
+        /// </remarks>
+        /// <param name="timeout">Maximum waiting time until the request times out. <see langword="default"/> is infinite timeout.</param>
+        [VTSGenerateRequestAPIMethods(nameof(DeserializeAPIState), nameof(VTSStructAPIStateResponse))]
+        public void RequestAPIState(IVTSResponseHandler handler, TimeSpan timeout = default)
+        {
+            sender.Send(VTSRequest.FromMessageType(VTSAPI.MessageTypes.APIStateRequestBytes), handler, timeout);
+        }
+        #endregion
     }
 }
 

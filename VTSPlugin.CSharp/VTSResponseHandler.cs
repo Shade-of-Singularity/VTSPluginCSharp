@@ -1,6 +1,89 @@
-﻿using VTSPlugin.Pooling;
+﻿using System.Text.Json;
+using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
+
+public sealed class VTSModernHandler<TData> : IVTSResponseHandler where TData : struct, IEquatable<TData>, IVTSJsonDeserializable, IDisposable
+{
+    public bool AllowDispatching => true;
+    public VTSErrorResultEventHandler? OnError { get; set; }
+    public VTSSuccessResultEventHandler<TData>? OnSuccess { get; set; }
+
+    private TData Data;
+    private bool HasData;
+    private ErrorID ErrorID;
+    private string ErrorMessage = string.Empty;
+    private ReadOnlyPoolableSegment<byte> JsonDataPacket;
+
+    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
+    public void Deserialize()
+    {
+        var memory = JsonDataPacket.Memory;
+        if (memory.Length < VTSAPI.MinimumJSONPacketDataLength)
+            return;
+
+        Utf8JsonReader reader = new(memory.Span, VTSAPI.JsonReaderOptions);
+        Data.Deserialize(ref reader);
+        HasData = true;
+    }
+
+    // Note: Set by caller on exception.
+    public void SetError(ErrorID errorID, string errorMessage)
+    {
+        ErrorID = errorID;
+        ErrorMessage = errorMessage;
+        JsonDataPacket.Dispose(); // Release ASAP so it can be reused.
+        JsonDataPacket = default;
+    }
+
+    // Note: Set by caller on no exception.
+    public void SetSuccess()
+    {
+        ErrorID = ErrorID.None;
+        JsonDataPacket.Dispose(); // Release ASAP so it can be reused.
+        JsonDataPacket = default;
+    }
+
+    public void InvokeAndReturn()
+    {
+        var data = Data;
+
+        try
+        {
+            if (ErrorID == ErrorID.None)
+            {
+                OnSuccess?.Invoke(HasData, ref data);
+            }
+            else
+            {
+                OnError?.Invoke(ErrorID, ErrorMessage);
+            }
+        }
+        catch (Exception ex)
+        {
+            VTSAPI.Logger.LogException(ex);
+        }
+        finally
+        {
+            data.Dispose();
+            if (VTSAPI.PerformancePreset == VTSPerformancePreset.Memory)
+                VTSPool.Return(this);
+        }
+    }
+
+    /// <summary>
+    /// Should reset all fields, even non-reference ones, per convention.
+    /// </summary>
+    public void Reset()
+    {
+        Data = default;
+        HasData = false;
+        ErrorID = ErrorID.None;
+        ErrorMessage = string.Empty;
+        JsonDataPacket.Dispose();
+        JsonDataPacket = default;
+    }
+}
 
 /// <summary>
 /// <see langword="delegate"/>-based result handler.
@@ -18,9 +101,9 @@ public sealed class VTSResponseHandler<TData> : IVTSResponseHandler where TData 
     private bool HasData;
     private ErrorID ErrorID;
     private string ErrorMessage = string.Empty;
-    private ReadOnlyPoolableMemory<byte> JsonDataPacket;
+    private ReadOnlyPoolableSegment<byte> JsonDataPacket;
 
-    public void SetPacket(ReadOnlyPoolableMemory<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
+    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
     public void Deserialize()
     {
         // Checks for necessary information early, because this is the only method safely covered by a try-catch block.

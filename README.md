@@ -1,4 +1,4 @@
-# VTSPlugin
+# VTSPlugin v0.3a
 Refreshed VTube Studio Plugin implementation for different environments.
 
 Libraries focus on:
@@ -34,10 +34,11 @@ None.
 AOT is planned to be supported in the future.
 
 # Features
+1. Simple request API.
 1. Good-old `Delegate`-based requests.
 2. New **heap zero-allocation** requests.
 3. `async` `UniTask`/`GDTask`-based for flexibility.
-4. High performance via packet pooling and precomputed JSON message templates.
+4. High performance via stack-only processing and heavy heavy pooling.
 5. Specialized libraries for common environments: WPF, Console (WIP), Unity (WIP), Godot (WIP).
 
 If you will find our API or optimizations not applicable for your project, or simply inconvenient - consider trying VTS-Sharp:
@@ -51,7 +52,7 @@ Here are all supported (* - or planned to be supported) environments are listed.
 
 ## VTSPlugin (Core library)
 - Link: -URI-
-- Bare-bone library, targeting non-natively supported envornments.
+- Bare-bone library, targeting non-natively supported environments.
 - Contains only API, shared between all libraries.
 ## VTSPlugin.WPF (Windows Presentation Foundation)
 - Link: -URI-
@@ -74,7 +75,7 @@ Here are all supported (* - or planned to be supported) environments are listed.
 - Can be installed via a NuGet package: -URI-
 - Also optional GodotEditor package: -URI-
 
-Note: Godot's GDScript environment is not supported yet.
+Note: Godot's GDScript environment is not supported.
 There are no plans to support it either, as there is no demand.
 Please let us know if you need it.
 
@@ -105,36 +106,41 @@ Their approach inspired a lot of underlying infrastructure.
 **Give them a star**: https://github.com/TomaszRewak/C-sharp-stack-only-json-parser
 
 # API (Requests)
+Requests API allows you to send one-time requests to a VTube Studio instance.
+
+It is THE way of communicating with VTube Studio.
+
 API features 3 ways of requesting things and handling them.
+
+Note that `IVTSConnection`, `IVTubeStudio`, and `IVTSHub`, all 3 have the same request API.
+
+This is because packet sending is tied to `IVTSRequestSender` interface, which they all implement.
+
 ## Delegate-based requests.
 `Delegate`-based requests are inspired by [VTS-Sharp](https://github.com/FomTarro/VTS-Sharp)
 
-They are alright to use in most cases, and with right approach - are faster than any other approach in the library.
-
-You can check our benchmarks: [VTSPlugin.API.Benchmarks.cs](https://gist.github.com/DarkJune0122/573e16527e0cc2a3ec524f3a4be8a119)
-
-Most common way to use them is:
+They are a default way to approach a library.
 ```C#
-// Local variables:
-static VTSConnection Connection { get; set; }
-
-// Request / call-site:
-public void Requests()
+public class MyClass
 {
-    // Note: VTSService also has the same API.
-    Connection.RequestAPI(onSuccess: HandleSuccess, onError: HandleError);
-}
+    // Local variables:
+    static VTSConnection Connection { get; set; }
+    
+    // Requesting something / call-site:
+    public void Requests()
+    {
+        Connection.RequestAPIState(onSuccess: HandleSuccess, onError: HandleError);
+    }
 
-bool HandleSuccess(VTSAPIStateResponseData data)
-{
-    IVTSLogger.Default.LogInfo($"Success! {data}");
-    return true; // true - returns 'data' to the pool. Return false if you want to store it somewhere.
-                 // Note: this API might change in the future.
-}
+    void HandleSuccess(bool hasData, scoped ref readonly VTSStructAPIStateResponse data)
+    {
+        IVTSLogger.Default.LogInfo($"Success (with data field? {hasData})! {data}");
+    }
 
-void HandleError(ErrorID errorID, string errorMessage)
-{
-    IVTSLogger.Default.LogError($"{errorID}: {errorMessage}");
+    void HandleError(ErrorID errorID, string errorMessage)
+    {
+        IVTSLogger.Default.LogError($"{errorID}: {errorMessage}");
+    }
 }
 ```
 More advanced way is to avoid [closures](https://stackoverflow.com/questions/428617/what-are-closures-in-net):
@@ -144,18 +150,15 @@ public class MyClass
     // Local variables:
     static VTSConnection Connection { get; set; }
     
-    // Request / call-site:
+    // Requesting something / call-site:
     public void Requests()
     {
-        // Note: VTSService also has the same API.
-        Connection.RequestAPI(this, onSuccess: HandleSuccess, onError: HandleError);
+        Connection.RequestAPIState(state: this, onSuccess: HandleSuccess, onError: HandleError);
     }
     
-    static bool HandleSuccess(MyClass cls, VTSAPIStateResponseData data)
+    static void HandleSuccess(MyClass cls, bool hasData, scoped ref readonly VTSStructAPIStateResponse data)
     {
-        IVTSLogger.Default.LogInfo($"{cls} handled successful request! {data}");
-        return true; // true - returns 'data' to the pool. Return false if you want to store it somewhere.
-                     // Note: this API might change in the future.
+        IVTSLogger.Default.LogInfo($"{cls} handled successful request (with data field? {hasData})! {data}");
     }
     
     static void HandleError(MyClass cls, ErrorID errorID, string errorMessage)
@@ -175,56 +178,58 @@ You can check our benchmarks: [VTSPlugin.API.Benchmarks.cs](https://gist.github.
 Usage looks like this:
 (in Godot, mentally replace `UniTask` with `GDTask`)
 ```C#
-// Local variables:
-static VTSConnection Connection { get; set; }
-
-// Request / call-site:
-public async UniTaskVoid Requests()
+public class MyClass
 {
-    // Note: VTSService also has the same API.
-    using var result = await Connection.RequestAPIAsync();
-    if (result.IsSuccessful(out var data))
-    {    
-        IVTSLogger.Default.LogInfo($"Success! {data}");
-    }
-    else
+    // Local variables:
+    static VTSConnection Connection { get; set; }
+
+    // Requesting something / call-site:
+    public async UniTaskVoid Requests()
     {
-        IVTSLogger.Default.LogError($"{errorID}: {errorMessage}");
+        using var r = await Connection.RequestAPIStateAsync();
+        if (r.HasData)
+        {    
+            IVTSLogger.Default.LogInfo($"Success! {r.Data}");
+        }
+        else
+        {
+            IVTSLogger.Default.LogError($"Error ({r.ErrorID}): {r.ErrorMessage}");
+        }
     }
 }
 ```
 
-## Ref struct zero-allocation requests.
-This aproach is more verbose, but ideal for people needing lowest possible memory footpring of the program.
+## Stack-only requests.
+Stack-only requests are deserialized and fired on the same thread.
 
-It's important to note that `async`-based requests are already heap zero-allocation.
+They have the best performance and lowest memory footprint.
+But request handlers are executed on the same thread on which `IVTSSocket` runs.
 
-It has limitations:
-1. `ref struct`s force you to "consume" the entire packet from VTube Studio on-the-spot.
-2. `ref struct`s cannot be stored in most fields - you will need to manually unpack them.
-3. You cannot dispatch `ref sturct`s to main thread without manual work.  
+- In Unity and Godot - it is UI thread.
+- In WPF and Console apps - it is a background threads.
 
-Be considerate when using it! Thank you.
+Stack-only requests do not support multi-threading, but have a lowest memory footprint and best performance.
 ```C#
-// Local variables:
-static VTSConnection Connection { get; set; }
-
-// Request / call-site:
-public void Requests()
+public class MyClass
 {
-    // Note: VTSService also has the same API.
-    Connection.StackRequestAPI(onSuccess: HandleSuccess, onError: HandleError);
-}
+    // Local variables:
+    static VTSConnection Connection { get; set; }
 
-static void HandleSuccess(ref Utf8JsonReader reader)
-{
-    VTSStackAPIStateResponse response = new(ref reader);
-    IVTSLogger.Default.LogInfo($"Success! {response.ToString()}");
-}
+    // Requesting something / call-site:
+    public void Requests()
+    {
+        Connection.RequestAPIStateStack(onSuccess: HandleSuccess, onError: HandleError);
+    }
 
-static void HandleError(ErrorID errorID, string errorMessage)
-{
-    IVTSLogger.Default.LogError($"{errorID}: {errorMessage}");
+    static void HandleSuccess(bool hasData, scoped ref readonly VTSStructAPIStateResponse data)
+    {
+        IVTSLogger.Default.LogInfo($"Success! {data.ToString()}");
+    }
+
+    static void HandleError(ErrorID errorID, string errorMessage)
+    {
+        IVTSLogger.Default.LogError($"{errorID}: {errorMessage}");
+    }
 }
 ```
 Or with generic state:
@@ -234,10 +239,9 @@ public class MyClass
     // Local variables:
     static VTSConnection Connection { get; set; }
     
-    // Request / call-site:
+    // Requesting something / call-site:
     public void Requests()
     {
-        // Note: VTSService also has the same API.
         Connection.StackRequestAPI(this, onSuccess: HandleSuccess, onError: HandleError);
     }
     
@@ -261,4 +265,4 @@ It will likely be similar to Requests API.
 # WIP
 Currently, following is in development:
 1. API for handling VTube Studio events.
-2. Zero-allocation for requests, requiring you to list multiple inputs, like subscribe to events request.
+2. Update benchmark: [VTSPlugin.API.Benchmarks.cs](https://gist.github.com/DarkJune0122/573e16527e0cc2a3ec524f3a4be8a119)

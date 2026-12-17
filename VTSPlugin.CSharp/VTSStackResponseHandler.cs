@@ -3,7 +3,7 @@
 namespace VTSPlugin;
 
 /// <inheritdoc cref="VTSStackResponseHandler{TState, TData}"/>
-public sealed class VTSStackResponseHandler<TData> : IVTSResponseHandler where TData : struct, IDisposable
+public sealed class VTSStackResponseHandler<TData> : IVTSResponseHandler where TData : struct, IDisposable, allows ref struct
 {
     public bool AllowDispatching => true; // Deserialization happens on a main thread, unless dispatcher is missing.
     public VTSDataDeserializer<TData>? Deserializer { get; set; }
@@ -13,9 +13,9 @@ public sealed class VTSStackResponseHandler<TData> : IVTSResponseHandler where T
     // Deserialization:
     private ErrorID ErrorID;
     private string ErrorMessage = string.Empty;
-    private ReadOnlyPoolableMemory<byte> JsonDataPacket;
+    private ReadOnlyPoolableSegment<byte> JsonDataPacket;
 
-    public void SetPacket(ReadOnlyPoolableMemory<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
+    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
     public void Deserialize()
     {
         // Checks for necessary information early, because this is the only method safely covered by a try-catch block.

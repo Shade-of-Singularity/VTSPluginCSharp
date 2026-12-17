@@ -6,9 +6,37 @@ using System.Text.Json.Serialization;
 namespace VTSPlugin;
 
 /// <summary>
+/// Multi-threading policy 
+/// </summary>
+/// Note: Removed, because we only really care about single-threaded environments, like WebGL.
+///  In all other environments, multi-threaded architecture is always better.
+///  And even in single-threaded ones, dispatcher calls are still needed, because sockets process data on the background thread.
+//public enum VTSThreadingPolicy
+//{
+//    /// <summary>
+//    /// 
+//    /// </summary>
+//    MultithreadedDispatched,
+//    /// <summary>
+//    /// Serialization and Deserialization processes
+//    /// </summary>
+//    MultithreadedUnordered,
+//    /// <summary>
+//    /// All processes are executed on the same thread on which they started.
+//    /// Underlying collections and event maps will use single-threaded implementation whenever possible.
+//    /// <see cref="IVTSDispatcher"/> might not be provided in this mode.
+//    /// </summary>
+//    /// <remarks>
+//    /// With this policy, you need to create your objects on UI thread as well.
+//    /// Note: this requirement might disappear in the future versions,
+//    ///  if we can ensure that <see cref="IVTSDispatcher"/> executes dispatch calls immediately if invoked from the same thread.
+//    /// </remarks>
+//    Singlethreaded,
+//}
+
+/// <summary>
 /// Stores common constants/settings used through-out the entirety of <see cref="VTSPlugin"/> library.
-/// It's recommended to run <see cref="RunModuleInitializers"/> on app startup to ensure that
-///  all important static fields are proactively initialized, everywhere. This will reduce lag-spikes later.
+/// Should be initialized with <see cref="Initialize"/> when your app starts.
 /// </summary>
 /// <remarks>
 /// You can learn more about VTube Studio API itself in the official documentation: https://github.com/DenchiSoft/VTubeStudio
@@ -70,6 +98,48 @@ public static partial class VTSAPI
     /// See more: https://github.com/DenchiSoft/VTubeStudio#api-server-discovery-udp
     /// </remarks>
     public static readonly ushort DefaultDiscoveryPort = 47779;
+    /// <summary>
+    /// Whether <see cref="VTSAPI"/> was initialized using <see cref="Initialize"/> method.
+    /// </summary>
+    public static bool IsInitialized { get; private set; }
+    /// <summary>
+    /// Performance preset of the library.
+    /// </summary>
+    public static VTSPerformancePreset PerformancePreset
+    {
+        get => IsInitialized ? field : throw new InvalidOperationException($"{nameof(VTSAPI)} is not initialized with {nameof(VTSAPI)}.{nameof(Initialize)}!");
+        private set;
+    }
+    /// <summary>
+    /// Whether <see cref="VTSPlugin"/> should work in multi-threaded environments.
+    /// </summary>
+    public static bool IsMultithreaded
+    {
+        get => IsInitialized ? field : throw new InvalidOperationException($"{nameof(VTSAPI)} is not initialized with {nameof(VTSAPI)}.{nameof(Initialize)}!");
+        private set;
+    }
+    /// <summary>
+    /// Dispatcher for dispatching calls to the main thread.
+    /// </summary>
+    /// <remarks>
+    /// With <see cref="IsMultithreaded"/> set to <see langword="false"/>, all dispatching calls will be executed immediately instead.
+    /// </remarks>
+    public static IVTSDispatcher Dispatcher
+    {
+        get => field ?? throw new InvalidOperationException($"{nameof(VTSAPI)} is not initialized with {nameof(VTSAPI)}.{nameof(Initialize)}!");
+        private set => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
+    /// <summary>
+    /// Global logger instance all <see cref="VTSPlugin"/> components should use.
+    /// </summary>
+    /// <remarks>
+    /// Dev Note: Implemented via static global field, because we have a lot of poolable instances which are not created by logger owners.
+    /// </remarks>
+    public static IVTSLogger Logger
+    {
+        get => field ?? throw new InvalidOperationException($"{nameof(VTSAPI)} is not initialized with {nameof(VTSAPI)}.{nameof(Initialize)}!");
+        private set => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
     /// <summary>
     /// VTube Studio uses UFT8 encoding.
     /// This property serves as a single source of truth for all APIs and plugins to use.
@@ -137,21 +207,42 @@ public static partial class VTSAPI
 #endif
         Indented = false,
     };
-    /// <summary>
-    /// Whether <see cref="RunModuleInitializers"/> has ever executed.
-    /// </summary>
-    static int IsModuleInitialized;
-    /// <summary>
-    /// Ensures that static .cctors on the entire library are run successfully.
-    /// </summary>
-    public static void RunModuleInitializers()
-    {
-        if (Interlocked.CompareExchange(ref IsModuleInitialized, 1, 0) == 1)
-            return;
 
-        RuntimeHelpers.RunClassConstructor(typeof(JsonPropertyNames).TypeHandle);
+    /// <summary>
+    /// Initializes the library.
+    /// </summary>
+    /// <remarks>
+    /// Should be called from main/UI thread.
+    /// </remarks>
+    /// <param name="multithreaded">Instructs API to use multi-threaded or single-threaded</param>
+    /// <param name="preset">
+    /// Performance preset to use. <see langword="null"/> sets preset automatically, based on environment.
+    /// </param>
+    public static void Initialize(bool multithreaded, IVTSLogger? logger = null, IVTSDispatcher? dispatcher = null, VTSPerformancePreset? preset = null)
+    {
+        if (IsInitialized) return;
+        if (multithreaded)
+        {
+            Dispatcher = dispatcher ?? throw new ArgumentException($"Dispatcher instance should be provided for multi-threaded calls!", nameof(dispatcher));
+        }
+        else
+        {
+            Dispatcher = VTSNonDispatcher.Instance;
+        }
+        IsMultithreaded = multithreaded;
+        Logger = logger ?? throw new NotImplementedException("TODO: Use VTSConsoleLogger.Instance");
+
+        // For now, all environments focus on CPU performance.
+        PerformancePreset = preset ?? VTSPerformancePreset.CPU;
+
+        // Initializes pre-encoded message types and event names.
+        // This is required for background serialization, as we cannot use native UTF8 strings there.
         RuntimeHelpers.RunClassConstructor(typeof(MessageTypes).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(EventNames).TypeHandle);
+
+        // Increases pool capacity for highly reused objects.
+        Logger.LogInfo($"Welcome from {nameof(VTSAPI)}!");
+        IsInitialized = true;
     }
 
     /// <summary>
@@ -167,7 +258,7 @@ public static partial class VTSAPI
     /// <see langword="false"/> - if <paramref name="timeout"/> is finite.
     /// </returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsInfinite(TimeSpan timeout) => timeout.Ticks == default;
+    public static bool IsInfiniteTimeout(TimeSpan timeout) => timeout.Ticks == default;
     /// <summary>
     /// Whether <paramref name="timeout"/>, specifically in VTS Requests timeout context, is finite and a request should start a timeout timer.
     /// </summary>
@@ -181,5 +272,5 @@ public static partial class VTSAPI
     /// <see langword="false"/> - if <paramref name="timeout"/> equals to <see langword="default"/>(<see cref="TimeSpan"/>) (see method remarks as to why).
     /// </returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsFinite(TimeSpan timeout) => timeout.Ticks != default;
+    public static bool IsFiniteTimeout(TimeSpan timeout) => timeout.Ticks != default;
 }

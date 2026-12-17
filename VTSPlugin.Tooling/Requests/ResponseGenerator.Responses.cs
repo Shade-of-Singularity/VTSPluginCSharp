@@ -24,16 +24,6 @@ partial class ResponseGenerator
             """,
         },
         new() {
-            Name = "APIError",
-            DocsLink = "https://github.com/DenchiSoft/VTubeStudio#authentication",
-            JsonAPI = """
-            {
-                "errorID": 50,
-                "message": "User has denied API access for your plugin."
-            }
-            """,
-        },
-        new() {
             Name = "AuthenticationResponse",
             DocsLink = "https://github.com/DenchiSoft/VTubeStudio#authentication",
             JsonAPI = """

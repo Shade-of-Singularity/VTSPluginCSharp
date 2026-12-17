@@ -55,19 +55,19 @@ public readonly struct VTSRequest : IEquatable<VTSRequest>, IVTSJsonSerializable
     /// <inheritdoc/>
     public void SerializeStartPacket(Utf8JsonWriter writer, bool hasData)
     {
-        writer.WriteStartObject();
-        writer.WriteString(VTSAPI.JsonPropertyNames.APINameBytes.Span, VTSAPI.DefaultAPINameBytes.Span);
-        writer.WriteString(VTSAPI.JsonPropertyNames.APIVersionBytes.Span, APIVersion.Span);
-        writer.WriteString(VTSAPI.JsonPropertyNames.MessageTypeBytes.Span, MessageType.Span);
-        writer.WriteRequestID(VTSAPI.JsonPropertyNames.RequestIDBytes.Span, RequestID);
+        writer.WriteStartObject(); // Starts object.
+        writer.WriteString("apiName"u8, VTSAPI.DefaultAPINameBytes.Span);
+        writer.WriteString("apiVersion"u8, APIVersion.Span);
+        writer.WriteRequestID("requestID"u8, RequestID);
+        writer.WriteString("messageType"u8, MessageType.Span);
 
-        if (hasData) writer.WritePropertyName(VTSAPI.JsonPropertyNames.DataBytes.Span);
+        if (hasData) writer.WritePropertyName("data"u8);
     }
 
     /// <inheritdoc/>
     public void SerializeEndPacket(Utf8JsonWriter writer, bool hasData)
     {
-        writer.WriteEndObject();
+        writer.WriteEndObject(); // Ends object.
     }
 
     /// <inheritdoc/>
@@ -82,7 +82,7 @@ public readonly struct VTSRequest : IEquatable<VTSRequest>, IVTSJsonSerializable
     public override bool Equals(object? obj) => obj is VTSRequest header && Equals(header);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(RequestID, MessageType, APIVersion);
+    public override int GetHashCode() => RequestID.GetHashCode();
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
