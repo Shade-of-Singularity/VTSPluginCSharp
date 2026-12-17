@@ -1,50 +1,45 @@
-﻿using VTSPlugin.Pooling;
+﻿using System.Text.Json;
+using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
 /// <summary>
-/// Stateful <see langword="delegate"/>-based result handler.
+/// Stateful <see langword="delegate"/>-based request result handler.
 /// </summary>
 /// <typeparam name="TState">State to provide to delegates.</typeparam>
 /// <typeparam name="TData">Data, deserialized from a received packed.</typeparam>
-public sealed class VTSResponseHandler<TState, TData> : IVTSResponseHandler where TData : struct, IDisposable
+public sealed class VTSResponseHandler<TState, TData> : IVTSResponseHandler
+    where TData : IEquatable<TData>, IVTSJsonDeserializable, IDisposable, new()
 {
+    /// <inheritdoc/>
     public bool AllowDispatching => true;
-    public VTSDataDeserializer<TData>? Deserializer { get; set; }
     public VTSStatefulErrorResultEventHandler<TState>? OnError { get; set; }
     public VTSStatefulSuccessResultEventHandler<TState, TData>? OnSuccess { get; set; }
     public TState? State { get; set; }
 
     // Deserialization:
-    private TData Data;
+    private TData? Data;
     private bool HasData;
     private ErrorID ErrorID;
     private string ErrorMessage = string.Empty;
     private ReadOnlyPoolableSegment<byte> JsonDataPacket;
 
+    /// <inheritdoc/>
     public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
+
+    /// <inheritdoc/>
     public void Deserialize()
     {
-        // Checks for necessary information early, because this is the only method safely covered by a try-catch block.
-        if (Deserializer is null)
-            throw new ArgumentNullException(nameof(Deserializer));
-
-        if (State is null)
-            throw new InvalidOperationException($"{nameof(State)} was not provided!");
-
-        if (JsonDataPacket.IsEmpty)
-        {
-            SetSuccess();
+        if (JsonDataPacket.Count < VTSAPI.MinimumJSONPacketDataLength)
             return;
-        }
 
-        // Errors here have to be handled by the caller (usually IVTSPacketProcessor).
-        // This is because IVTSProcessor will also have a logger attached to it.
-        TData result = default;
-        bool hasData = Deserializer(JsonDataPacket.Memory.Span, ref result);
-        SetSuccess(hasData, in result);
+        Data ??= new();
+        Utf8JsonReader reader = new(JsonDataPacket.Span, VTSAPI.JsonReaderOptions);
+        Data.Deserialize(ref reader);
+        HasData = true;
     }
 
+    /// <inheritdoc/>
     public void SetError(ErrorID errorID, string errorMessage)
     {
         Data = default;
@@ -57,10 +52,9 @@ public sealed class VTSResponseHandler<TState, TData> : IVTSResponseHandler wher
         JsonDataPacket = default;
     }
 
+    /// <inheritdoc/>
     public void SetSuccess()
     {
-        Data = default;
-        HasData = false;
         ErrorID = ErrorID.None;
         ErrorMessage = string.Empty;
 
@@ -69,53 +63,38 @@ public sealed class VTSResponseHandler<TState, TData> : IVTSResponseHandler wher
         JsonDataPacket = default;
     }
 
-    public void SetSuccess(bool hasData, ref readonly TData data)
-    {
-        Data = data;
-        HasData = hasData;
-        ErrorID = ErrorID.None;
-        ErrorMessage = string.Empty;
-
-        // We can dispose memory early, because there are no plans at storing raw memory segments in TData instances.
-        JsonDataPacket.Dispose();
-        JsonDataPacket = default;
-    }
-
-    public void InvokeAndReturn()
+    /// <inheritdoc/>
+    public void Invoke()
     {
         var state = State ?? throw new InvalidOperationException($"{nameof(State)} was not provided!");
-        var data = Data;
-
-        // TODO: Review exception handling architecture.
-        try
+        if (ErrorID == ErrorID.None)
         {
-            if (ErrorID == ErrorID.None)
-            {
-                OnSuccess?.Invoke(state, HasData, in data);
-            }
-            else
-            {
-                OnError?.Invoke(state, ErrorID, ErrorMessage);
-            }
+            OnSuccess?.Invoke(state, HasData, in Data!);
         }
-        catch (Exception ex)
+        else
         {
-            OnError?.Invoke(state, ErrorID.DeserializationException, ex.Message);
-        }
-        finally
-        {
-            data.Dispose();
-            VTSPool.Return(this); // Releases all the resources later, so data can reference JsonDataPacket's memory directly.
+            OnError?.Invoke(state, ErrorID, ErrorMessage);
         }
     }
 
+    /// <inheritdoc/>
+    public void Process(ReadOnlyPoolableSegment<byte> jsonDataPacket)
+    {
+        jsonDataPacket.Dispose();
+        VTSResponseHandlerHelpers.ThrowSinglethreadedWorkflowNotSupported(GetType());
+    }
+
+    /// <inheritdoc/>
+    public void Return() => VTSPool.Return(this);
+
+    /// <inheritdoc/>
     public void Reset()
     {
-        Deserializer = null;
         OnSuccess = null;
         OnError = null;
+        Data?.Dispose();
         Data = default;
-        HasData = default;
+        HasData = false;
         State = default;
         ErrorID = ErrorID.None;
         ErrorMessage = string.Empty;

@@ -13,11 +13,11 @@ namespace VTSPlugin;
 public interface IVTSResponseHandler : IVTSPoolable
 {
     /// <summary>
-    /// Whether <see cref="InvokeAndReturn"/> can be dispatched with <see cref="IVTSDispatcher"/>.
+    /// Whether <see cref="Invoke"/> can be dispatched with <see cref="IVTSDispatcher"/>.
     /// </summary>
     /// <remarks>
     /// When set to <see langword="false"/>, or when caller is missing <see cref="IVTSDispatcher"/> -
-    ///  <see cref="InvokeAndReturn"/> will run right after <see cref="Deserialize"/> on the same thread.
+    ///  <see cref="Invoke"/> will run right after <see cref="Deserialize"/> on the same thread.
     /// </remarks>
     bool AllowDispatching { get; }
     /// <summary>
@@ -50,15 +50,16 @@ public interface IVTSResponseHandler : IVTSPoolable
     /// <summary>
     /// Fires success/error callbacks based on inputs.
     /// </summary>
-    /// <remarks>
-    /// Returns instance to <see cref="VTSHandlers{T}"/> immediately after a call.
-    /// </remarks>
-    void InvokeAndReturn();
+    void Invoke();
+    /// <summary>
+    /// Called after <see cref="Invoke"/>. Returns instance back to the <see cref="VTSPool"/>.
+    /// </summary>
+    void Return();
     /// <summary>
     /// Processes entire data packet in one go, without storing anything in temporary fields.
     /// </summary>
     /// <remarks>
     /// Called only when <see cref="VTSAPI.IsMultithreaded"/> is <see langword="false"/>
     /// </remarks>
-    void ProcessAndReturn(ReadOnlyPoolableSegment<byte> jsonDataPacket);
+    void Process(ReadOnlyPoolableSegment<byte> jsonDataPacket);
 }

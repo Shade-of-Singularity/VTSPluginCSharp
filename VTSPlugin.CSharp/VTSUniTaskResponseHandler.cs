@@ -4,9 +4,13 @@ using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
-public sealed class VTSUniTaskAutoResetResponseHandler : IUniTaskSource<VTSResponse>, IVTSResponseHandler
+public sealed class VTSUniTaskResponseHandler : IUniTaskSource<VTSResponse>, IVTSResponseHandler
 {
-    public bool AllowDispatching => false; // UniTask doesn't use Dispatcher and relies on SyncronizationContext to dispatch await yields instead.
+    /// <inheritdoc/>
+    public bool AllowDispatching => false; // UniTask doesn't use Dispatcher and relies on SynchronizationContext to dispatch await yields instead.
+    /// <summary>
+    /// <see cref="UniTask"/> for awaiting a response to a request.
+    /// </summary>
     public UniTask<VTSResponse> Task => new(this, Source.Version);
 
     private UniTaskCompletionSourceCore<VTSResponse> Source;
@@ -15,35 +19,23 @@ public sealed class VTSUniTaskAutoResetResponseHandler : IUniTaskSource<VTSRespo
     /// <summary>
     /// .ctor is private, because <see cref="Create"/> should always be used instead.
     /// </summary>
-    private VTSUniTaskAutoResetResponseHandler() { }
+    private VTSUniTaskResponseHandler() { }
 
     /// <summary>
-    /// Retrieves instance of <see cref="VTSUniTaskAutoResetResponseHandler"/> from a pool.
+    /// Retrieves instance of <see cref="VTSUniTaskResponseHandler"/> from a pool.
     /// </summary>
     /// <remarks>
     /// Provided instance will be automatically returned back to pool after <see cref="Task"/> yields a result.
     /// </remarks>
-    public static VTSUniTaskAutoResetResponseHandler Create()
+    public static VTSUniTaskResponseHandler Create()
     {
-        var handler = VTSPool.Rent<VTSUniTaskAutoResetResponseHandler>(static () => new());
+        var handler = VTSPool.Rent<VTSUniTaskResponseHandler>(static () => new());
         handler.Version = handler.Source.Version;
         return handler;
     }
 
-    // TODO: Check if it returns to the pool. Because I don't think it does.
     VTSResponse IUniTaskSource<VTSResponse>.GetResult(short token) => Source.GetResult(token);
-    VTSResponse IValueTaskSource<VTSResponse>.GetResult(short token)
-    {
-        try
-        {
-            return Source.GetResult(token);
-        }
-        finally
-        {
-            VTSPool.Return(this);
-        }
-    }
-
+    VTSResponse IValueTaskSource<VTSResponse>.GetResult(short token) => Source.GetResult(token);
     void IUniTaskSource.GetResult(short token) => ((IValueTaskSource)this).GetResult(token);
     UniTaskStatus IUniTaskSource<VTSResponse>.GetStatus(short token) => Source.GetStatus(token);
     UniTaskStatus IUniTaskSource.GetStatus(short token) => Source.GetStatus(token);
@@ -51,20 +43,39 @@ public sealed class VTSUniTaskAutoResetResponseHandler : IUniTaskSource<VTSRespo
     void IUniTaskSource<VTSResponse>.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
     void IUniTaskSource.OnCompleted(Action<object> continuation, object state, short token) => Source.OnCompleted(continuation, state, token);
 
-    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => jsonDataPacket.Dispose(); // Packet data isn't needed.
-    public void Deserialize() => SetSuccess();
+    /// <inheritdoc/>
+    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => jsonDataPacket.Dispose(); // Unnecessary.
+
+    /// <inheritdoc/>
+    public void Deserialize() { }
+
+    /// <inheritdoc/>
     public void SetError(ErrorID errorID, string errorMessage)
     {
         if (Version == Source.Version)
             Source.TrySetResult(new VTSResponse(errorID, errorMessage));
     }
 
+    /// <inheritdoc/>
     public void SetSuccess()
     {
         if (Version == Source.Version)
             Source.TrySetResult(VTSResponse.Successful);
     }
 
-    public void InvokeAndReturn() { } // Nothing to invoke nor return.
-    public void Reset() => Source.Reset(); // Called after task yields a result.
+    /// <inheritdoc/>
+    public void Invoke() { } // Nothing to invoke nor return.
+
+    /// <inheritdoc/>
+    public void Process(ReadOnlyPoolableSegment<byte> jsonDataPacket)
+    {
+        jsonDataPacket.Dispose();
+        VTSResponseHandlerHelpers.ThrowSinglethreadedWorkflowNotSupported(GetType());
+    }
+
+    /// <inheritdoc/>
+    public void Return() => VTSPool.Return(this);
+
+    /// <inheritdoc/>
+    public void Reset() => Source.Reset();
 }

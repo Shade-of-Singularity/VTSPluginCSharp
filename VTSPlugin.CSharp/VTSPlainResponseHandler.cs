@@ -7,6 +7,7 @@ namespace VTSPlugin;
 /// </summary>
 public sealed class VTSPlainResponseHandler : IVTSResponseHandler
 {
+    /// <inheritdoc/>
     public bool AllowDispatching => true;
     public VTSErrorResultEventHandler? OnError { get; set; }
     public VTSSuccessResultEventHandler? OnSuccess { get; set; }
@@ -15,47 +16,54 @@ public sealed class VTSPlainResponseHandler : IVTSResponseHandler
     private ErrorID ErrorID;
     private string ErrorMessage = string.Empty;
 
-    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => jsonDataPacket.Dispose(); // Packet data isn't needed.
-    public void Deserialize() => SetSuccess();
+    /// <inheritdoc/>
+    public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => jsonDataPacket.Dispose(); // Unnecessary.
+
+    /// <inheritdoc/>
+    public void Deserialize() { }
+
+    /// <inheritdoc/>
     public void SetError(ErrorID errorID, string errorMessage)
     {
         ErrorID = errorID;
         ErrorMessage = errorMessage;
     }
 
+    /// <inheritdoc/>
     public void SetSuccess()
     {
         ErrorID = ErrorID.None;
         ErrorMessage = string.Empty;
     }
 
-    public void InvokeAndReturn()
+    /// <inheritdoc/>
+    public void Invoke()
     {
-        try
+        if (ErrorID == ErrorID.None)
         {
-            if (ErrorID == ErrorID.None)
-            {
-                OnSuccess?.Invoke();
-            }
-            else
-            {
-                OnError?.Invoke(ErrorID, ErrorMessage);
-            }
+            OnSuccess?.Invoke();
         }
-        catch (Exception ex)
+        else
         {
-            OnError?.Invoke(ErrorID.DeserializationException, ex.Message);
-        }
-        finally
-        {
-            VTSPool.Return(this); // Releases all the resources later, so data can reference JsonDataPacket's memory directly.
+            OnError?.Invoke(ErrorID, ErrorMessage);
         }
     }
 
+    /// <inheritdoc/>
+    public void Process(ReadOnlyPoolableSegment<byte> jsonDataPacket)
+    {
+        jsonDataPacket.Dispose();
+        VTSResponseHandlerHelpers.ThrowSinglethreadedWorkflowNotSupported(GetType());
+    }
+
+    /// <inheritdoc/>
+    public void Return() => VTSPool.Return(this);
+
+    /// <inheritdoc/>
     public void Reset()
     {
-        OnSuccess = default;
-        OnError = default;
+        OnSuccess = null;
+        OnError = null;
         ErrorID = ErrorID.None;
         ErrorMessage = string.Empty;
     }

@@ -1,23 +1,19 @@
-﻿using VTSPlugin.Pooling;
+﻿using System.Text.Json;
+using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
 /// <summary>
-/// Result handler without a deserializer, for stack-only data processing.
-/// Works by provicing you with <see cref="ReadOnlySpan{T}"/> with UTF8-encoded data, instead of an actual packet.
+/// Analog for <see cref="VTSResponseHandler{TState, TData}"/>, but entire deserialization process happens on a single thread.
 /// </summary>
 /// <remarks>
-/// Because of stack-only nature of the handler, data field cannot be pre-processed in a background.
-/// Additionally, calls are dispatched to a main thread, unless <see cref="IVTSDispatcher"/> is missing.
-/// This means that in environments like WPF, Unity or Godot, you will be stealing CPU time from the UI thread.
-/// But in single-threaded environments, such as embeeded systems, or Unity WebGL, this might yield better performance.
-/// Feel free to experiment with different result handlers, since current API allows to do it with decent ease.
-/// (Tips: check using the most frequent calls you have, like parameter value updates which you need to send at least once a second, etc.)
+/// Used when <see cref="VTSAPI.IsMultithreaded"/> is set to <see langword="false"/>.
 /// </remarks>
-public sealed class VTSStackResponseHandler<TState, TData> : IVTSResponseHandler where TData : struct, IDisposable, allows ref struct
+public sealed class VTSStackResponseHandler<TState, TData> : IVTSResponseHandler
+    where TData : struct, IEquatable<TData>, IVTSJsonDeserializable, IDisposable, allows ref struct
 {
+    /// <inheritdoc/>
     public bool AllowDispatching => true; // Deserialization happens on a main thread, unless dispatcher is missing.
-    public VTSDataDeserializer<TData>? Deserializer { get; set; }
     public VTSStatefulErrorResultEventHandler<TState>? OnError { get; set; }
     public VTSStatefulSuccessResultEventHandler<TState, TData>? OnSuccess { get; set; }
     public TState? State { get; set; }
@@ -27,65 +23,83 @@ public sealed class VTSStackResponseHandler<TState, TData> : IVTSResponseHandler
     private string ErrorMessage = string.Empty;
     private ReadOnlyPoolableSegment<byte> JsonDataPacket;
 
+    /// <inheritdoc/>
     public void SetPacket(ReadOnlyPoolableSegment<byte> jsonDataPacket) => JsonDataPacket = jsonDataPacket;
-    public void Deserialize()
-    {
-        // Checks for necessary information early, because this is the only method safely covered by a try-catch block.
-        if (Deserializer is null)
-            throw new ArgumentNullException(nameof(Deserializer));
 
-        if (State is null)
-            throw new InvalidOperationException($"{nameof(State)} was not provided!");
+    /// <inheritdoc/>
+    public void Deserialize() => VTSResponseHandlerHelpers.ThrowMultithreadedWorkflowNotSupported(GetType());
 
-        SetSuccess(); // No deserialization happen on a main thread.
-    }
-
+    /// <inheritdoc/>
     public void SetError(ErrorID errorID, string errorMessage)
     {
         ErrorID = errorID;
         ErrorMessage = errorMessage;
     }
 
-    public void SetSuccess()
-    {
-        ErrorID = ErrorID.None;
-        ErrorMessage = string.Empty;
-    }
+    /// <inheritdoc/>
+    public void SetSuccess() => ErrorID = ErrorID.None;
 
-    public void InvokeAndReturn()
+    /// <inheritdoc/>
+    public void Invoke() => VTSResponseHandlerHelpers.ThrowMultithreadedWorkflowNotSupported(GetType());
+
+    /// <inheritdoc/>
+    public void Process(ReadOnlyPoolableSegment<byte> jsonDataPacket)
     {
+        JsonDataPacket = jsonDataPacket; // Disposed in Reset method.
         var state = State ?? throw new InvalidOperationException($"{nameof(State)} was not provided!");
-
-        try
+        if (ErrorID != ErrorID.None)
         {
-            if (ErrorID == ErrorID.None)
-            {
-                var deserializer = Deserializer ?? throw new ArgumentNullException(nameof(Deserializer));
+            OnError?.Invoke(state, ErrorID, ErrorMessage);
+            return;
+        }
 
-                TData data = default;
-                bool hasData = deserializer(JsonDataPacket.Memory.Span, ref data);
-                OnSuccess?.Invoke(state, hasData, in data);
-            }
-            else
+        TData data;
+        bool hasData;
+        ErrorID errorID = ErrorID.None;
+        string errorMessage = string.Empty;
+        if (JsonDataPacket.Count >= VTSAPI.MinimumJSONPacketDataLength)
+        {
+            try
             {
-                OnError?.Invoke(state, ErrorID, ErrorMessage);
+                data = new();
+                Utf8JsonReader reader = new(jsonDataPacket.Span, VTSAPI.JsonReaderOptions);
+                data.Deserialize(ref reader);
+                hasData = true;
+            }
+            catch (Exception ex)
+            {
+                VTSAPI.Logger.LogException(ex);
+                errorID = ErrorID.DeserializationException;
+                errorMessage = ex.Message;
+                data = default;
+                hasData = false;
             }
         }
-        catch (Exception ex)
+        else
         {
-            OnError?.Invoke(state, ErrorID.DeserializationException, ex.Message);
+            data = default;
+            hasData = false;
         }
-        finally
+
+        if (errorID == ErrorID.None)
         {
-            VTSPool.Return(this);
+            OnSuccess?.Invoke(state, hasData, in data);
+        }
+        else
+        {
+            OnError?.Invoke(state, errorID, errorMessage);
         }
     }
 
+    /// <inheritdoc/>
+    public void Return() => VTSPool.Return(this);
+
+    /// <inheritdoc/>
     public void Reset()
     {
-        Deserializer = default;
         OnSuccess = default;
         OnError = default;
+        State = default;
         ErrorID = ErrorID.None;
         ErrorMessage = string.Empty;
         JsonDataPacket.Dispose();

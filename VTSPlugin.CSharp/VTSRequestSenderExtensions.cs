@@ -118,7 +118,7 @@ public sealed class VTSSender : IVTSRequestSender
         {
             VTSAPI.Logger.LogException(ex);
             handler.SetError(ErrorID.SerializationException, ex.Message);
-            handler.InvokeAndReturn();
+            handler.Invoke();
             return ErrorID.SerializationException;
         }
         finally
@@ -176,7 +176,7 @@ public sealed class VTSSender : IVTSRequestSender
         {
             VTSAPI.Logger.LogException(ex);
             handler.SetError(ErrorID.SerializationException, ex.Message);
-            handler.InvokeAndReturn();
+            handler.Invoke();
             return ErrorID.SerializationException;
         }
         finally

@@ -31,7 +31,7 @@ public static class EventExperiments
     /// </summary>
     public static UniTask<VTSResponse<VTSStructEventSubscriptionResponse>> UnsubscribeFromAllEvents(TimeSpan timeout = default)
     {
-        var handler = VTSUniTaskAutoResetResponseHandler<VTSStructEventSubscriptionResponse>.Create();
+        var handler = VTSUniTaskResponseHandler<VTSStructEventSubscriptionResponse>.Create();
         handler.Deserializer = DeserializeEventSubscriptionResponse;
         Manager.Subscribe(VTSEventRequest.FromEventName(ReadOnlyMemory<byte>.Empty, false), handler, timeout);
         return handler.Task;
@@ -39,7 +39,7 @@ public static class EventExperiments
 
     public static UniTask<VTSResponse<VTSStructEventSubscriptionResponse>> SubscribeToTestEvent(bool subscribe, string message, TimeSpan timeout = default)
     {
-        var handler = VTSUniTaskAutoResetResponseHandler<VTSStructEventSubscriptionResponse>.Create();
+        var handler = VTSUniTaskResponseHandler<VTSStructEventSubscriptionResponse>.Create();
         handler.Deserializer = DeserializeEventSubscriptionResponse;
         Manager.Subscribe(VTSEventRequest.FromEventName(VTSAPI.EventNames.TestEventBytes, subscribe), handler, timeout);
         return handler.Task;
