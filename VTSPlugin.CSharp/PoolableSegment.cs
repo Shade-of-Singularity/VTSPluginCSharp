@@ -81,7 +81,7 @@ public readonly ref struct PoolableSegment()
     /// <remarks>
     /// Implementation allows for thread-safety and for GC to collect the list when unused.
     /// </remarks>
-    static class UnsafeThreadStaticList<T>
+    internal static class UnsafeThreadStaticList<T>
     {
         [ThreadStatic] public static List<T>? List;
     }

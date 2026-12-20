@@ -11,7 +11,7 @@ namespace VTSPlugin;
 /// - this class is never used, and serialization happens immediately after the call inlead.
 /// </remarks>
 /// <typeparam name="THeader">Header of a request to use.</typeparam>
-/// <typeparam name="TData">Attached header data, such as JSON <c>"data": {}</c> or <c>"config": {}</c> properties.</typeparam>
+/// <typeparam name="TData">Attached header data, such as JSON <c><![CDATA["data":{}]]></c> or <c><![CDATA["config":{}]]></c> properties.</typeparam>
 public sealed class VTSRequestSerializer<THeader, TData> : IVTSRequestSerializer, IVTSPoolable
     where THeader : struct, IEquatable<THeader>, IVTSJsonSerializableHeader, IDisposable
     where TData : IEquatable<TData>, IVTSJsonSerializable, IDisposable
@@ -75,6 +75,9 @@ public sealed class VTSRequestSerializer<THeader, TData> : IVTSRequestSerializer
 
         socket.Send(Buffer.WrittenSpan);
     }
+
+    /// <inheritdoc/>
+    public void Return() => VTSPool.Return(this);
 
     /// <inheritdoc/>
     public void Reset()

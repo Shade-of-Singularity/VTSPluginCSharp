@@ -1,29 +1,45 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
+  
   <PropertyGroup>
     <IsAotCompatible>false</IsAotCompatible>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Nullable>enable</Nullable>
-    <LangVersion>preview</LangVersion>
+    <!--<TreatWarningsAsErrors>true</TreatWarningsAsErrors>-->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!--<AnalysisLevel>latest-all</AnalysisLevel>-->
+    <LangVersion>preview</LangVersion>
+    <Nullable>enable</Nullable>
     <RootNamespace>VTSPlugin</RootNamespace>
+
+    <!--Analyzer properties-->
+		<!--<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>-->
+    
+    <!--Package description-->
 		<Description>High-performance async library for communicating with VTube Studio.</Description>
 		<Copyright>Shade of Singularity (SoG), 2026</Copyright>
 		<Authors>SoG, DarkJune</Authors>
 		<SignAssembly>False</SignAssembly>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
 	<!--Common dependencies-->
 	<ItemGroup>
-		<PackageReference Include="PolySharp" Version="1.16.0">
+    <PackageReference Include="PolySharp" Version="1.17.1">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-    <!--Removed until updated to support scoped ref inputs, as well as Unity and Godot in general-->
-		<!--<PackageReference Include="StackOnlyJsonParser" Version="1.2.0" />-->
-		<!--<PackageReference Include="System.Text.Json" Version="10.0.12" />-->
 	</ItemGroup>
+
+  <!--Allows source generators to process their special files.-->
+  <ItemGroup>
+    <AdditionalFiles Include="Resources\SourceGen\**\*.toml" />
+  </ItemGroup>
+
+  <!--Analyzer and dependencies-->
+  <ItemGroup>
+    <ProjectReference Include="..\VTSPlugin.SourceGen\VTSPlugin.SourceGen.csproj">
+      <OutputItemType>Analyzer</OutputItemType>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
 
 	<!--Godot-->
 	<PropertyGroup Condition="'$(TargetEnvironment)' == 'Godot'">
@@ -96,29 +112,4 @@
 			</ItemGroup>
 		</When>
 	</Choose>
-
-	<ItemGroup>
-		<Compile Remove="VTSPlugin.WPF\**" />
-		<Compile Remove="VTSPlugin.Unity\**" />
-		<Compile Remove="VTSPlugin.Godot\**" />
-		<EmbeddedResource Remove="VTSPlugin.WPF\**" />
-		<EmbeddedResource Remove="VTSPlugin.Unity\**" />
-		<EmbeddedResource Remove="VTSPlugin.Godot\**" />
-		<None Remove="VTSPlugin.WPF\**" />
-		<None Remove="VTSPlugin.Unity\**" />
-		<None Remove="VTSPlugin.Godot\**" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Unity\" />
-	  <Folder Include="Console\" />
-	  <Folder Include="Godot\" />
-	  <Folder Include="WPF\" />
-	</ItemGroup>
-
-	<ItemGroup>
-    <ProjectReference Include="..\VTSPlugin.SourceGen\VTSPlugin.SourceGen.csproj" />
-    <ProjectReference Include="..\VTSPlugin.SourceGen\VTSPlugin.SourceGen.csproj" OutputItemType="Analyzer" />
-	</ItemGroup>
-  
 </Project>

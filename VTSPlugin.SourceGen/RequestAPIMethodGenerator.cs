@@ -1,191 +1,173 @@
-﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using System.CodeDom.Compiler;
-using System.Collections.Immutable;
-using VTSPlugin.SourceGen.Attributes;
+﻿//using Microsoft.CodeAnalysis;
+//using Microsoft.CodeAnalysis.CSharp.Syntax;
+//using System.CodeDom.Compiler;
+//using System.Collections.Immutable;
+//using VTSPlugin.Attributes;
 
-namespace VTSPlugin.SourceGen;
+//namespace VTSPlugin.SourceGen;
 
-[Generator]
-public sealed class RequestAPIMethodGenerator : IIncrementalGenerator
-{
-    public void Initialize(IncrementalGeneratorInitializationContext context)
-    {
-        var provider = context.SyntaxProvider.ForAttributeWithMetadataName(
-            typeof(VTSGenerateRequestAPIMethods).FullName,
-            predicate: static (node, _) => node is MethodDeclarationSyntax,
-            transform: static (ctx, _) => new Value(ctx.TargetNode, ctx.TargetSymbol, ctx.Attributes));
-        context.RegisterSourceOutput(provider.Collect(), GenerateCollective);
-    }
+//[Generator]
+//public sealed class RequestAPIMethodGenerator : IIncrementalGenerator
+//{
+//    public void Initialize(IncrementalGeneratorInitializationContext context)
+//    {
+//        var provider = context.SyntaxProvider.ForAttributeWithMetadataName(
+//            typeof(VTSGenerateRequestAPIMethodsAttribute).FullName,
+//            predicate: static (node, _) => node is MethodDeclarationSyntax,
+//            transform: static (ctx, _) => new Value(ctx.TargetNode, ctx.TargetSymbol, ctx.Attributes));
+//        context.RegisterSourceOutput(provider.Collect(), GenerateCollective);
+//    }
 
-    public readonly record struct Value(SyntaxNode Node, ISymbol Symbol, ImmutableArray<AttributeData> Attributes);
-    public void GenerateCollective(SourceProductionContext ctx, ImmutableArray<Value> vs)
-    {
-        SyntaxNode? node = null;
-        try
-        {
-            using StringWriter s = new();
-            using IndentedTextWriter w = new(s);
-            w.WriteLine("using Cysharp.Threading.Tasks;");
-            w.WriteLine("using System.Diagnostics.CodeAnalysis;");
-            w.WriteLine("using System.Runtime.CompilerServices;");
-            w.WriteLine("using VTSPlugin.Pooling;");
-            w.WriteLine("using VTSPlugin.Requests;");
-            w.WriteLine("using VTSPlugin.Responses;");
-            w.WriteLine("using VTSPlugin.SourceGen.Attributes;");
-            w.WriteLine();
-            w.WriteLine("namespace VTSPlugin;");
-            w.WriteLine();
-            w.WriteLine("partial class VTSRequestSenderExtensions");
-            w.WriteLine('{'); w.Indent++;
-            w.WriteLine("extension(IVTSRequestSender sender)");
-            w.WriteLine('{'); w.Indent++;
+//    readonly record struct Value(SyntaxNode Node, ISymbol Symbol, ImmutableArray<AttributeData> Attributes);
+//    void GenerateCollective(SourceProductionContext ctx, ImmutableArray<Value> vs)
+//    {
+//        SyntaxNode? node = null;
+//        try
+//        {
+//            node = vs.Length > 0 ? vs[0].Node : default;
+//            if (node is null) return;
 
-            foreach (var v in vs)
-            {
-                node ??= v.Node;
-                Generate(ctx, w, v);
-            }
+//            // Attempts to find a class, declaring given method.
+//            SyntaxNode? parent = node;
+//            while (parent is not null && parent is not ClassDeclarationSyntax)
+//            {
+//                parent = parent.Parent;
+//            }
 
-            w.Indent--; w.WriteLine('}');
-            w.Indent--; w.WriteLine('}');
+//            if (parent is null)
+//            {
+//                ctx.Log(node, "Cannot find a class definition!");
+//                return;
+//            }
 
-            if (node is not null)
-            {
-                SyntaxNode? parent = node;
-                while (parent is not null && parent is not ClassDeclarationSyntax)
-                {
-                    parent = parent.Parent;
-                }
+//            // Retrieves class name.
+//            string cls = parent.ChildTokens().First(static t => t.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.IdentifierToken)).ValueText;
 
-                if (parent is null)
-                {
-                    ctx.Log(node, "Cannot find a class definition!");
-                    return;
-                }
+//            using StringWriter s = new();
+//            using IndentedTextWriter w = new(s);
+//            w.WriteLine("using Cysharp.Threading.Tasks;");
+//            w.WriteLine("using System.Diagnostics.CodeAnalysis;");
+//            w.WriteLine("using System.Runtime.CompilerServices;");
+//            w.WriteLine("using VTSPlugin.Pooling;");
+//            w.WriteLine("using VTSPlugin.Requests;");
+//            w.WriteLine("using VTSPlugin.Responses;");
+//            w.WriteLine("using VTSPlugin.Attributes;");
+//            w.WriteLine();
+//            w.WriteLine("namespace VTSPlugin;");
+//            w.WriteLine();
+//            w.WriteLine($"partial class {cls}");
+//            w.WriteLine('{'); w.Indent++;
+//            w.WriteLine("extension(IVTSRequestSender sender)");
+//            w.WriteLine('{'); w.Indent++;
 
-                var id = parent.ChildTokens().First(static t => t.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.IdentifierToken));
-                ctx.AddSource($"{id.ValueText}.Requests.g.cs", s.ToString());
-            }
+//            foreach (var v in vs)
+//            {
+//                Generate(ctx, w, v);
+//            }
 
-        }
-        catch (Exception ex)
-        {
-            if (node is not null)
-                ctx.Log(node, $"{ex.GetType().Name}: {ex.Message}\n\r{ex.StackTrace}");
-        }
-    }
-    public void Generate(SourceProductionContext ctx, IndentedTextWriter w, Value v)
-    {
-        try
-        {
-            var attribute = v.Attributes.First(static a => a.AttributeClass?.Name == nameof(VTSGenerateRequestAPIMethods));
-            string deserializer = attribute.ConstructorArguments[0].Value as string
-                ?? throw new ArgumentNullException(nameof(VTSGenerateRequestAPIMethods.DeserializerName));
-            string result = attribute.ConstructorArguments[1].Value as string
-                ?? throw new ArgumentNullException(nameof(VTSGenerateRequestAPIMethods.DataStructName));
+//            w.Indent--; w.WriteLine('}');
+//            w.Indent--; w.WriteLine('}');
 
-            string task = "UniTask";
-            string method = v.Symbol.Name;
-            w.WriteLine($$"""/// <inheritdoc cref="{{method}}(IVTSRequestSender, TimeSpan)"/>""");
-            w.WriteLine($$"""public {{task}}<Response<{{result}}>> {{method}}(TimeSpan timeout = default)""");
-            w.WriteLine('{'); w.Indent++;
-            w.WriteLine($$"""var handler = VTSUniTaskAutoResetResponseHandler<{{result}}>.Create();""");
-            w.WriteLine($$"""handler.Deserializer = {{deserializer}};""");
-            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
-            w.WriteLine($$"""return handler.Task;""");
-            w.Indent--; w.WriteLine('}');
-            w.WriteLine();
+//            ctx.AddSource($"{cls}.Requests.g.cs", s.ToString());
+//        }
+//        catch (Exception ex)
+//        {
+//            if (node is not null)
+//                ctx.Log(node, $"{ex.GetType().Name}: {ex.Message}\n\r{ex.StackTrace}");
+//        }
+//    }
+//    void Generate(SourceProductionContext ctx, IndentedTextWriter w, Value v)
+//    {
+//        try
+//        {
+//            var attribute = v.Attributes.First(static a => a.AttributeClass?.Name == nameof(VTSGenerateRequestAPIMethodsAttribute));
+//            var param = attribute.NamedArguments.FirstOrDefault(static a => a.Key == nameof(VTSGenerateRequestAPIMethodsAttribute.ResponseType)).Value.Type;
+//            var responseType = param is null ? "" : $"<{param.Name}>";
+//            var statefulResponseType = param is null ? "<TState>" : $"<TState, {param.Name}>";
 
-            w.WriteLine($$"""/// <inheritdoc cref="{{method}}(IVTSRequestSender, TimeSpan)"/>""");
-            w.WriteLine($$"""public void {{method}}Stack(""");
-            w.Indent++;
-            w.WriteLine($$"""VTSSuccessResultEventHandler<{{result}}> onSuccess,""");
-            w.WriteLine($$"""VTSErrorResultEventHandler onError,""");
-            w.WriteLine($$"""TimeSpan timeout = default)""");
-            w.Indent--;
-            w.WriteLine('{'); w.Indent++;
-            w.WriteLine($$"""var handler = VTSPool.Rent<VTSStackResponseHandler<{{result}}>>();""");
-            //w.WriteLine($$"""var handler = VTSAPI.PerformancePreset == VTSPerformancePreset.Memory""");
-            //w.Indent++;
-            //w.WriteLine($$"""? VTSPool.Rent<VTSStackResponseHandler<{{result}}>>()""");
-            //w.WriteLine($$""": new VTSStackResponseHandler<{{result}}>();""");
-            //w.Indent--;
-            w.WriteLine($$"""handler.Deserializer = {{deserializer}};""");
-            w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
-            w.WriteLine($$"""handler.OnError = onError;""");
-            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
-            w.Indent--; w.WriteLine('}');
-            w.WriteLine();
+//#if GODOT
+//            string task = "GDTask";
+//#else
+//            string task = "UniTask";
+//#endif
+//            string method = v.Symbol.Name;
 
-            w.WriteLine($$"""/// <inheritdoc cref="{{method}}(IVTSRequestSender, TimeSpan)"/>""");
-            w.WriteLine($$"""public void {{method}}Stack<TState>(TState state,""");
-            w.Indent++;
-            w.WriteLine($$"""VTSStatefulSuccessResultEventHandler<TState, {{result}}> onSuccess,""");
-            w.WriteLine($$"""VTSStatefulErrorResultEventHandler<TState> onError,""");
-            w.WriteLine($$"""TimeSpan timeout = default)""");
-            w.Indent--;
-            w.WriteLine('{'); w.Indent++;
-            w.WriteLine($$"""var handler = VTSPool.Rent<VTSStackResponseHandler<TState, {{result}}>>();""");
-            //w.WriteLine($$"""var handler = VTSAPI.PerformancePreset == VTSPerformancePreset.Memory""");
-            //w.Indent++;
-            //w.WriteLine($$"""? VTSPool.Rent<VTSStackResponseHandler<TState, {{result}}>>()""");
-            //w.WriteLine($$""": new VTSStackResponseHandler<TState, {{result}}>();""");
-            //w.Indent--;
-            w.WriteLine($$"""handler.Deserializer = {{deserializer}};""");
-            w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
-            w.WriteLine($$"""handler.OnError = onError;""");
-            w.WriteLine($$"""handler.State = state;""");
-            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
-            w.Indent--; w.WriteLine('}');
-            w.WriteLine();
+//            // Note: Consider in the future:
+//            //w.WriteLine($$"""var handler = VTSAPI.PerformancePreset == VTSPerformancePreset.Memory""");
+//            //w.Indent++;
+//            //w.WriteLine($$"""? VTSPool.Rent<VTSResponseHandler<{{result}}>>()""");
+//            //w.WriteLine($$""": new VTSResponseHandler<{{result}}>();""");
+//            //w.Indent--;
 
-            w.WriteLine($$"""/// <inheritdoc cref="{{method}}(IVTSRequestSender, TimeSpan)"/>""");
-            w.WriteLine($$"""public void {{method}}(""");
-            w.Indent++;
-            w.WriteLine($$"""VTSSuccessResultEventHandler<{{result}}> onSuccess,""");
-            w.WriteLine($$"""VTSErrorResultEventHandler onError,""");
-            w.WriteLine($$"""TimeSpan timeout = default)""");
-            w.Indent--;
-            w.WriteLine('{'); w.Indent++;
-            w.WriteLine($$"""var handler = VTSPool.Rent<VTSResponseHandler<{{result}}>>();""");
-            //w.WriteLine($$"""var handler = VTSAPI.PerformancePreset == VTSPerformancePreset.Memory""");
-            //w.Indent++;
-            //w.WriteLine($$"""? VTSPool.Rent<VTSResponseHandler<{{result}}>>()""");
-            //w.WriteLine($$""": new VTSResponseHandler<{{result}}>();""");
-            //w.Indent--;
-            w.WriteLine($$"""handler.Deserializer = {{deserializer}};""");
-            w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
-            w.WriteLine($$"""handler.OnError = onError;""");
-            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
-            w.Indent--; w.WriteLine('}');
-            w.WriteLine();
+//            // Async-based requests:
+//            w.WriteLine($$"""/// <inheritdoc cref="{{method}}(IVTSRequestSender, TimeSpan)"/>""");
+//            w.WriteLine($$"""[CompilerGenerated]""");
+//            w.WriteLine($$"""public {{task}}<VTSResponse{{responseType}}> {{method}}(TimeSpan timeout = default)""");
+//            w.WriteLine('{'); w.Indent++;
+//            w.WriteLine($$"""var handler = VTSAsyncResponseHandler{{responseType}}.Create();""");
+//            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
+//            w.WriteLine($$"""return handler.Task;""");
+//            w.Indent--; w.WriteLine('}');
+//            w.WriteLine();
 
-            w.WriteLine($$"""/// <inheritdoc cref="{{method}}(IVTSRequestSender, TimeSpan)"/>""");
-            w.WriteLine($$"""public void {{method}}<TState>(TState state,""");
-            w.Indent++;
-            w.WriteLine($$"""VTSStatefulSuccessResultEventHandler<TState, {{result}}> onSuccess,""");
-            w.WriteLine($$"""VTSStatefulErrorResultEventHandler<TState> onError,""");
-            w.WriteLine($$"""TimeSpan timeout = default)""");
-            w.Indent--;
-            w.WriteLine('{'); w.Indent++;
-            w.WriteLine($$"""var handler = VTSPool.Rent<VTSResponseHandler<TState, {{result}}>>();""");
-            //w.WriteLine($$"""var handler = VTSAPI.PerformancePreset ==  VTSPerformancePreset.Memory""");
-            //w.Indent++;
-            //w.WriteLine($$"""? VTSPool.Rent<VTSResponseHandler<TState, {{result}}>>()""");
-            //w.WriteLine($$""": new VTSResponseHandler<TState, {{result}}>();""");
-            //w.Indent--;
-            w.WriteLine($$"""handler.Deserializer = {{deserializer}};""");
-            w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
-            w.WriteLine($$"""handler.OnError = onError;""");
-            w.WriteLine($$"""handler.State = state;""");
-            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
-            w.Indent--; w.WriteLine('}');
-            w.WriteLine();
-        }
-        catch (Exception ex)
-        {
-            ctx.Log(v.Node, $"{ex.GetType().Name}: {ex.Message}\n\r{ex.StackTrace}");
-        }
-    }
-}
+//            // Delegate-based requests:
+//            w.WriteLine($$"""/// <inheritdoc cref="{{method}}(IVTSRequestSender, TimeSpan)"/>""");
+//            w.WriteLine($$"""[CompilerGenerated]""");
+//            w.WriteLine($$"""public void {{method}}(""");
+//            w.Indent++;
+//            w.WriteLine($$"""VTSSuccessResultEventHandler{{responseType}} onSuccess,""");
+//            w.WriteLine($$"""VTSErrorResultEventHandler onError,""");
+//            w.WriteLine($$"""TimeSpan timeout = default)""");
+//            w.Indent--;
+//            w.WriteLine('{'); w.Indent++;
+//            w.WriteLine($$"""if (VTSAPI.IsMultithreaded)""");
+//            w.WriteLine('{'); w.Indent++;
+//            w.WriteLine($$"""var handler = VTSPool.Rent<VTSResponseHandler{{responseType}}>();""");
+//            w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
+//            w.WriteLine($$"""handler.OnError = onError;""");
+//            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
+//            w.Indent--; w.WriteLine('}');
+//            w.WriteLine($$"""else""");
+//            w.WriteLine('{'); w.Indent++;
+//            w.WriteLine($$"""var handler = VTSPool.Rent<VTSStackResponseHandler{{responseType}}>();""");
+//            w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
+//            w.WriteLine($$"""handler.OnError = onError;""");
+//            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
+//            w.Indent--; w.WriteLine('}');
+//            w.Indent--; w.WriteLine('}');
+//            w.WriteLine();
+
+//            w.WriteLine($$"""/// <inheritdoc cref="{{method}}(IVTSRequestSender, TimeSpan)"/>""");
+//            w.WriteLine($$"""[CompilerGenerated]""");
+//            w.WriteLine($$"""public void {{method}}<TState>(TState state,""");
+//            w.Indent++;
+//            w.WriteLine($$"""VTSStatefulSuccessResultEventHandler{{statefulResponseType}} onSuccess,""");
+//            w.WriteLine($$"""VTSStatefulErrorResultEventHandler<TState> onError,""");
+//            w.WriteLine($$"""TimeSpan timeout = default)""");
+//            w.Indent--;
+//            w.WriteLine('{'); w.Indent++;
+//            w.WriteLine($$"""if (VTSAPI.IsMultithreaded)""");
+//            w.WriteLine('{'); w.Indent++;
+//            w.WriteLine($$"""var handler = VTSPool.Rent<VTSResponseHandler{{statefulResponseType}}>();""");
+//            w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
+//            w.WriteLine($$"""handler.OnError = onError;""");
+//            w.WriteLine($$"""handler.State = state;""");
+//            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
+//            w.Indent--; w.WriteLine('}');
+//            w.WriteLine($$"""else""");
+//            w.WriteLine('{'); w.Indent++;
+//            w.WriteLine($$"""var handler = VTSPool.Rent<VTSStackResponseHandler{{statefulResponseType}}>();""");
+//            w.WriteLine($$"""handler.OnSuccess = onSuccess;""");
+//            w.WriteLine($$"""handler.OnError = onError;""");
+//            w.WriteLine($$"""handler.State = state;""");
+//            w.WriteLine($$"""{{method}}(sender, handler, timeout);""");
+//            w.Indent--; w.WriteLine('}');
+//            w.Indent--; w.WriteLine('}');
+//            w.WriteLine();
+//        }
+//        catch (Exception ex)
+//        {
+//            ctx.Log(v.Node, $"{ex.GetType().Name}: {ex.Message}\n\r{ex.StackTrace}");
+//        }
+//    }
+//}

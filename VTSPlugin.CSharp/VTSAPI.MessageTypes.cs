@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Text;
 
 namespace VTSPlugin;
 
@@ -7,6 +8,7 @@ static partial class VTSAPI
     /// <summary>
     /// Collection of all message types, with UTF8 pre-encoded variation for each of them.
     /// </summary>
+    [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Allows for better API categorization")]
     public static class MessageTypes
     {
         /// ===     ===     ===     ===    ===  == =  -                        -  = ==  ===    ===     ===     ===     ===<![CDATA[

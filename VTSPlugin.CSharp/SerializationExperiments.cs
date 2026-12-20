@@ -12,15 +12,15 @@ public static class SerializationExperiments
 
     static async UniTaskVoid Main()
     {
-        using var result = await Connection.RequestAPIState();
-        if (result.HasData)
-        {
+        //using var result = await Connection.RequestAPIState();
+        //if (result.HasData)
+        //{
 
-        }
-        else
-        {
+        //}
+        //else
+        //{
 
-        }
+        //}
     }
 
 }

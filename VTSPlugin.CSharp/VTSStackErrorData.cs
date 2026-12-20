@@ -19,12 +19,12 @@ public readonly ref struct VTSStackErrorData
             if (reader.TokenType != JsonTokenType.PropertyName)
                 continue;
 
-            if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.ErrorIDBytes.Span))
+            if (reader.ValueTextEquals("errorID"u8))
             {
                 reader.Read();
                 ErrorID = (ErrorID)reader.GetInt32();
             }
-            else if (reader.ValueTextEquals(VTSAPI.JsonPropertyNames.MessageBytes.Span))
+            else if (reader.ValueTextEquals("message"u8))
             {
                 reader.Read();
                 Message = reader.GetString();

@@ -58,10 +58,4 @@ public readonly struct RequestID(ulong id) : IEquatable<RequestID>
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator !=(RequestID left, RequestID right) => left.ID != right.ID;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static explicit operator ulong(RequestID requestID) => requestID.ID;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static explicit operator RequestID(ulong raw) => new(raw);
 }

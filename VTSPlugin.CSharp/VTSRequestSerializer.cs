@@ -38,6 +38,9 @@ public sealed class VTSRequestSerializer<THeader> : IVTSRequestSerializer, IVTSP
     }
 
     /// <inheritdoc/>
+    public void Return() => VTSPool.Return(this);
+
+    /// <inheritdoc/>
     public void Reset()
     {
         Buffer.Dispose();

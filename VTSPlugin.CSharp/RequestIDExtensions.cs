@@ -22,11 +22,10 @@ public static class RequestIDExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void WriteRequestIDValue(this Utf8JsonWriter writer, RequestID requestID)
     {
-        Span<byte> bytes = stackalloc byte[QuickEncode.Int64EncodedLength + 2];
-        bytes[0] = (byte)'"';
-        bytes[QuickEncode.Int64EncodedLength + 1] = (byte)'"';
-        QuickEncode.Encode(requestID.ID, bytes[1..^1]);
-        writer.WriteRawValue(bytes, skipInputValidation: true);
+        if (writer is null)
+            throw new ArgumentNullException(nameof(writer));
+
+        WriteRequestIDValueInternal(writer, requestID);
     }
 
     /// <summary>
@@ -36,8 +35,11 @@ public static class RequestIDExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void WriteRequestID(this Utf8JsonWriter writer, string propertyName, RequestID requestID)
     {
+        if (writer is null)
+            throw new ArgumentNullException(nameof(writer));
+
         writer.WritePropertyName(propertyName);
-        WriteRequestIDValue(writer, requestID);
+        WriteRequestIDValueInternal(writer, requestID);
     }
 
     /// <summary>
@@ -47,8 +49,11 @@ public static class RequestIDExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void WriteRequestID(this Utf8JsonWriter writer, JsonEncodedText propertyName, RequestID requestID)
     {
+        if (writer is null)
+            throw new ArgumentNullException(nameof(writer));
+
         writer.WritePropertyName(propertyName);
-        WriteRequestIDValue(writer, requestID);
+        WriteRequestIDValueInternal(writer, requestID);
     }
 
     /// <summary>
@@ -58,8 +63,11 @@ public static class RequestIDExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void WriteRequestID(this Utf8JsonWriter writer, ReadOnlySpan<byte> utf8PropertyName, RequestID requestID)
     {
+        if (writer is null)
+            throw new ArgumentNullException(nameof(writer));
+
         writer.WritePropertyName(utf8PropertyName);
-        WriteRequestIDValue(writer, requestID);
+        WriteRequestIDValueInternal(writer, requestID);
     }
 
     /// <summary>
@@ -69,7 +77,23 @@ public static class RequestIDExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void WriteRequestID(this Utf8JsonWriter writer, ReadOnlySpan<char> propertyName, RequestID requestID)
     {
+        if (writer is null)
+            throw new ArgumentNullException(nameof(writer));
+
         writer.WritePropertyName(propertyName);
-        WriteRequestIDValue(writer, requestID);
+        WriteRequestIDValueInternal(writer, requestID);
+    }
+
+    /// <summary>
+    /// Writes <see cref="RequestID"/> value to the <see cref="Utf8JsonWriter"/>.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static void WriteRequestIDValueInternal(this Utf8JsonWriter writer, RequestID requestID)
+    {
+        Span<byte> bytes = stackalloc byte[QuickEncode.Int64EncodedLength + 2];
+        bytes[0] = (byte)'"';
+        bytes[QuickEncode.Int64EncodedLength + 1] = (byte)'"';
+        QuickEncode.Encode(requestID.ID, bytes[1..^1]);
+        writer.WriteRawValue(bytes, skipInputValidation: true);
     }
 }

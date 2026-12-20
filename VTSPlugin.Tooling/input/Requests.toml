@@ -28,3 +28,26 @@ api = """
 	]
 }
 """
+
+[[i]]
+name = "InjectParameterDataRequest"
+docs = "https://github.com/DenchiSoft/VTubeStudio#feeding-in-data-for-default-or-custom-parameters"
+api = """
+{
+	"faceFound": false,
+	"mode": "set",
+	"parameterValues": [
+		{
+			"id": "FaceAngleX",
+			"value": 12.31
+		},
+		{
+			"id": "MyNewParamName",
+			"weight": 0.8,
+			"value": 0.7
+		}
+	]
+}
+"""
+[i.types]
+"mode" = "ParameterInjectionMode^enum"

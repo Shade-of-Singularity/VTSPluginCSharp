@@ -109,6 +109,36 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
     /// </summary>
     internal int tracker;
 
+    /// <summary>
+    /// Constructs <see cref="PoolableBuffer{T}"/> with pre-allocated buffer of a given <paramref name="minimumCapacity"/> (or more).
+    /// </summary>
+    public PoolableBuffer(int minimumCapacity) : this(ArrayPool<T>.Shared.Rent(minimumCapacity)) { }
+
+    /// <summary>
+    /// Translates this <see cref="PoolableBuffer{T}"/> into an <see cref="InputCollection{T}"/>.
+    /// </summary>
+    /// <remarks>
+    /// In the process, for safety, it dereferences the underlying array.
+    /// So all ranges and spans created from this buffer become invalid after the call.
+    /// But if there is any cancelation - you don't need to call <see cref="Dispose"/> after this! 
+    /// </remarks>
+    /// <returns>
+    /// <see cref="InputCollection{T}"/> with all the items written to the buffer, or <see langword="default"/> if there is nothing.
+    /// </returns>
+    public InputCollection<T> ToInput()
+    {
+        if (array is not null)
+        {
+            var a = array;
+            var c = count;
+            array = null;
+            count = 0;
+            tracker = 0;
+            return new(0, c, a);
+        }
+        return default;
+    }
+
     /// <inheritdoc/>
     public void Dispose()
     {
@@ -122,31 +152,32 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
     }
 
     /// <summary>
-    /// Swaps a given <paramref name="at"/> range for a new <paramref name="values"/> range.
+    /// Swaps a given <paramref name="range"/> range for a new <paramref name="values"/> range.
     /// </summary>
     /// <remarks>
     /// This, however, will invalidate all other <see cref="System.Range"/>s, created previously.
     /// They will all have to be updated by a delta value, returned by this method.
     /// </remarks>
-    /// <param name="at"></param>
+    /// <param name="range"></param>
     /// <param name="values"></param>
-    /// <returns>Delta between length of <paramref name="values"/>, and a range, described by <paramref name="at"/>.</returns>
-    public int Swap(LengthRange at, ReadOnlySpan<T> values)
+    /// <returns>Delta between length of <paramref name="values"/>, and a range, described by <paramref name="range"/>.</returns>
+    public int Swap(LengthRange range, ReadOnlySpan<T> values)
     {
-        if (at.Length > count)
+        if (range.Length > count)
         {
-            throw new ArgumentOutOfRangeException(nameof(at), "LengthRange is larger than the buffer items count!");
+            throw new ArgumentOutOfRangeException(nameof(range), "LengthRange is larger than the buffer items count!");
         }
 
         if (array is null) // Count is at least 1 here, due to previous check.
         {
             EnsureCapacity(values.Length);
             values.CopyTo(array);
+            count = values.Length;
             return values.Length;
         }
 
-        int delta = values.Length - at.Length;
-        int after = at.Start + at.Length;
+        int delta = values.Length - range.Length;
+        int after = range.Start + range.Length;
         if (delta > 0)
         {
             // Moves head in-front first.
@@ -160,17 +191,37 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
                 Array.Clear(array, after, count - after);
         }
         // Still copies, even if length range and values length is the same.
-        values.CopyTo(array.AsSpan(at.Start));
+        values.CopyTo(array.AsSpan(range.Start));
         count += delta;
         return delta;
     }
 
     /// <summary>
+    /// Swaps everything in the buffer for new <paramref name="values"/> range.
+    /// </summary>
+    /// <inheritdoc cref="Swap(LengthRange, ReadOnlySpan{T})"/>
+    public void Swap(ReadOnlySpan<T> values)
+    {
+        if (array is null)
+        {
+            EnsureCapacity(values.Length);
+            values.CopyTo(array);
+            count = values.Length;
+            return;
+        }
+
+        if (ClearOnReturn && count > values.Length)
+        {
+            Array.Clear(array, values.Length, count - values.Length);
+        }
+        EnsureCapacity(count + values.Length);
+        values.CopyTo(array);
+        count = values.Length;
+    }
+
+    /// <summary>
     /// Adds new item to the end of the buffer.
     /// </summary>
-    /// <remarks>
-    /// Invalidates all active <see cref="Writer"/>s.
-    /// </remarks>
     public void Push(scoped in T item)
     {
         EnsureCapacity(count + 1);
@@ -281,13 +332,13 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
     {
         if (array is null)
         {
-            array = ArrayPool<T>.Shared.Rent(BitwiseHelpers.RoundUpToPoT(Math.Max(2, capacity)));
+            array = ArrayPool<T>.Shared.Rent(capacity);
             return true;
         }
 
         if (capacity > array.Length)
         {
-            var tmp = ArrayPool<T>.Shared.Rent(minimumLength: BitwiseHelpers.RoundUpToPoT(capacity));
+            var tmp = ArrayPool<T>.Shared.Rent(capacity);
             Array.Copy(array, 0, tmp, 0, count);
             array = tmp;
             ArrayPool<T>.Shared.Return(array, ClearOnReturn);

@@ -10,6 +10,7 @@
   
   <ItemGroup>
     <ProjectReference Include="..\VTSPlugin.CSharp\VTSPlugin.csproj" />
+    <ProjectReference Include="..\VTSPlugin.Linker\VTSPlugin.Linker.csproj" />
   </ItemGroup>
 
 </Project>

@@ -28,7 +28,7 @@ public interface IVTSRequestSender
     /// <param name="handler">Request response handler.</param>
     /// <param name="timeout">Request timeout. Specify <see langword="default"/> to have infinite timeout.</param>
     /// <returns>Whether any errors have appeared during the send operation startup, or <see cref="ErrorID.None"/> on success.</returns>
-    ErrorID Send<THeader, TData>(in THeader request, TData data, IVTSResponseHandler handler, TimeSpan timeout = default)
+    ErrorID Send<THeader, TData>(in THeader request, in TData data, IVTSResponseHandler handler, TimeSpan timeout = default)
         where THeader : struct, IEquatable<THeader>, IVTSJsonSerializableHeader, IDisposable
         where TData : IEquatable<TData>, IVTSJsonSerializable, IDisposable, new();
 }

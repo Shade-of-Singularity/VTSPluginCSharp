@@ -19,6 +19,9 @@ public abstract class VTSPacketData : IVTSJsonSerializable, IVTSJsonDeserializab
     public override string ToString() => this.ToLoggingString();
 
     /// <inheritdoc/>
+    public abstract void Return();
+
+    /// <inheritdoc/>
     public abstract void Reset();
 
     /// <inheritdoc/>

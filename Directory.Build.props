@@ -11,8 +11,11 @@
 	</PropertyGroup>
   
   <!--Defines DEBUG, because it is missing in some presets-->
-  <PropertyGroup Condition="'$(Configuration)' == 'GodotDebug' Or '$(Configuration)' == 'WPFDebug'
-                 Or '$(Configuration)' == 'UnityDebug' Or '$(Configuration)' == 'ConsoleDebug' Or '$(Configuration)' == 'Debug'">
+  <PropertyGroup Condition="'$(Configuration)' == 'GodotDebug'
+                 Or '$(Configuration)' == 'WPFDebug'
+                 Or '$(Configuration)' == 'UnityDebug'
+                 Or '$(Configuration)' == 'ConsoleDebug'
+                 Or '$(Configuration)' == 'Debug'">
     <DefineConstants>DEBUG</DefineConstants>
   </PropertyGroup>
 

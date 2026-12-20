@@ -16,6 +16,9 @@ public interface IVTSPlugin : INotifyPropertyChanged
     /// Never leaves local machine. Never used in networking.
     /// Instead, allows differentiating any one <see cref="IVTSPlugin"/> from any other <see cref="IVTSPlugin"/>.
     /// </summary>
+    /// <remarks>
+    /// Mainly used for <see cref="IVTSTokenStorage"/>.
+    /// </remarks>
     string ID { get; }
     /// <summary>
     /// Plugin name.

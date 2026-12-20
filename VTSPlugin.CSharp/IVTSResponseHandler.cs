@@ -52,10 +52,6 @@ public interface IVTSResponseHandler : IVTSPoolable
     /// </summary>
     void Invoke();
     /// <summary>
-    /// Called after <see cref="Invoke"/>. Returns instance back to the <see cref="VTSPool"/>.
-    /// </summary>
-    void Return();
-    /// <summary>
     /// Processes entire data packet in one go, without storing anything in temporary fields.
     /// </summary>
     /// <remarks>

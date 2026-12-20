@@ -12,8 +12,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		.editorconfig = .editorconfig
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VTSPlugin.Tests", "VTSPlugin.CSharp.Tests\VTSPlugin.Tests.csproj", "{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VTSPlugin.Playground", "VTSPlugin.Playground\VTSPlugin.Playground.csproj", "{3D34BB1E-D022-43FA-AD57-431A3D4B74B9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VTSPlugin.SourceGen", "VTSPlugin.SourceGen\VTSPlugin.SourceGen.csproj", "{3B96B744-1CC0-4D21-B7D2-20635E8DDDA9}"
@@ -60,18 +58,6 @@ Global
 		{2629039D-448A-07B7-6F50-4C679C82792B}.UnityRelease|Any CPU.ActiveCfg = UnityRelease|Any CPU
 		{2629039D-448A-07B7-6F50-4C679C82792B}.WPFDebug|Any CPU.ActiveCfg = WPFDebug|Any CPU
 		{2629039D-448A-07B7-6F50-4C679C82792B}.WPFRelease|Any CPU.ActiveCfg = WPFRelease|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.ConsoleDebug|Any CPU.ActiveCfg = ConsoleDebug|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.ConsoleRelease|Any CPU.ActiveCfg = ConsoleRelease|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.ConsoleRelease|Any CPU.Build.0 = ConsoleRelease|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.GodotDebug|Any CPU.ActiveCfg = Release|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.GodotRelease|Any CPU.ActiveCfg = Release|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.Release|Any CPU.Build.0 = Release|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.UnityDebug|Any CPU.ActiveCfg = UnityDebug|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.UnityRelease|Any CPU.ActiveCfg = UnityRelease|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.WPFDebug|Any CPU.ActiveCfg = WPFDebug|Any CPU
-		{52F8EE1B-192E-43DF-BB3A-C9334DD0A580}.WPFRelease|Any CPU.ActiveCfg = WPFRelease|Any CPU
 		{3D34BB1E-D022-43FA-AD57-431A3D4B74B9}.ConsoleDebug|Any CPU.ActiveCfg = ConsoleDebug|Any CPU
 		{3D34BB1E-D022-43FA-AD57-431A3D4B74B9}.ConsoleDebug|Any CPU.Build.0 = ConsoleDebug|Any CPU
 		{3D34BB1E-D022-43FA-AD57-431A3D4B74B9}.ConsoleRelease|Any CPU.ActiveCfg = ConsoleRelease|Any CPU
