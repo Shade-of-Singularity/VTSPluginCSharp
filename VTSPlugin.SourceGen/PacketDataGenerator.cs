@@ -199,15 +199,15 @@ public sealed class PacketDataGenerator : IIncrementalGenerator
     }
 }
 
-public struct PacketMeta
-{
-    public Dictionary<string, >
-}
+//public struct PacketMeta
+//{
+//    public Dictionary<string, >
+//}
 
-public struct FieldKind
-{
+//public struct FieldKind
+//{
 
-}
+//}
 
 
 public sealed class SourceGenDefinition
@@ -221,6 +221,7 @@ public sealed class PacketInfo
     {
         [TomlPropertyName("i")] public List<PacketInfo> Packets { get; set; }
     }
+    [TomlPropertyName("beta")] public bool Beta { get; set; }
     [TomlPropertyName("name")] public string? Name { get; set; }
     [TomlPropertyName("namespace")] public string? Namespace { get; set; }
     [TomlPropertyName("docs")] public string? DocsLink { get; set; }

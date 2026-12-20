@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Runtime.CompilerServices;
+using System.Text.Json;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
@@ -82,6 +83,7 @@ public sealed class VTSResponseHandler<TData> : IVTSResponseHandler
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Return() => VTSPool.Return(this);
 
     /// <inheritdoc/>

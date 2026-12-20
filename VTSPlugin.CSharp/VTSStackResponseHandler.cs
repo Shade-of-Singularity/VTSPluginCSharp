@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Runtime.CompilerServices;
+using System.Text.Json;
 using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
@@ -69,13 +70,13 @@ public sealed class VTSStackResponseHandler<TData> : IVTSResponseHandler
                 VTSAPI.Logger.LogException(ex);
                 errorID = ErrorID.DeserializationException;
                 errorMessage = ex.Message;
-                data = default!;
+                data = default;
                 hasData = false;
             }
         }
         else
         {
-            data = default!;
+            data = default;
             hasData = false;
         }
 
@@ -90,6 +91,7 @@ public sealed class VTSStackResponseHandler<TData> : IVTSResponseHandler
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Return() => VTSPool.Return(this);
 
     /// <inheritdoc/>

@@ -4,14 +4,14 @@ using VTSPlugin.Parsing;
 namespace VTSPlugin;
 
 /// <summary>
-/// Useful extensions for working with <see cref="PoolableBuffer{T}"/>s and <see cref="PoolableBuffer{T}.Writer"/>s.
+/// Useful extensions for working with <see cref="PoolableBuffer{T}"/>s.
 /// </summary>
 public static class PoolableBufferExtensions
 {
     /// <summary>
     /// Reads an array of <see langword="byte"/>s from <paramref name="reader"/> into <paramref name="buffer"/>.
     /// </summary>
-    public static void ReadArray(scoped ref this PoolableBuffer<byte> buffer, scoped ref Utf8JsonReader reader)
+    public static void ReadArray(this ref PoolableBuffer<byte> buffer, scoped ref Utf8JsonReader reader)
     {
         switch (reader.TokenType)
         {

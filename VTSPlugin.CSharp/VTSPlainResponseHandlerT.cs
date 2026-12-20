@@ -1,9 +1,10 @@
-﻿using VTSPlugin.Pooling;
+﻿using System.Runtime.CompilerServices;
+using VTSPlugin.Pooling;
 
 namespace VTSPlugin;
 
 /// <summary>
-/// <see langword="delegate"/>-based result handler with no data type.
+/// <see langword="delegate"/>-based result handler with no data type, but a state.
 /// </summary>
 public sealed class VTSPlainResponseHandlerT<TState> : IVTSResponseHandler
 {
@@ -31,11 +32,7 @@ public sealed class VTSPlainResponseHandlerT<TState> : IVTSResponseHandler
     }
 
     /// <inheritdoc/>
-    public void SetSuccess()
-    {
-        ErrorID = ErrorID.None;
-        ErrorMessage = string.Empty;
-    }
+    public void SetSuccess() => ErrorID = ErrorID.None;
 
     /// <inheritdoc/>
     public void Invoke()
@@ -55,10 +52,19 @@ public sealed class VTSPlainResponseHandlerT<TState> : IVTSResponseHandler
     public void Process(ReadOnlyPoolableSegment<byte> jsonDataPacket)
     {
         jsonDataPacket.Dispose();
-        VTSResponseHandlerHelpers.ThrowSinglethreadedWorkflowNotSupported(GetType());
+        var state = State ?? throw new InvalidOperationException($"{nameof(State)} was not provided!");
+        if (ErrorID == ErrorID.None) // Caller might have used SetError.
+        {
+            OnSuccess?.Invoke(state);
+        }
+        else
+        {
+            OnError?.Invoke(state, ErrorID, ErrorMessage);
+        }
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Return() => VTSPool.Return(this);
 
     /// <inheritdoc/>
