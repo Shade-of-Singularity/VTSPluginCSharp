@@ -17,12 +17,12 @@
 
 //    }
 
-//    static bool DeserializeEventSubscriptionResponse(ReadOnlySpan<byte> utf8json, ref VTSStructEventSubscriptionResponse result)
+//    static bool DeserializeEventSubscriptionResponse(ReadOnlySpan<byte> utf8Json, ref VTSStructEventSubscriptionResponse result)
 //    {
-//        if (utf8json.Length < VTSAPI.MinimumJSONPacketDataLength)
+//        if (utf8Json.Length < VTSAPI.MinimumJSONPacketDataLength)
 //            return false;
 
-//        result = new(utf8json);
+//        result = new(utf8Json);
 //        return true;
 //    }
 

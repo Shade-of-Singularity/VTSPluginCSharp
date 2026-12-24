@@ -1,4 +1,9 @@
-﻿using System.Collections.Concurrent;
+﻿// Keeps around one reference to a most recently used instance per thread.
+// Note: were removed, because it might lead to memory leaks with IVTSPacketSerializers,
+//  where they might remain dormant on background thread's field and never used again.
+// #define THREAD_STATIC
+using System.Buffers;
+using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 
 namespace VTSPlugin.Pooling;
@@ -11,6 +16,7 @@ namespace VTSPlugin.Pooling;
 ///  because <see cref="VTSJsonConstructibleWithAttribute"/> required a global static pool instance.
 /// If you want to suggest a change to <see cref="VTSPool"/> - let us know! There's always room for improvement
 /// (here in particular, with <see cref="ThreadStaticAttribute"/>s).
+/// Note: since Json and pooling compatbility is now retired - we can consider making the pool local again.
 /// </remarks>
 public static class VTSPool
 {
@@ -53,6 +59,12 @@ public static class VTSPool
     /// TODO: Might use implementation from: https://github.com/dotnet/dotnet/blob/main/src/aspnetcore/src/ObjectPool/src/DefaultObjectPool.cs
     /// Or: https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/src/runtime/src/libraries/System.Collections.Concurrent/src/System/Collections/Concurrent/ConcurrentStack.cs
     /// Or whatever is ArrayPool uses underneath - I heard it uses <see cref="ThreadStaticAttribute"/>s there.
+    /// P.S.: Thread-static implementation is what <see cref="ArrayPool{T}.Shared"/> uses under the hood.
+    ///  But, even though it's powerful - in our case <see cref="VTSPool"/> moves instances between threads.
+    ///  As a result, thread-local instances are drained, and allocated to other threads instead,
+    ///  diminishing benefits from having thread-local instances.
+    ///  In short - performance becomes the same as not using them.
+    ///  Arguably even worse, since it leaves a few instances just randomly lingering around unused.
     static class Pool<T> where T : class, IVTSPoolable
     {
         public static int Capacity
@@ -60,46 +72,59 @@ public static class VTSPool
             get;
             set
             {
-                field = Math.Max(MinimumCapacity, value);
+                value = Math.Max(MinimumCapacity, value);
+                field = value;
                 while (value > Stack.Count)
                     Stack.TryPop(out _);
             }
         } = DefaultCapacity;
 
+#if THREAD_STATIC
         [ThreadStatic] static T? ThreadInstance;
+#endif
         static readonly ConcurrentStack<T> Stack = new();
         public static Y Rent<Y>() where Y : T, new()
         {
+#if THREAD_STATIC
             if (ThreadInstance is not null)
             {
                 Y result = (Y)ThreadInstance;
                 ThreadInstance = default;
                 return result;
             }
-            else if (Stack.TryPop(out var result))
+            else
+#endif
             {
-                return (Y)result;
+                if (Stack.TryPop(out var result))
+                {
+                    return (Y)result;
+                }
+                else return new Y();
             }
-            else return new Y();
         }
 
         public static T Rent(Func<T> ctor)
         {
+#if THREAD_STATIC
             if (ThreadInstance is not null)
             {
                 T result = ThreadInstance;
                 ThreadInstance = default;
                 return result;
             }
-            else if (Stack.TryPop(out var result))
-            {
-                return result;
-            }
             else
+#endif
             {
-                if (ctor is null) // Should only take 4 instructions with good branch prediction.
-                    throw new ArgumentNullException(nameof(ctor));
-                return ctor();
+                if (Stack.TryPop(out var result))
+                {
+                    return result;
+                }
+                else
+                {
+                    if (ctor is null) // Should only take 4 instructions with good branch prediction.
+                        throw new ArgumentNullException(nameof(ctor));
+                    return ctor();
+                }
             }
         }
 
@@ -109,6 +134,7 @@ public static class VTSPool
                 throw new ArgumentNullException(nameof(item));
 
             item.Reset();
+#if THREAD_STATIC
             if (ThreadInstance is null) ThreadInstance = item;
             else
             {
@@ -118,6 +144,10 @@ public static class VTSPool
                 if (Stack.Count < Capacity)
                     Stack.Push(item);
             }
+#else
+            if (Stack.Count < Capacity)
+                Stack.Push(item);
+#endif
         }
     }
 }

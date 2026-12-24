@@ -1,6 +1,7 @@
 ﻿using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using VTSPlugin.Reflections;
 
 namespace VTSPlugin;
 
@@ -10,8 +11,10 @@ namespace VTSPlugin;
 [CollectionBuilder(typeof(PoolableSegmentBuilder), nameof(PoolableSegmentBuilder.Create))]
 public readonly struct PoolableSegment<T> : IDisposable
 {
+    /// <summary>
+    /// An empty segment.
+    /// </summary>
     public static readonly PoolableSegment<T> Empty = default;
-    static readonly bool ClearOnReturn = RuntimeHelpers.IsReferenceOrContainsReferences<T>();
     /// <summary>
     /// Whether a segment this <see cref="PoolableSegment{T}"/> describes has a length of 0.
     /// </summary>
@@ -73,7 +76,7 @@ public readonly struct PoolableSegment<T> : IDisposable
     {
         if (array is not null)
         {
-            if (ClearOnReturn)
+            if (IsReferenceOrContainsReferences<T>.Result)
                 Array.Clear(array, start, count);
             ArrayPool<T>.Shared.Return(array);
         }
@@ -129,7 +132,10 @@ public readonly struct PoolableSegment<T> : IDisposable
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void CopyTo<Y>(Y collection) where Y : struct, ICollection<T>, allows ref struct // Allows struct collections.
+    public void CopyTo<Y>(Y collection) where Y : struct, ICollection<T>
+#if NET9_0_OR_GREATER
+        , allows ref struct // Allows struct collections.
+#endif
     {
         if (array is null) return;
         for (int i = start; i < count; i++)

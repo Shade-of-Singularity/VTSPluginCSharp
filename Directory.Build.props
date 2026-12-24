@@ -9,15 +9,24 @@
 		</Configurations>
     <LangVersion>preview</LangVersion>
 	</PropertyGroup>
-  
-  <!--Defines DEBUG, because it is missing in some presets-->
-  <PropertyGroup Condition="'$(Configuration)' == 'GodotDebug'
-                 Or '$(Configuration)' == 'WPFDebug'
-                 Or '$(Configuration)' == 'UnityDebug'
-                 Or '$(Configuration)' == 'ConsoleDebug'
-                 Or '$(Configuration)' == 'Debug'">
-    <DefineConstants>DEBUG</DefineConstants>
-  </PropertyGroup>
+
+  <Choose>
+    <When Condition="'$(Configuration)' == 'GodotDebug'
+                  Or '$(Configuration)' == 'WPFDebug'
+                  Or '$(Configuration)' == 'UnityDebug'
+                  Or '$(Configuration)' == 'ConsoleDebug'
+                  Or '$(Configuration)' == 'Debug'">
+      <PropertyGroup>
+        <!--Defines DEBUG, because it is missing in some presets-->
+        <DefineConstants>DEBUG</DefineConstants>
+      </PropertyGroup>
+    </When>
+    <Otherwise>
+      <PropertyGroup>
+        <DefineConstants>RELEASE</DefineConstants>
+      </PropertyGroup>
+    </Otherwise>
+  </Choose>
 
   <!--Redefines a task, used for carrying the info-->
   <PropertyGroup Condition="'$(Configuration)' == 'GodotDebug' Or '$(Configuration)' == 'GodotRelease'">

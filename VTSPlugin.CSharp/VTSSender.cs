@@ -77,7 +77,11 @@ public sealed class VTSSender : IVTSRequestSender
         }
         finally
         {
+#if NET8_0_OR_GREATER
             Buffer.ResetWrittenCount();
+#else
+            Buffer.Clear();
+#endif
         }
 
         return ErrorID.None;
@@ -135,7 +139,11 @@ public sealed class VTSSender : IVTSRequestSender
         }
         finally
         {
+#if NET8_0_OR_GREATER
             Buffer.ResetWrittenCount();
+#else
+            Buffer.Clear();
+#endif
         }
 
         return ErrorID.None;

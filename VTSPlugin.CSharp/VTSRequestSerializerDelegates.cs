@@ -4,14 +4,14 @@
 /// Event handler for consuming a request packet, serialized using a <see cref="IVTSRequestSerializer"/>
 /// </summary>
 public delegate void VTSSerializationSuccessEventHandler<THeader>
-    (scoped ref readonly THeader header, ReadOnlySpan<byte> utf8json)
+    (scoped ref readonly THeader header, ReadOnlySpan<byte> utf8Json)
     where THeader : struct, IEquatable<THeader>, IVTSJsonSerializableHeader, IDisposable;
 
 /// <summary>
 /// Stateful event handler for consuming a request packet, serialized using a <see cref="IVTSRequestSerializer"/>
 /// </summary>
 public delegate void VTSStatefulSerializationSuccessEventHandler<TState, THeader>
-    (TState state, scoped ref readonly THeader header, ReadOnlySpan<byte> utf8json)
+    (TState state, scoped ref readonly THeader header, ReadOnlySpan<byte> utf8Json)
     where THeader : struct, IEquatable<THeader>, IVTSJsonSerializableHeader, IDisposable;
 
 /// <summary>

@@ -1,5 +1,5 @@
 ﻿using System.Buffers;
-using System.Runtime.CompilerServices;
+using VTSPlugin.Reflections;
 
 namespace VTSPlugin;
 
@@ -12,7 +12,6 @@ namespace VTSPlugin;
 /// </remarks>
 public sealed class PoolableArrayBufferWriter<T> : IBufferWriter<T>, IDisposable
 {
-    static readonly bool ClearOnReturn = RuntimeHelpers.IsReferenceOrContainsReferences<T>();
     public ReadOnlySpan<T> WrittenSpan => Array.AsSpan(0, Count);
     public int WrittenCount => Count;
     public int Capacity => Array is null ? 0 : Array.Length;
@@ -24,7 +23,7 @@ public sealed class PoolableArrayBufferWriter<T> : IBufferWriter<T>, IDisposable
     public void ResetWrittenCount() => Count = 0;
     public void Clear()
     {
-        if (Array is not null && ClearOnReturn)
+        if (Array is not null && IsReferenceOrContainsReferences<T>.Result)
         {
             System.Array.Clear(Array, 0, Count);
         }
@@ -107,8 +106,8 @@ public sealed class PoolableArrayBufferWriter<T> : IBufferWriter<T>, IDisposable
         {
             var temp = ArrayPool<T>.Shared.Rent(capacity);
             System.Array.Copy(Array, 0, temp, 0, Count);
-            ArrayPool<T>.Shared.Return(Array, ClearOnReturn);
             Array = temp;
+            ArrayPool<T>.Shared.Return(Array, IsReferenceOrContainsReferences<T>.Result);
         }
     }
 
@@ -116,7 +115,7 @@ public sealed class PoolableArrayBufferWriter<T> : IBufferWriter<T>, IDisposable
     {
         if (Array is not null)
         {
-            ArrayPool<T>.Shared.Return(Array, ClearOnReturn);
+            ArrayPool<T>.Shared.Return(Array, IsReferenceOrContainsReferences<T>.Result);
             Array = null;
             Count = 0;
         }

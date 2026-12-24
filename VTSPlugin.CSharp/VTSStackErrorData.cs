@@ -9,11 +9,11 @@ public readonly ref struct VTSStackErrorData
 {
     public ErrorID ErrorID { get; init; } = ErrorID.None;
     public string? Message { get; init; }
-    public VTSStackErrorData(ReadOnlySpan<byte> utf8json)
+    public VTSStackErrorData(ReadOnlySpan<byte> utf8Json)
     {
-        if (utf8json.IsEmpty) return;
+        if (utf8Json.IsEmpty) return;
 
-        Utf8JsonReader reader = new(utf8json, VTSAPI.JsonReaderOptions);
+        Utf8JsonReader reader = new(utf8Json, VTSAPI.JsonReaderOptions);
         while (reader.Read())
         {
             if (reader.TokenType != JsonTokenType.PropertyName)

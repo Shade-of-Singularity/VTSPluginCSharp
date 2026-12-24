@@ -11,7 +11,10 @@ namespace VTSPlugin;
 /// Used when <see cref="VTSAPI.IsMultithreaded"/> is set to <see langword="false"/>.
 /// </remarks>
 public sealed class VTSStackResponseHandler<TState, TData> : IVTSResponseHandler
-    where TData : struct, IEquatable<TData>, IVTSJsonDeserializable, IDisposable, allows ref struct
+    where TData : struct, IEquatable<TData>, IVTSJsonDeserializable, IDisposable
+#if NET9_0_OR_GREATER
+    , allows ref struct
+#endif
 {
     /// <inheritdoc/>
     public bool AllowDispatching => true; // Deserialization happens on a main thread, unless dispatcher is missing.

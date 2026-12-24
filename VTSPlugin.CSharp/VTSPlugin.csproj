@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   
   <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
     <IsAotCompatible>false</IsAotCompatible>
     <!--<TreatWarningsAsErrors>true</TreatWarningsAsErrors>-->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -20,17 +21,22 @@
 		<SignAssembly>False</SignAssembly>
   </PropertyGroup>
 
-	<!--Common dependencies-->
-	<ItemGroup>
+  <!--Common dependencies-->
+  <ItemGroup>
     <PackageReference Include="PolySharp" Version="1.17.1">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
-	</ItemGroup>
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <!--Note: should be removed when BenchmarkDotNet incompatibility is resolved-->
+    <!--Context: BenchmarkDotNet fails to notice (Any) preset's dependencies-->
+    <!--<PackageReference Include="UniTask" Version="2.5.11" />-->
+  </ItemGroup>
 
   <!--Allows source generators to process their special files.-->
   <ItemGroup>
-    <AdditionalFiles Include="Resources\SourceGen\**\*.toml" />
+    <AdditionalFiles Include="Resources\DataFiles.toml" />
+    <AdditionalFiles Include="Resources\VTSPluginSourceGen.toml" />
   </ItemGroup>
 
   <!--Analyzer and dependencies-->
@@ -44,11 +50,11 @@
 	<!--Godot-->
 	<PropertyGroup Condition="'$(TargetEnvironment)' == 'Godot'">
 		<Title>VTS Plugin (Godot)</Title>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <AssemblyName>VTSPlugin.Godot</AssemblyName>
 	</PropertyGroup>
 	<ItemGroup Condition="'$(TargetEnvironment)' == 'Godot'">
-		<PackageReference Include="GDTask" Version="3.2.1" />
+		<PackageReference Include="GDTask" Version="3.3.0" />
 		<PackageReference Include="Godot.SourceGenerators" Version="4.7.2" />
 		<PackageReference Include="GodotSharp" Version="4.7.2" />
 	</ItemGroup>

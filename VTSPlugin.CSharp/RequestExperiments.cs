@@ -253,7 +253,7 @@ public enum VTSSocketState
 }
 
 public delegate void VTSSocketStateEventHandler(VTSSocketState state);
-public delegate void VTSJsonPacketEventHandler(PoolableSegment<byte> utf8json);
+public delegate void VTSJsonPacketEventHandler(PoolableSegment<byte> utf8Json);
 public interface IVTSSocket
 #if NOTIFY_CHANGES
 // Note: Removed intentionally.
@@ -275,9 +275,9 @@ public interface IVTSSocket
     /// </summary>
     VTSSocketState State { get; }
     /// <summary>
-    /// Sends <paramref name="utf8json"/> packet to a remote VTube Studio instance.
+    /// Sends <paramref name="utf8Json"/> packet to a remote VTube Studio instance.
     /// </summary>
-    void Send(ReadOnlySpan<byte> utf8json);
+    void Send(ReadOnlySpan<byte> utf8Json);
     /// <summary>
     /// Connects to a provided <paramref name="endPoint"/>.
     /// </summary>

@@ -7,8 +7,9 @@ namespace VTSPlugin;
 
 /// <summary>
 /// Implementation that will use object instances pooled from <see cref="VTSPool"/> for any object with <see cref="VTSJsonConstructibleWithAttribute"/>.
-/// </summary>
-public sealed class VTSPoolableJsonTypeInfoResolver : DefaultJsonTypeInfoResolver
+/// </summary
+[Obsolete("Retired because we cannot ensure that the caller will dispose json constructible instances properly", error: true)]
+internal sealed class VTSPoolableJsonTypeInfoResolver : DefaultJsonTypeInfoResolver
 {
     /// <summary>
     /// Static instance to use in all VTS Json deserializers, that require pooling.

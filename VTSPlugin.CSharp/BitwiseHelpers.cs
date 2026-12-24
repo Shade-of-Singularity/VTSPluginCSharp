@@ -4,12 +4,13 @@ namespace VTSPlugin;
 
 internal static class BitwiseHelpers
 {
-#if !NETSTANDARD
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-#endif
     public static int RoundUpToPoT(int v)
     {
-#if NETSTANDARD
+#if NET6_0_OR_GREATER
+        return (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)v);
+#else
+        // Software fallback where PoT is not supported.
         if (v < 2) return 2;
 
         v--;
@@ -19,8 +20,6 @@ internal static class BitwiseHelpers
         v |= v >> 8;
         v |= v >> 16;
         return v + 1;
-#else
-        return (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)v);
 #endif
     }
 }

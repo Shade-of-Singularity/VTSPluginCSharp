@@ -1,16 +1,17 @@
 ﻿using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using VTSPlugin.Parsing;
+using VTSPlugin.Reflections;
 
 namespace VTSPlugin;
 
 /// <summary>
 /// <see langword="struct"/>-based, <see cref="ArrayPool{T}.Shared"/>-based temporary list writer.
 /// </summary>
-/// <typeparam name="T"></typeparam>
+/// <remarks>
+/// Should be disposed after usage, to return underlying array back to <see cref="ArrayPool{T}.Shared"/>.
+/// </remarks>
+/// <typeparam name="T">Type of the collection.</typeparam>
 public struct RentStack<T> : IDisposable
 {
     /// <summary>
@@ -56,9 +57,9 @@ public struct RentStack<T> : IDisposable
     {
         if (array is null)
             ThrowDisposed();
-        if (++count >= array.Length)
+        if (count >= array.Length)
             GrowUnchecked(ref array);
-        array[count] = item;
+        array[count++] = item;
     }
 
     /// <summary>
@@ -70,9 +71,9 @@ public struct RentStack<T> : IDisposable
     {
         if (array is null)
             ThrowDisposed();
-        if (++count >= array.Length)
+        if (count >= array.Length)
             GrowUnchecked(ref array);
-        array[count] = item;
+        array[count++] = item;
     }
 
     /// <summary>
@@ -153,8 +154,14 @@ public struct RentStack<T> : IDisposable
         var temp = ArrayPool<T>.Shared.Rent(input.Length + 1);
         Array.Copy(input, temp, input.Length);
         array = temp;
-        ArrayPool<T>.Shared.Return(input, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
+        ArrayPool<T>.Shared.Return(input, IsReferenceOrContainsReferences<T>.Result);
     }
+
+    /// <summary>
+    /// Translates written <see cref="RentStack{T}"/> segment into a span.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public readonly ReadOnlySpan<T> AsSpan() => new(array, 0, count);
 
     /// <summary>
     /// Turns a written part of the stack into an array of <typeparamref name="T"/>.
@@ -197,7 +204,12 @@ public struct RentStack<T> : IDisposable
         if (array is null)
             ThrowDisposed();
         List<T> list = [];
+#if NETSTANDARD2_0
+        for (int i = 0; i < count; i++)
+            list.Add(array[i]);
+#else
         list.AddRange(array, 0, count);
+#endif
         return list;
     }
 
@@ -212,7 +224,12 @@ public struct RentStack<T> : IDisposable
         if (this.count < count)
             ThrowCountLargerThanStack();
         List<T> list = [];
+#if NETSTANDARD2_0
+        for (int i = 0; i < count; i++)
+            list.Add(array[i]);
+#else
         list.AddRange(array, 0, count);
+#endif
         return list;
     }
 
@@ -254,7 +271,7 @@ public struct RentStack<T> : IDisposable
     {
         if (array is null)
             ThrowDisposed();
-        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+        if (IsReferenceOrContainsReferences<T>.Result)
             Array.Clear(array, 0, count);
         count = 0;
     }
@@ -272,6 +289,11 @@ public struct RentStack<T> : IDisposable
         }
     }
 
+    /// <summary>
+    /// Retrieves an enumerator to enumerate over the underlying collection.
+    /// </summary>
+    public readonly ReadOnlySpan<T>.Enumerator GetEnumerator() => new ReadOnlySpan<T>(array, 0, count).GetEnumerator();
+
     [DoesNotReturn]
     [MethodImpl(MethodImplOptions.NoInlining)]
     static void ThrowDisposed() => throw new ObjectDisposedException($"{typeof(RentStack<T>).Name} is already disposed.");
@@ -287,96 +309,4 @@ public struct RentStack<T> : IDisposable
     [DoesNotReturn]
     [MethodImpl(MethodImplOptions.NoInlining)]
     static void ThrowCountLargerThanStack() => throw new InvalidOperationException("count is larger than the stack size.");
-}
-
-/// <inheritdoc cref="VTSEventSubscriptionResponse"/>
-public struct VTSEventSubscriptionResponse
-    : IEquatable<VTSEventSubscriptionResponse>, IVTSJsonDeserializable, IVTSJsonSerializable, IDisposable
-{
-    /// <inheritdoc cref="VTSEventSubscriptionResponse.SubscribedEventCount"/>
-    [JsonPropertyName("subscribedEventCount")]
-    public int SubscribedEventCount { get; set; }
-
-    /// <inheritdoc cref="SubscribedEvents"/>
-    [JsonPropertyName("subscribedEvents")]
-    public string?[] SubscribedEvents { get; set; }
-
-    /// <summary>
-    /// Constructor for deserializing VTSStructEventSubscriptionResponse from raw <paramref name="utf8json"/> bytes.
-    /// </summary>
-    public VTSEventSubscriptionResponse(ReadOnlySpan<byte> utf8json)
-    {
-        SubscribedEvents = [];
-        if (utf8json.Length >= VTSAPI.MinimumJSONPacketDataLength)
-        {
-            Utf8JsonReader reader = new(utf8json, VTSAPI.JsonReaderOptions);
-            Deserialize(ref reader);
-        }
-    }
-
-    /// <inheritdoc/>
-    public void Deserialize(scoped ref Utf8JsonReader reader)
-    {
-        SubscribedEvents = [];
-        if (reader.TokenType != JsonTokenType.StartObject)
-            VTSJsonHelpers.ThrowExpectedStartObject(reader.TokenType);
-
-        ObjectReading: while (reader.Read())
-        {
-            switch (reader.TokenType)
-            {
-                case JsonTokenType.EndObject: break ObjectReading;
-                case JsonTokenType.PropertyName: break;
-                default: VTSJsonHelpers.ThrowExpectedPropertyName(reader.TokenType); continue;
-            }
-
-            if (reader.ValueTextEquals("subscribedEventCount"u8))
-            {
-                reader.Read();
-                SubscribedEventCount = reader.GetInt32();
-            }
-            else if (reader.ValueTextEquals("subscribedEvents"u8))
-            {
-                reader.Read();
-                SubscribedEvents = reader.ReadStringArray();
-            }
-        }
-    }
-
-    /// <inheritdoc/>
-    public readonly void Serialize(Utf8JsonWriter writer)
-    {
-        writer.WriteStartObject();
-        writer.WriteNumber("subscribedEventCount"u8, SubscribedEventCount);
-        writer.WriteArray("subscribedEvents"u8, SubscribedEvents);
-        writer.WriteEndObject();
-    }
-
-    /// <inheritdoc/>
-    public readonly override string ToString() => this.ToLoggingString();
-
-    /// <inheritdoc/>
-    public readonly override int GetHashCode() => SubscribedEventCount.GetHashCode();
-
-    /// <inheritdoc/>
-    public readonly override bool Equals(object? obj) => obj is VTSEventSubscriptionResponse e && Equals(e);
-
-    /// <inheritdoc/>
-    public readonly bool Equals(VTSEventSubscriptionResponse other)
-    {
-        return other.SubscribedEventCount == SubscribedEventCount
-            && other.SubscribedEvents.SequenceEqual(SubscribedEvents);
-    }
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public readonly void Dispose() { }
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool operator ==(VTSEventSubscriptionResponse left, VTSEventSubscriptionResponse right) => left.Equals(right);
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool operator !=(VTSEventSubscriptionResponse left, VTSEventSubscriptionResponse right) => !left.Equals(right);
 }

@@ -1,0 +1,21 @@
+[packetGenerator]
+files = [
+	"DataFiles.toml"
+]
+usings = [
+	"System.Runtime.CompilerServices",
+	"System.Text.Json.Serialization",
+	"System.Text.Json",
+	"VTSPlugin.Pooling",
+	"VTSPlugin.Requests",
+	"VTSPlugin.Responses",
+	"VTSPlugin.Structs",
+	"VTSPlugin.Parsing",
+	"VTSPlugin",
+]
+namespace = "VTSPlugin"
+useFileScopedNamespace = true
+[packetGenerator.kinds]
+"standard" = { prefix = "VTS" }
+"bound" = { prefix = "VTSBound", isReference = true }
+"slim" = { prefix = "VTSSlim" }

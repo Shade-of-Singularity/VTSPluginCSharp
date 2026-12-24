@@ -12,434 +12,604 @@ public static class Utf8JsonWriterExtensions
     {
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, byte[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(string propertyName, byte[] bytes)
+        public void WriteArray(string propertyName, byte[]? bytes)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (bytes?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < bytes.Length; i++)
+                    writer.WriteNumberValue(bytes[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, byte[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<char> propertyName, byte[] bytes)
+        public void WriteArray(ReadOnlySpan<char> propertyName, byte[]? bytes)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (bytes?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < bytes.Length; i++)
+                    writer.WriteNumberValue(bytes[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, byte[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(JsonEncodedText propertyName, byte[] bytes)
+        public void WriteArray(JsonEncodedText propertyName, byte[]? bytes)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (bytes?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < bytes.Length; i++)
+                    writer.WriteNumberValue(bytes[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <summary>
         /// Writes all bytes from the <paramref name="bytes"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, byte[] bytes)
+        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, byte[]? bytes)
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (bytes?.Length > 0)
+            {
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < bytes.Length; i++)
+                    writer.WriteNumberValue(bytes[i]);
+                writer.WriteEndArray();
+            }
         }
 
 
 
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, sbyte[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(string propertyName, sbyte[] bytes)
+        public void WriteArray(string propertyName, sbyte[]? bytes)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (bytes?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < bytes.Length; i++)
+                    writer.WriteNumberValue(bytes[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, sbyte[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<char> propertyName, sbyte[] bytes)
+        public void WriteArray(ReadOnlySpan<char> propertyName, sbyte[]? bytes)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (bytes?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < bytes.Length; i++)
+                    writer.WriteNumberValue(bytes[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, sbyte[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(JsonEncodedText propertyName, sbyte[] bytes)
+        public void WriteArray(JsonEncodedText propertyName, sbyte[]? bytes)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (bytes?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < bytes.Length; i++)
+                    writer.WriteNumberValue(bytes[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <summary>
         /// Writes all bytes from the <paramref name="bytes"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, sbyte[] bytes)
+        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, sbyte[]? bytes)
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (bytes?.Length > 0)
+            {
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < bytes.Length; i++)
+                    writer.WriteNumberValue(bytes[i]);
+                writer.WriteEndArray();
+            }
         }
 
 
 
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, short[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(string propertyName, short[] numbers)
+        public void WriteArray(string propertyName, short[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, short[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<char> propertyName, short[] bytes)
+        public void WriteArray(ReadOnlySpan<char> propertyName, short[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, short[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(JsonEncodedText propertyName, short[] bytes)
+        public void WriteArray(JsonEncodedText propertyName, short[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <summary>
         /// Writes all numbers from the <paramref name="numbers"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, short[] numbers)
+        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, short[]? numbers)
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
 
 
 
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, ushort[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(string propertyName, ushort[] numbers)
+        public void WriteArray(string propertyName, ushort[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, ushort[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<char> propertyName, ushort[] bytes)
+        public void WriteArray(ReadOnlySpan<char> propertyName, ushort[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, ushort[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(JsonEncodedText propertyName, ushort[] bytes)
+        public void WriteArray(JsonEncodedText propertyName, ushort[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <summary>
         /// Writes all numbers from the <paramref name="numbers"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, ushort[] numbers)
+        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, ushort[]? numbers)
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
 
 
 
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, int[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(string propertyName, int[] numbers)
+        public void WriteArray(string propertyName, int[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, int[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<char> propertyName, int[] bytes)
+        public void WriteArray(ReadOnlySpan<char> propertyName, int[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, int[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(JsonEncodedText propertyName, int[] bytes)
+        public void WriteArray(JsonEncodedText propertyName, int[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <summary>
         /// Writes all numbers from the <paramref name="numbers"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, int[] numbers)
+        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, int[]? numbers)
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
 
 
 
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, uint[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(string propertyName, uint[] numbers)
+        public void WriteArray(string propertyName, uint[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, uint[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<char> propertyName, uint[] bytes)
+        public void WriteArray(ReadOnlySpan<char> propertyName, uint[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, uint[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(JsonEncodedText propertyName, uint[] bytes)
+        public void WriteArray(JsonEncodedText propertyName, uint[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <summary>
         /// Writes all numbers from the <paramref name="numbers"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, uint[] numbers)
+        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, uint[]? numbers)
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
 
 
 
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, long[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(string propertyName, long[] numbers)
+        public void WriteArray(string propertyName, long[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, long[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<char> propertyName, long[] bytes)
+        public void WriteArray(ReadOnlySpan<char> propertyName, long[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, long[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(JsonEncodedText propertyName, long[] bytes)
+        public void WriteArray(JsonEncodedText propertyName, long[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <summary>
         /// Writes all numbers from the <paramref name="numbers"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, long[] numbers)
+        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, long[]? numbers)
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
 
 
 
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, ulong[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(string propertyName, ulong[] numbers)
+        public void WriteArray(string propertyName, ulong[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, ulong[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<char> propertyName, ulong[] bytes)
+        public void WriteArray(ReadOnlySpan<char> propertyName, ulong[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, ulong[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(JsonEncodedText propertyName, ulong[] bytes)
+        public void WriteArray(JsonEncodedText propertyName, ulong[]? numbers)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < bytes.Length; i++)
-                writer.WriteNumberValue(bytes[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <summary>
         /// Writes all numbers from the <paramref name="numbers"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, ulong[] numbers)
+        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, ulong[]? numbers)
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < numbers.Length; i++)
-                writer.WriteNumberValue(numbers[i]);
-            writer.WriteEndArray();
+            if (numbers?.Length > 0)
+            {
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < numbers.Length; i++)
+                    writer.WriteNumberValue(numbers[i]);
+                writer.WriteEndArray();
+            }
         }
 
 
 
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, string[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(string propertyName, string?[] strings)
+        public void WriteArray(string propertyName, string?[]? strings)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < strings.Length; i++)
-                writer.WriteStringValue(strings[i]);
-            writer.WriteEndArray();
+            if (strings?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < strings.Length; i++)
+                    writer.WriteStringValue(strings[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, string[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<char> propertyName, string?[] strings)
+        public void WriteArray(ReadOnlySpan<char> propertyName, string?[]? strings)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < strings.Length; i++)
-                writer.WriteStringValue(strings[i]);
-            writer.WriteEndArray();
+            if (strings?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < strings.Length; i++)
+                    writer.WriteStringValue(strings[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <inheritdoc cref="WriteArray(Utf8JsonWriter, ReadOnlySpan{byte}, string[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(JsonEncodedText propertyName, string?[] strings)
+        public void WriteArray(JsonEncodedText propertyName, string?[]? strings)
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < strings.Length; i++)
-                writer.WriteStringValue(strings[i]);
-            writer.WriteEndArray();
+            if (strings?.Length > 0)
+            {
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < strings.Length; i++)
+                    writer.WriteStringValue(strings[i]);
+                writer.WriteEndArray();
+            }
         }
         /// <summary>
         /// Writes all strings from the <paramref name="strings"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, string?[] strings)
+        public void WriteArray(ReadOnlySpan<byte> utf8PropertyName, string?[]? strings)
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < strings.Length; i++)
-                writer.WriteStringValue(strings[i]);
-            writer.WriteEndArray();
+            if (strings?.Length > 0)
+            {
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < strings.Length; i++)
+                    writer.WriteStringValue(strings[i]);
+                writer.WriteEndArray();
+            }
         }
 
 
 
         /// <inheritdoc cref="WriteArray{T}(Utf8JsonWriter, ReadOnlySpan{byte}, T[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray<T>(string propertyName, T?[] items) where T : IVTSJsonSerializable
+        public void WriteArray<T>(string propertyName, T?[]? items) where T : IVTSJsonSerializable
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < items.Length; i++)
+            if (items?.Length > 0)
             {
-                var item = items[i];
-                if (item is null)
-                    writer.WriteNullValue();
-                else
-                    item.Serialize(writer);
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < items.Length; i++)
+                {
+                    var item = items[i];
+                    if (item is null)
+                        writer.WriteNullValue();
+                    else
+                        item.Serialize(writer);
+                }
+                writer.WriteEndArray();
             }
-            writer.WriteEndArray();
         }
         /// <inheritdoc cref="WriteArray{T}(Utf8JsonWriter, ReadOnlySpan{byte}, T[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray<T>(ReadOnlySpan<char> propertyName, T?[] items) where T : IVTSJsonSerializable
+        public void WriteArray<T>(ReadOnlySpan<char> propertyName, T?[]? items) where T : IVTSJsonSerializable
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < items.Length; i++)
+            if (items?.Length > 0)
             {
-                var item = items[i];
-                if (item is null)
-                    writer.WriteNullValue();
-                else
-                    item.Serialize(writer);
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < items.Length; i++)
+                {
+                    var item = items[i];
+                    if (item is null)
+                        writer.WriteNullValue();
+                    else
+                        item.Serialize(writer);
+                }
+                writer.WriteEndArray();
             }
-            writer.WriteEndArray();
         }
         /// <inheritdoc cref="WriteArray{T}(Utf8JsonWriter, ReadOnlySpan{byte}, T[])"/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray<T>(JsonEncodedText propertyName, T?[] items) where T : IVTSJsonSerializable
+        public void WriteArray<T>(JsonEncodedText propertyName, T?[]? items) where T : IVTSJsonSerializable
         {
-            writer.WriteStartArray(propertyName);
-            for (int i = 0; i < items.Length; i++)
+            if (items?.Length > 0)
             {
-                var item = items[i];
-                if (item is null)
-                    writer.WriteNullValue();
-                else
-                    item.Serialize(writer);
+                writer.WriteStartArray(propertyName);
+                for (int i = 0; i < items.Length; i++)
+                {
+                    var item = items[i];
+                    if (item is null)
+                        writer.WriteNullValue();
+                    else
+                        item.Serialize(writer);
+                }
+                writer.WriteEndArray();
             }
-            writer.WriteEndArray();
         }
         /// <summary>
         /// Serializes and writes all the items from the <paramref name="items"/> array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteArray<T>(ReadOnlySpan<byte> utf8PropertyName, T?[] items) where T : IVTSJsonSerializable
+        public void WriteArray<T>(ReadOnlySpan<byte> utf8PropertyName, T?[]? items) where T : IVTSJsonSerializable
         {
-            writer.WriteStartArray(utf8PropertyName);
-            for (int i = 0; i < items.Length; i++)
+            if (items?.Length > 0)
             {
-                var item = items[i];
-                if (item is null)
-                    writer.WriteNullValue();
-                else
-                    item.Serialize(writer);
+                writer.WriteStartArray(utf8PropertyName);
+                for (int i = 0; i < items.Length; i++)
+                {
+                    var item = items[i];
+                    if (item is null)
+                        writer.WriteNullValue();
+                    else
+                        item.Serialize(writer);
+                }
+                writer.WriteEndArray();
             }
-            writer.WriteEndArray();
+        }
+
+
+
+
+        /// <inheritdoc cref="WriteObject{T}(Utf8JsonWriter, ReadOnlySpan{byte}, T)"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void WriteObject<T>(string propertyName, T? obj) where T : IVTSJsonSerializable
+        {
+            if (obj is null) writer.WriteNull(propertyName);
+            else
+            {
+                writer.WritePropertyName(propertyName);
+                obj.Serialize(writer);
+            }
+        }
+        /// <inheritdoc cref="WriteObject{T}(Utf8JsonWriter, ReadOnlySpan{byte}, T)"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void WriteObject<T>(ReadOnlySpan<char> propertyName, T? obj) where T : IVTSJsonSerializable
+        {
+            if (obj is null) writer.WriteNull(propertyName);
+            else
+            {
+                writer.WritePropertyName(propertyName);
+                obj.Serialize(writer);
+            }
+        }
+        /// <inheritdoc cref="WriteObject{T}(Utf8JsonWriter, ReadOnlySpan{byte}, T)"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void WriteObject<T>(JsonEncodedText propertyName, T? obj) where T : IVTSJsonSerializable
+        {
+            if (obj is null) writer.WriteNull(propertyName);
+            else
+            {
+                writer.WritePropertyName(propertyName);
+                obj.Serialize(writer);
+            }
+        }
+        /// <summary>
+        /// Serializes and writes all an <paramref name="obj"/> to the <paramref name="writer"/>.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void WriteObject<T>(ReadOnlySpan<byte> utf8PropertyName, T? obj) where T : IVTSJsonSerializable
+        {
+            if (obj is null) writer.WriteNull(utf8PropertyName);
+            else
+            {
+                writer.WritePropertyName(utf8PropertyName);
+                obj.Serialize(writer);
+            }
         }
     }
 }

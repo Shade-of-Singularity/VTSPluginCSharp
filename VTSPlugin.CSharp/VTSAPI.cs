@@ -70,6 +70,13 @@ public static partial class VTSAPI
     /// Appears at the end of every event callback message type.
     /// </summary>
     public const string EventSuffix = "Event";
+    /// <summary>
+    /// VTube Studio's encoding, without a UTF8 header.
+    /// </summary>
+    /// <remarks>
+    /// If you need to have the header - use <see cref="Encoding.UTF8"/> instead.
+    /// </remarks>
+    public static readonly Encoding Encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
     /// <remarks>
     /// Pre-encoded into a set of UTF8 bytes.
     /// </remarks>
@@ -141,15 +148,6 @@ public static partial class VTSAPI
         private set => field = value ?? throw new ArgumentNullException(nameof(value));
     }
     /// <summary>
-    /// VTube Studio uses UFT8 encoding.
-    /// This property serves as a single source of truth for all APIs and plugins to use.
-    /// </summary>
-    public static Encoding Encoding
-    {
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => Encoding.UTF8;
-    }
-    /// <summary>
     /// Options to use for JSON serialization in <see cref="JsonSerializer"/>.
     /// </summary>
     public static readonly JsonSerializerOptions JsonOptions = new()
@@ -160,7 +158,6 @@ public static partial class VTSAPI
         WriteIndented = false,
 #endif
         AllowTrailingCommas = true,
-        TypeInfoResolver = VTSPoolableJsonTypeInfoResolver.Instance,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip,
         PreferredObjectCreationHandling = JsonObjectCreationHandling.Populate,
         UnknownTypeHandling = JsonUnknownTypeHandling.JsonElement,

@@ -1,6 +1,7 @@
 ﻿using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using VTSPlugin.Reflections;
 
 namespace VTSPlugin;
 
@@ -16,10 +17,6 @@ namespace VTSPlugin;
 /// <param name="poolableArray">Array, previously pooled from <see cref="ArrayPool{T}.Shared"/>.</param>
 public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
 {
-    /// <summary>
-    /// Whether underlying array should be cleared whenever returned back to the pool.
-    /// </summary>
-    static readonly bool ClearOnReturn = RuntimeHelpers.IsReferenceOrContainsReferences<T>();
     /// <summary>
     /// <see cref="System.Range"/>, describing everything written to the buffer by all writers.
     /// </summary>
@@ -144,7 +141,7 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
     {
         if (array is not null)
         {
-            ArrayPool<T>.Shared.Return(array, ClearOnReturn);
+            ArrayPool<T>.Shared.Return(array, IsReferenceOrContainsReferences<T>.Result);
             array = null;
             count = 0;
             tracker = 0;
@@ -187,7 +184,7 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
         else if (delta < 0)
         {
             Array.Copy(array, after, array, after + delta, count - after);
-            if (ClearOnReturn) // Clears some left-over elements.
+            if (IsReferenceOrContainsReferences<T>.Result) // Clears some left-over elements.
                 Array.Clear(array, after, count - after);
         }
         // Still copies, even if length range and values length is the same.
@@ -210,7 +207,7 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
             return;
         }
 
-        if (ClearOnReturn && count > values.Length)
+        if (IsReferenceOrContainsReferences<T>.Result && count > values.Length)
         {
             Array.Clear(array, values.Length, count - values.Length);
         }
@@ -341,7 +338,7 @@ public partial struct PoolableBuffer<T>(T[]? poolableArray) : IDisposable
             var tmp = ArrayPool<T>.Shared.Rent(capacity);
             Array.Copy(array, 0, tmp, 0, count);
             array = tmp;
-            ArrayPool<T>.Shared.Return(array, ClearOnReturn);
+            ArrayPool<T>.Shared.Return(array, IsReferenceOrContainsReferences<T>.Result);
             return true;
         }
 

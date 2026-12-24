@@ -1,4 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
+using System.CodeDom.Compiler;
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 
 namespace VTSPlugin.SourceGen;
@@ -37,5 +39,60 @@ internal static class Extensions
     static Diagnostic GetDiagnostic(SyntaxNode node, string message)
     {
         return Diagnostic.Create(LogDescriptor, node.GetLocation(), message);
+    }
+
+    public static ImmutableArray<T> ToImmutableArray<T>(this RentStack<T> stack) => ImmutableArray.Create(stack.AsSpan());
+    public static ImmutableDictionary<TKey, T> ToImmutableDictionary<TKey, T>
+        (this RentStack<T> stack, Func<T, TKey> identifier) where TKey : notnull
+    {
+        var builder = ImmutableDictionary.CreateBuilder<TKey, T>();
+        foreach (var item in stack)
+        {
+            builder.Add(identifier(item), item);
+        }
+        return builder.ToImmutable();
+    }
+    public static ImmutableDictionary<TKey, T> ToImmutableDictionary<TKey, T>
+        (this RentStack<T> stack, Func<T, TKey> identifier, IEqualityComparer<TKey> keyComparer) where TKey : notnull
+    {
+        var builder = ImmutableDictionary.CreateBuilder<TKey, T>(keyComparer);
+        foreach (var item in stack)
+        {
+            builder.Add(identifier(item), item);
+        }
+        return builder.ToImmutable();
+    }
+    public static ImmutableDictionary<TKey, T> ToImmutableDictionary<TKey, T>
+        (this RentStack<T> stack, Predicate<T> validate, Func<T, TKey> identifier) where TKey : notnull
+    {
+        var builder = ImmutableDictionary.CreateBuilder<TKey, T>();
+        foreach (var item in stack)
+        {
+            if (validate(item))
+                builder.Add(identifier(item), item);
+        }
+        return builder.ToImmutable();
+    }
+    public static ImmutableDictionary<TKey, T> ToImmutableDictionary<TKey, T>
+        (this RentStack<T> stack, Predicate<T> validate, Func<T, TKey> identifier, IEqualityComparer<TKey> keyComparer) where TKey : notnull
+    {
+        var builder = ImmutableDictionary.CreateBuilder<TKey, T>(keyComparer);
+        foreach (var item in stack)
+        {
+            if (validate(item))
+                builder.Add(identifier(item), item);
+        }
+        return builder.ToImmutable();
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void ScopeLine(this IndentedTextWriter w)
+    {
+        w.WriteLine('{'); w.Indent++;
+    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void UnScopeLine(this IndentedTextWriter w)
+    {
+        w.Indent--; w.WriteLine('}');
     }
 }

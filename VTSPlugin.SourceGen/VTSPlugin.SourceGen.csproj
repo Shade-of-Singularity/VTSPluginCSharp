@@ -9,6 +9,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>VTSPlugin.SourceGen</RootNamespace>
     <TargetFramework>netstandard2.0</TargetFramework>
+    <DefineConstants>NETSTANDARD2_0</DefineConstants>
     
     <!--Analyzer properties-->
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
@@ -30,6 +31,9 @@
 
   <ItemGroup>
     <Compile Include="../VTSPlugin.CSharp/Attributes/**/*.cs" Link="Attributes/%(FileName).cs" />
+    <Compile Include="../VTSPlugin.CSharp/Reflections/**/*.cs" Link="Reflections/%(FileName).cs" />
+    <Compile Include="../VTSPlugin.CSharp/TypeEqualityComparer.cs" Link="%(FileName).cs" />
+    <Compile Include="../VTSPlugin.CSharp/RentStack.cs" Link="%(FileName).cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -38,11 +42,12 @@
     <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Generator dependencies -->
-    <PackageReference Include="Tomlyn.Signed" Version="2.11.2" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Tomlyn.Signed" Version="2.11.6" PrivateAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
 
   <PropertyGroup>

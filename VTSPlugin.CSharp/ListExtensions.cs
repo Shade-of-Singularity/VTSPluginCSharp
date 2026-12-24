@@ -33,12 +33,12 @@ public static class ListExtensions
             list.Capacity = capacity;
     }
 
-#if NETSTANDARD
+#if !NET6_0_OR_GREATER
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void EnsureCapacity<T>(this List<T> list, int capacity)
     {
         if (list.Capacity < capacity)
-            list.Capacity = BitwiseHelpers.RoundToPoT(capacity);
+            list.Capacity = BitwiseHelpers.RoundUpToPoT(capacity);
     }
 #endif
 
